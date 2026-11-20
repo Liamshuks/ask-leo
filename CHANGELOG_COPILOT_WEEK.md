@@ -18,7 +18,7 @@
 F-001 verification status
 Code fix commit: 9e098cc — Fix learner L1 scope in pronunciation planning.
 Static verification: PASSED.
-App startup smoke test: PASSED — Leo opened normally after the change.
+Deployed-site availability check: PASSED — ask-leo-puce.vercel.app opened successfully. This does not verify commit 9e098cc.
 Live AI lesson-generation test: NOT RUN — live AI generation is not currently enabled/available for testing.
 Status: FIXED; live-AI runtime verification pending.
 #### TODO — when live AI is enabled/paid for
