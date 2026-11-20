@@ -29,4 +29,17 @@ Status: FIXED; live-AI runtime verification pending.
 - [ ] If blueprint QA causes a retry, confirm the retry also completes without an `l1` scope error.
 - [ ] Record the actual result in this changelog.
 - [ ] Only then change F-001 from `FIXED; live-AI runtime verification pending` to `VERIFIED`.
+### F-002 - External users cannot receive sign-up magic links
+- Status: CONFIRMED configuration failure; no code change made.
+- Environment: deployed site at ask-leo-puce.vercel.app.
+- Reproduction: external tester reached Create your account, entered an apparently valid external email address, and received "Something went wrong. Please try again."
+- Browser evidence: Supabase POST /auth/v1/otp returned HTTP 500. Console reported "[Auth] magic link failed Error sending confirmation email".
+- Supabase Auth log evidence: Resend returned 550 because testing mode only permits email to liamshuker@protonmail.com. Sending to other recipients requires a verified sending domain and a matching from address.
+- Control test: owner email liamshuker@protonmail.com logged in successfully.
+- Root cause: Resend testing-mode recipient restriction.
+- Code defect: NOT ESTABLISHED.
+- Configuration change: DEFERRED. Supabase/email/deployment configuration is protected and was not changed.
+- Learner impact: external users currently cannot complete magic-link sign-up.
+
+
 
