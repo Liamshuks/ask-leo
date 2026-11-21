@@ -13220,6 +13220,7 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
 /* ---------------- Heard today ---------------- */
 
 function HeardPage({ profile, heard, setHeard, markActivity, onAskLeo, leoMemory }) {
+  const level = levelFor(profile);
   const [input, setInput] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [listening, setListening] = useState(false);

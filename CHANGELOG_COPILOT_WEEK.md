@@ -40,6 +40,13 @@ Status: FIXED; live-AI runtime verification pending.
 - Code defect: NOT ESTABLISHED.
 - Configuration change: DEFERRED. Supabase/email/deployment configuration is protected and was not changed.
 - Learner impact: external users currently cannot complete magic-link sign-up.
-
-
-
+### F-003 - HeardPage references learner level outside its scope
+- Status: CONFIRMED; FIXED in working tree; static verification passed; runtime verification not run.
+- Evidence: HeardPage used narrationGuidance(level, "vocab"), but level was not a HeardPage parameter, local binding, or module-level binding.
+- Root cause: HeardPage did not derive the learner CEFR level from its existing profile prop before passing level to narrationGuidance.
+- Repair: added const level = levelFor(profile); inside HeardPage. No AI prompt wording or AI call was changed.
+- Learner impact: source analysis establishes that the undefined level reference could prevent the explanation request from being made and lead to the existing error path. Runtime reproduction was not performed.
+- Static verification: PASSED - the new level binding exists inside HeardPage; the existing narrationGuidance(level, "vocab") call remains; git diff --check returned no output.
+- Change scope: App.jsx only; 1 insertion. No unexpected files were present at the verification checkpoint.
+- Runtime verification: NOT RUN. Local dependencies are not installed and no dependency installation was performed.
+- Commit: pending.
