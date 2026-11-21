@@ -14274,6 +14274,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
 /* ---------------- Word review with Leo (personalised) ---------------- */
 
 function ReviewPage({ profile, memory, leoMemory, words, heard, diaryPages, markActivity }) {
+  const level = levelFor(profile);
   const [loading, setLoading] = useState(true);
   const [questions, setQuestions] = useState([]);
   const [idx, setIdx] = useState(0);

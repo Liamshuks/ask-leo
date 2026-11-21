@@ -50,3 +50,13 @@ Status: FIXED; live-AI runtime verification pending.
 - Change scope: App.jsx only; 1 insertion. No unexpected files were present at the verification checkpoint.
 - Runtime verification: NOT RUN. Local dependencies are not installed and no dependency installation was performed.
 - Code fix commit: 8c01263 - Fix learner level scope in HeardPage.
+### F-004 - ReviewPage references learner level outside its scope
+- Status: CONFIRMED; FIXED in working tree; static verification passed; runtime verification not run.
+- Evidence: ReviewPage receives profile but not level. No local or module-level level binding visible to ReviewPage was found, yet the vocabulary-review generation path called narrationGuidance(level, "vocab"). The same prompt already derived the learner CEFR level with levelFor(profile).
+- Learner impact: source analysis establishes that generating a new vocabulary review can reach the undefined level reference before askClaude is called, preventing review generation and leading to the existing failure path. Runtime reproduction was not performed.
+- Protected-area review: the affected path contains AI prompt text and an AI call, but neither was modified. Owner explicitly approved the one-line scope repair.
+- Repair: added const level = levelFor(profile); immediately inside ReviewPage. No prompt wording, AI call, learner-facing wording, persistence, scoring or other logic was changed.
+- Static verification: PASSED - direct comparison showed exactly one inserted source line; git diff for App.jsx shows exactly that insertion; git diff --check returned no output.
+- Change scope: App.jsx only at the current verification checkpoint. Temporary transfer artefacts were investigated and removed before continuing.
+- Runtime verification: NOT RUN.
+- Commit: pending.
