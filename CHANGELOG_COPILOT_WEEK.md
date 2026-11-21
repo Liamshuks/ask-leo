@@ -49,4 +49,4 @@ Status: FIXED; live-AI runtime verification pending.
 - Static verification: PASSED - the new level binding exists inside HeardPage; the existing narrationGuidance(level, "vocab") call remains; git diff --check returned no output.
 - Change scope: App.jsx only; 1 insertion. No unexpected files were present at the verification checkpoint.
 - Runtime verification: NOT RUN. Local dependencies are not installed and no dependency installation was performed.
-- Commit: pending.
+- Code fix commit: 8c01263 - Fix learner level scope in HeardPage.
