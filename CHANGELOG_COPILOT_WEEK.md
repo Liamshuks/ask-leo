@@ -59,4 +59,4 @@ Status: FIXED; live-AI runtime verification pending.
 - Static verification: PASSED - direct comparison showed exactly one inserted source line; git diff for App.jsx shows exactly that insertion; git diff --check returned no output.
 - Change scope: App.jsx only at the current verification checkpoint. Temporary transfer artefacts were investigated and removed before continuing.
 - Runtime verification: NOT RUN.
-- Commit: pending.
+- Code fix commit: cebcc78 - Fix learner level scope in ReviewPage.
