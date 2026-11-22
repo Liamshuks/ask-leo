@@ -11,8 +11,7 @@ import {
 } from "lucide-react";
 
 /* ============================================================
-   MY ENGLISH DIARY — a personal companion for ESL students
-   L1 support: Chinese (Simplified), Spanish, Portuguese
+   ASK LEO — main application source
    ============================================================ */
 
 const LANGS = {
