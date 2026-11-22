@@ -9276,7 +9276,7 @@ function MatchQuestionAnswerExercise({ exercise, onDone }) {
     if (ok) setCorrect((c) => c + 1);
   };
   const next = () => {
-    q.advance(isCorrect);
+    q.advance(shown ? false : isCorrect);
     setSelectedLeft(null); setSettled(null); setShown(false);
   };
 
@@ -9302,6 +9302,7 @@ function MatchQuestionAnswerExercise({ exercise, onDone }) {
       </div>
       {!settled && <ShowMeLink onShow={showMe} shown={shown} />}
       {shown && <CorrectAnswerReveal answer={item.right} />}
+      {shown && <button className="primary-btn" onClick={next}>{q.index + 1 >= q.total ? "Finish practice" : "Next →"}</button>}
       {settled && (
         <>
           <LeoFeedback ok={isCorrect}>
