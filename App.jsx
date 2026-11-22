@@ -9607,13 +9607,13 @@ function GrammarSection({ bp, section, vocab, onVocabTap, onSkip, onDone, header
     </SectionShell>
   );
 
-  return <GrammarSectionGenerated bp={bp} section={section} vocab={vocab} onVocabTap={onVocabTap} onSkip={onSkip} onDone={onDone} practising={practising} setPractising={setPractising} />;
+  return <GrammarSectionGenerated bp={bp} section={section} vocab={vocab} onVocabTap={onVocabTap} onSkip={onSkip} onDone={onDone} header={header} practising={practising} setPractising={setPractising} />;
 }
 
 /* The GENERATED-lesson grammar treatment — prose Meaning/Form/Usage plus
    gram-ref-table. Untouched by Phase 2 (spec §2a.1: it stays for the
    content shape it fits). */
-function GrammarSectionGenerated({ bp, section, vocab, onVocabTap, onSkip, onDone, practising, setPractising }) {
+function GrammarSectionGenerated({ bp, section, vocab, onVocabTap, onSkip, onDone, header, practising, setPractising }) {
   const g = bp.grammar || {};
   const hasPractice = section.questions && section.questions.length >= 3 && !section.explanationOnly;
   if (!practising) return (
