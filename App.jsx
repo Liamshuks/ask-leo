@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
-  BookOpen, Book, MessageCircle, Sparkles, Ear, MapPin, Mic, Gamepad2,
-  LayoutDashboard, Check, X, Search, Send, Plus, Trash2, Loader2, ChevronLeft, ChevronRight, ExternalLink, Repeat,
+  BookOpen, Book, MessageCircle, Sparkles, Mic, Gamepad2,
+  Check, X, Search, Send, Plus, Trash2, ChevronLeft, ChevronRight, ExternalLink, Repeat,
   Home, TrendingUp, PenLine, GraduationCap, RotateCcw,
   AlertTriangle, Waves, Sun, CreditCard, Stethoscope, Briefcase,
   User, UserCheck, Users, Box, Volume2,
