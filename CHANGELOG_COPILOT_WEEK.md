@@ -60,3 +60,13 @@ Status: FIXED; live-AI runtime verification pending.
 - Change scope: App.jsx only at the current verification checkpoint. Temporary transfer artefacts were investigated and removed before continuing.
 - Runtime verification: NOT RUN.
 - Code fix commit: cebcc78 - Fix learner level scope in ReviewPage.
+
+### F-006 - MatchQuestionAnswerExercise Show Me dead end
+- Status: CONFIRMED; FIXED; static verification passed; runtime verification not run.
+- Evidence: after Show Me, the answer was revealed but there was no continuation route.
+- Governing principle: every Show Me path must leave a clear continuation route.
+- Repair: the Show Me path now renders Next / Finish practice and records the revealed answer as not-correct for the existing re-queue behaviour.
+- Change scope: App.jsx only; 2 insertions and 1 deletion.
+- Static verification: PASSED - git diff showed only the approved Show Me changes; git diff --check returned no output.
+- Runtime verification: NOT RUN.
+- Code fix commit: 31aa2a1 - Fix Show Me continuation in match exercise.
