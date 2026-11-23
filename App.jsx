@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { FrameChips } from "./lesson-shared.jsx";
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen, Book, MessageCircle, Sparkles, Mic, Gamepad2,
@@ -9068,25 +9069,6 @@ function CorrectMistakeExercise({ exercise, onDone }) {
    no content behind it.
    ================================================================ */
 
-/* §3e — sentence frames as persistent chips above the input.
-   At A1 the frames are scaffolding and must survive the whole
-   conversation; an adult who has stopped needing them may clear the
-   row. Dismissal is SESSION-ONLY — scaffolding decisions belong to
-   the syllabus, not to one impatient afternoon. */
-function FrameChips({ frames, onInsert }) {
-  const [dismissed, setDismissed] = useState(false);
-  if (!frames || !frames.length || dismissed) return null;
-  return (
-    <div className="frame-chips">
-      <div className="frame-chips-row">
-        {frames.map((f, i) => (
-          <button key={i} className="frame-chip" onClick={() => onInsert(f.frame || f)}>{f.frame || f}</button>
-        ))}
-      </div>
-      <button className="frame-chips-x" onClick={() => setDismissed(true)} aria-label="Hide the sentence frames">&times;</button>
-    </div>
-  );
-}
 
 /* §2b.8 — the bridge to conversation. Bubbles, mic parity, and the
    model answer gated behind an attempt: production first is the
