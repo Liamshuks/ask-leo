@@ -70,3 +70,23 @@ Status: FIXED; live-AI runtime verification pending.
 - Static verification: PASSED - git diff showed only the approved Show Me changes; git diff --check returned no output.
 - Runtime verification: NOT RUN.
 - Code fix commit: 31aa2a1 - Fix Show Me continuation in match exercise.
+
+### Split S-001 - FrameChips moved to lesson-shared.jsx
+- Status: COMPLETED; mechanical movement only.
+- Branch: split-files.
+- Code commit: 1093b86 - Split: move FrameChips to lesson-shared.jsx.
+- Movement: FrameChips and its governing comment moved from App.jsx to new root module lesson-shared.jsx.
+- Mechanical rule: no behaviour, learner wording, prompt, styling or function-body changes. Only required import/export plumbing was added.
+- Movement verification: PASSED - original FrameChips governing comment and function matched the moved block after removing only the required `export` keyword; line endings were restored to LF before the final comparison.
+- Parser verification: PASSED - @babel/parser successfully parsed App.jsx and lesson-shared.jsx in the AFTER scratch copy.
+- Build verification: PASSED in scratch copies.
+  - BEFORE: Vite 5.4.21; 1542 modules transformed; production build succeeded; main JS 1099.59 kB / 337.26 kB gzip.
+  - AFTER: Vite 5.4.21; 1543 modules transformed; production build succeeded; main JS 1096.53 kB / 336.57 kB gzip.
+  - Both builds produced the existing >500 kB chunk-size warning.
+  - Different generated bundle hashes were not treated as a failure.
+- Circular-import verification: PASSED - App.jsx imports lesson-shared.jsx; lesson-shared.jsx does not import App.jsx and imports only useState from React.
+- git diff --check: PASSED.
+- Owner smoke test: PASSED - owner tested an authored speaking activity displaying the "My name is ___." sentence-frame chip; the chip inserted the frame into the reply input and the dismiss control worked.
+- AI test scope: USE_MOCK_AI was false; no live-AI generation test was required for this mechanical movement.
+- Scratch npm install finding: 2 vulnerabilities reported, 1 moderate and 1 high. No npm audit fix was run and package.json was not changed.
+- Unexpected issue during verification: initial scratch archive creation with `git archive | tar` failed on Windows; the failed scratch folder was removed. A subsequent file-based scratch setup was used successfully. The real repository was checked and remained limited to the intended split files throughout verification.
