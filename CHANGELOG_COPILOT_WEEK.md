@@ -90,3 +90,23 @@ Status: FIXED; live-AI runtime verification pending.
 - AI test scope: USE_MOCK_AI was false; no live-AI generation test was required for this mechanical movement.
 - Scratch npm install finding: 2 vulnerabilities reported, 1 moderate and 1 high. No npm audit fix was run and package.json was not changed.
 - Unexpected issue during verification: initial scratch archive creation with `git archive | tar` failed on Windows; the failed scratch folder was removed. A subsequent file-based scratch setup was used successfully. The real repository was checked and remained limited to the intended split files throughout verification.
+
+### Split S-002 - useBodyScrollLock moved to lesson-shared.jsx
+- Status: COMPLETED; mechanical movement only.
+- Branch: split-files.
+- Code commit: 253c419 - Split: move useBodyScrollLock to lesson-shared.jsx.
+- Movement: useBodyScrollLock and its governing comment moved from App.jsx to the existing lesson-shared.jsx module.
+- Mechanical rule: no behaviour, learner wording, prompt, styling or function-body changes. Only required import/export plumbing was added.
+- Exact movement verification: PASSED - the original and moved 31-line blocks were both 1423 characters and compared identical after removing only the required export keyword.
+- Git EOL verification: PASSED - App.jsx and lesson-shared.jsx were both stored as i/lf.
+- BEFORE authentication: PASSED - scratch BEFORE App.jsx SHA-256 exactly matched an independent copy from committed HEAD 36df3ef.
+- Parser verification: PASSED - @babel/parser successfully parsed App.jsx and lesson-shared.jsx.
+- Build verification: PASSED in authenticated scratch copies.
+  - BEFORE: Vite 5.4.21; 1543 modules transformed; 1096.53 kB / 336.57 kB gzip; build succeeded.
+  - AFTER: Vite 5.4.21; 1543 modules transformed; 1096.53 kB / 336.55 kB gzip; build succeeded.
+  - Both builds produced the existing >500 kB chunk-size warning.
+- Import verification: PASSED - App.jsx imports lesson-shared.jsx; lesson-shared.jsx imports React and does not import App.jsx.
+- Owner smoke test: PASSED on 25 November 2026.
+  - Review the board: owner confirmed the page behind remained fixed while open and returned to the same scroll position when closed.
+  - Vocabulary card: owner confirmed the page behind remained fixed while open and returned to the same position with normal scrolling restored when closed.
+- Scratch npm finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
