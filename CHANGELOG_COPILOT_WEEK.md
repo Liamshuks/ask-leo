@@ -110,3 +110,27 @@ Status: FIXED; live-AI runtime verification pending.
   - Review the board: owner confirmed the page behind remained fixed while open and returned to the same scroll position when closed.
   - Vocabulary card: owner confirmed the page behind remained fixed while open and returned to the same position with normal scrolling restored when closed.
 - Scratch npm finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
+
+### Split S-003 - ShowMeLink moved to exercise-primitives.jsx
+- Status: COMPLETED; mechanical movement only.
+- Branch: split-files.
+- Code commit: 83dfdc8 - Split: move ShowMeLink to exercise-primitives.jsx.
+- Movement: ShowMeLink and its governing comment moved from App.jsx to new root module exercise-primitives.jsx.
+- Owner approval: explicit approval received before the move: "I approve S-003: move ShowMeLink and its governing comment to exercise-primitives.jsx, nothing else."
+- Mechanical rule: no behaviour, scoring, continuation, learner wording, styling or function-body changes. Only the required App.jsx import and export keyword were added.
+- Scope analysis: PASSED - Babel scope analysis found only the parameters onShow and shown; unresolved identifiers: NONE.
+- Exact movement verification: PASSED - original and moved blocks were both 412 characters and compared identical after removing only the required export keyword.
+- Learner-facing wording verification: PASSED - "Show me" was present unchanged in both original and moved blocks.
+- BEFORE authentication: PASSED - scratch BEFORE App.jsx SHA-256 exactly matched an independent copy from committed HEAD.
+- Build verification: PASSED in authenticated scratch copies.
+  - BEFORE: Vite 5.4.21; 1543 modules transformed; 1096.53 kB / 336.55 kB gzip; build succeeded.
+  - AFTER: Vite 5.4.21; 1544 modules transformed; 1096.53 kB / 336.56 kB gzip; build succeeded.
+  - Both builds produced the existing >500 kB chunk-size warning.
+- Parser verification: PASSED - App.jsx, lesson-shared.jsx and exercise-primitives.jsx all parsed successfully.
+- Import verification: PASSED - App.jsx imports exercise-primitives.jsx; exercise-primitives.jsx imports nothing and therefore has no reverse import into App.jsx or lesson-shared.jsx.
+- Owner smoke tests on the local S-003 build: PASSED.
+  - Typed gap-fill Show Me route: passed.
+  - Match/Pair Show Me route: passed; revealed answer displayed and Next continuation worked.
+  - Choose-the-form Show Me route: passed.
+- Published-site observation was not treated as S-003 evidence because ask-leo-puce.vercel.app was not the local S-003 build. The current local source was separately verified and tested.
+- Scratch npm install finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
