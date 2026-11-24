@@ -174,3 +174,9 @@ Status: FIXED; live-AI runtime verification pending.
 - Owner smoke tests on the local authenticated S-004 AFTER build: PASSED - owner tested two learner-facing answer-reveal examples and confirmed both worked.
 - Runtime-test environment: the authenticated S-004 AFTER scratch copy was served locally with Vite 5.4.21 for owner testing; the >500 kB Babel code-generator message observed during local serving was informational and was not treated as a build failure.
 - Scratch npm finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
+
+### S-004 process note - 25 November 2026
+- Process note: S-004 was executed after the owner explicitly approved the exact CorrectAnswerReveal mechanical movement, but before Claude had reviewed the completed post-investigation report and given the required post-investigation approval.
+- Claude subsequently reviewed the S-004 evidence and classified this as a process breach, not a source defect. Claude did not request a revert.
+- After the requested repository checkpoint and source-commit diff review matched the expected evidence, Claude accepted S-004. Code commit dca50f9 and verification commit 21aea0a are therefore on the do-not-revert list.
+- This note records the timing honestly and does not alter or backdate the original S-004 verification record.
