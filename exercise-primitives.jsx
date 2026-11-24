@@ -8,3 +8,15 @@ export function ShowMeLink({ onShow, shown }) {
     <button type="button" className="ex-showme" onClick={onShow}>Show me</button>
   );
 }
+
+/* §2c.2 — the wrong-moment, as a component so no call site invents its
+   own. The correct answer in the teacher's colour, in the place where
+   language lives. Leo's note names the rule. */
+export function CorrectAnswerReveal({ answer, note, prefix = "The answer is" }) {
+  return (
+    <p className="ex-reveal text-leo">
+      {prefix} <strong className="ex-answer">{answer}</strong>{note ? "." : ""}
+      {note ? <span className="ex-reveal-note"> {note}</span> : null}
+    </p>
+  );
+}

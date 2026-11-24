@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { FrameChips, useBodyScrollLock } from "./lesson-shared.jsx";
-import { ShowMeLink } from "./exercise-primitives.jsx";
+import { ShowMeLink, CorrectAnswerReveal } from "./exercise-primitives.jsx";
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen, Book, MessageCircle, Sparkles, Mic, Gamepad2,
@@ -5716,17 +5716,7 @@ function ExerciseChrome({ index, total, label = "Question" }) {
   );
 }
 
-/* §2c.2 — the wrong-moment, as a component so no call site invents its
-   own. The correct answer in the teacher's colour, in the place where
-   language lives. Leo's note names the rule. */
-function CorrectAnswerReveal({ answer, note, prefix = "The answer is" }) {
-  return (
-    <p className="ex-reveal text-leo">
-      {prefix} <strong className="ex-answer">{answer}</strong>{note ? "." : ""}
-      {note ? <span className="ex-reveal-note"> {note}</span> : null}
-    </p>
-  );
-}
+
 
 /* §2c.3 — the re-attempt rule: wrong once, re-queued once, unannounced.
    The queue is the source of truth for BOTH ordering and the `N of M`
