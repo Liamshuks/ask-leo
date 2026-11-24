@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { FrameChips } from "./lesson-shared.jsx";
+import { FrameChips, useBodyScrollLock } from "./lesson-shared.jsx";
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen, Book, MessageCircle, Sparkles, Mic, Gamepad2,
@@ -8157,37 +8157,7 @@ function grammarBlockList(blocks) {
    Reuses the VocabCardSheet mechanism (handle, scroll area,
    tap-outside-to-close) so the gesture is one the student already
    knows. The sheet closes onto exactly where they were. */
-/* Bug fix (Leo's live walkthrough, 2nd pass): "Review the board" did not
-   return the student to their place on close, contrary to §2a.5's
-   spec ("closes onto exactly where they were"). Root cause: the sheet's
-   fixed-position overlay has no body-scroll lock, which on real phones
-   lets the background page's scroll position drift while the sheet is
-   open — closing it then drops the student somewhere other than where
-   they tapped from. This is the SAME overlay mechanism VocabCardSheet
-   uses, so both sheets get the fix; a shared bug in a shared mechanism
-   left half-fixed is still the bug.
-   The lock captures the exact scroll position on open and explicitly
-   restores it on close — a guarantee, not a hope. */
-function useBodyScrollLock(active) {
-  const savedY = React.useRef(0);
-  React.useEffect(() => {
-    if (!active || typeof document === "undefined") return;
-    savedY.current = window.scrollY || window.pageYOffset || 0;
-    const body = document.body;
-    const prevPosition = body.style.position;
-    const prevTop = body.style.top;
-    const prevWidth = body.style.width;
-    body.style.position = "fixed";
-    body.style.top = "-" + savedY.current + "px";
-    body.style.width = "100%";
-    return () => {
-      body.style.position = prevPosition;
-      body.style.top = prevTop;
-      body.style.width = prevWidth;
-      window.scrollTo(0, savedY.current);
-    };
-  }, [active]);
-}
+
 
 function GrammarBoardSheet({ blocks, onClose }) {
   const list = grammarBlockList(blocks);
