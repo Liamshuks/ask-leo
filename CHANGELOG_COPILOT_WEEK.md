@@ -50,6 +50,8 @@ Status: FIXED; live-AI runtime verification pending.
 - Change scope: App.jsx only; 1 insertion. No unexpected files were present at the verification checkpoint.
 - Runtime verification: NOT RUN. Local dependencies are not installed and no dependency installation was performed.
 - Code fix commit: 8c01263 - Fix learner level scope in HeardPage.
+- Owner confirmation recorded on 25 November 2026 (no earlier record exists): the owner confirms that approval was given before the F-003 edit was made.
+
 ### F-004 - ReviewPage references learner level outside its scope
 - Status: CONFIRMED; FIXED in working tree; static verification passed; runtime verification not run.
 - Evidence: ReviewPage receives profile but not level. No local or module-level level binding visible to ReviewPage was found, yet the vocabulary-review generation path called narrationGuidance(level, "vocab"). The same prompt already derived the learner CEFR level with levelFor(profile).
@@ -61,6 +63,17 @@ Status: FIXED; live-AI runtime verification pending.
 - Runtime verification: NOT RUN.
 - Code fix commit: cebcc78 - Fix learner level scope in ReviewPage.
 
+### F-005 - GrammarSection generated-header plumbing
+- Written retrospectively on 25 November 2026 from code commit 30b5b76; no contemporaneous F-005 changelog entry existed.
+- Status: CONFIRMED; FIXED; runtime verification pending.
+- Evidence: GrammarSection received the existing header value but called GrammarSectionGenerated without passing that value. GrammarSectionGenerated used header in its existing rendering path.
+- Repair: passed the existing header prop from GrammarSection to GrammarSectionGenerated and added header to the existing GrammarSectionGenerated parameter list.
+- Change scope: App.jsx only; 2 insertions and 2 deletions.
+- Learner impact: the repair restores the existing grammar-header value to the generated grammar rendering path. No learner-facing wording, grammar content, AI prompt, scoring or persistence behaviour was changed by commit 30b5b76.
+- Verification record: the commit diff has been inspected. No F-005-specific runtime verification was recorded, so runtime verification remains pending.
+- Code fix commit: 30b5b76 - Fix grammar generated header plumbing.
+- Owner confirmation recorded on 25 November 2026 (no earlier record exists): the owner confirms that approval was given before the F-005 edit was made.
+
 ### F-006 - MatchQuestionAnswerExercise Show Me dead end
 - Status: CONFIRMED; FIXED; static verification passed; runtime verification not run.
 - Evidence: after Show Me, the answer was revealed but there was no continuation route.
@@ -70,6 +83,7 @@ Status: FIXED; live-AI runtime verification pending.
 - Static verification: PASSED - git diff showed only the approved Show Me changes; git diff --check returned no output.
 - Runtime verification: NOT RUN.
 - Code fix commit: 31aa2a1 - Fix Show Me continuation in match exercise.
+- Owner confirmation recorded on 25 November 2026 (no earlier record exists): the owner confirms that approval was given before the F-006 edit was made.
 
 ### Split S-001 - FrameChips moved to lesson-shared.jsx
 - Status: COMPLETED; mechanical movement only.
