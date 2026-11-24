@@ -148,3 +148,29 @@ Status: FIXED; live-AI runtime verification pending.
   - Choose-the-form Show Me route: passed.
 - Published-site observation was not treated as S-003 evidence because ask-leo-puce.vercel.app was not the local S-003 build. The current local source was separately verified and tested.
 - Scratch npm install finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
+
+### Split S-004 - CorrectAnswerReveal moved to exercise-primitives.jsx
+- Status: COMPLETED; mechanical movement only.
+- Branch: split-files.
+- Code commit: dca50f9 - Split: move CorrectAnswerReveal to exercise-primitives.jsx.
+- Movement: CorrectAnswerReveal and its governing comment moved from App.jsx to the existing root module exercise-primitives.jsx.
+- Owner approval: explicit approval received before the move: "I approve S-004: move CorrectAnswerReveal and its governing comment to exercise-primitives.jsx, nothing else."
+- Mechanical rule: no behaviour, scoring, continuation, learner wording, styling, punctuation or function-body changes. Only the required export keyword and extension of the existing App.jsx exercise-primitives import were added.
+- Scope analysis: PASSED - Babel scope analysis found only the parameters answer, note and prefix; unresolved identifiers: NONE.
+- Protected-state verification: PASSED - no references were found to currentStudentId, _currentLessonId, _memoryPushTimer, _countryNameSet, store, supabase, askClaude, liveAskClaude or mockAskClaude.
+- Reference verification: PASSED - 10 existing JSX call sites were identified before movement and retained; no non-JSX CorrectAnswerReveal references were found.
+- Exact movement verification: PASSED - original and moved blocks were both 485 characters and compared identical after removing only the required export keyword.
+- Learner-facing wording verification: PASSED - the default wording "The answer is" was present unchanged in both original and moved blocks.
+- BEFORE authentication: PASSED - scratch BEFORE App.jsx SHA-256 matched an independently generated copy from committed HEAD.
+- Build verification: PASSED in authenticated scratch copies.
+  - BEFORE: Vite 5.4.21; 1544 modules transformed; 1096.53 kB / 336.56 kB gzip; build succeeded.
+  - AFTER: Vite 5.4.21; 1544 modules transformed; 1096.53 kB / 336.60 kB gzip; build succeeded.
+  - Both builds produced the existing >500 kB chunk-size warning.
+  - The unchanged 1544-module count was expected because exercise-primitives.jsx already existed before S-004.
+- Parser verification: PASSED - App.jsx, lesson-shared.jsx and exercise-primitives.jsx all parsed successfully.
+- Import verification: PASSED - App.jsx imports CorrectAnswerReveal from exercise-primitives.jsx; exercise-primitives.jsx imports nothing and therefore has no reverse import into App.jsx or lesson-shared.jsx.
+- Git EOL verification: PASSED - App.jsx and exercise-primitives.jsx were both stored as i/lf when staged.
+- Staged verification: PASSED - only App.jsx and exercise-primitives.jsx were staged; git diff --cached --check returned no errors; the complete staged diff was inspected before commit.
+- Owner smoke tests on the local authenticated S-004 AFTER build: PASSED - owner tested two learner-facing answer-reveal examples and confirmed both worked.
+- Runtime-test environment: the authenticated S-004 AFTER scratch copy was served locally with Vite 5.4.21 for owner testing; the >500 kB Babel code-generator message observed during local serving was informational and was not treated as a build failure.
+- Scratch npm finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
