@@ -180,3 +180,16 @@ Status: FIXED; live-AI runtime verification pending.
 - Claude subsequently reviewed the S-004 evidence and classified this as a process breach, not a source defect. Claude did not request a revert.
 - After the requested repository checkpoint and source-commit diff review matched the expected evidence, Claude accepted S-004. Code commit dca50f9 and verification commit 21aea0a are therefore on the do-not-revert list.
 - This note records the timing honestly and does not alter or backdate the original S-004 verification record.
+
+### F-003 runtime verification addendum - 25 November 2026
+- Code fix verified: `8c01263` - Fix learner level scope in HeardPage.
+- Verification environment: `split-files`; commit `8c01263` confirmed present in current HEAD ancestry.
+- Dependency environment restored from the existing `package.json` using `npm.cmd install --no-package-lock`; `package.json` was not edited and no lockfile was introduced.
+- Production build: PASSED with Vite 5.4.21; 1544 modules transformed; build completed in 7.07s.
+- Local runtime: PASSED. Vite started successfully on the local Vite development server and Ask Leo loaded.
+- Heard today runtime path: exercised using the phrase "No worries". The item was added successfully and the explanation path was triggered.
+- Former defect result: PASSED. The runtime proceeded past the former undefined-`level` point without a `level is not defined` error.
+- Observed downstream result: the existing message "I'm having trouble with that one - tap it to try again." was displayed.
+- Live-AI explanation generation: NOT TESTED because live AI is not currently running in the local environment.
+- Runtime conclusion: F-003 is verified past the specific undefined-`level` defect. End-to-end AI explanation generation remains unavailable for verification and is not claimed as verified.
+- No AI prompt wording or AI calls were changed during verification.
