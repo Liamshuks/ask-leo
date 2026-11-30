@@ -193,3 +193,23 @@ Status: FIXED; live-AI runtime verification pending.
 - Live-AI explanation generation: NOT TESTED because live AI is not currently running in the local environment.
 - Runtime conclusion: F-003 is verified past the specific undefined-`level` defect. End-to-end AI explanation generation remains unavailable for verification and is not claimed as verified.
 - No AI prompt wording or AI calls were changed during verification.
+
+### S-005 - Move shared exercise input props to exercise-primitives.jsx
+- Status: MOVED; source/build/static verification passed; proper-noun rendered-DOM verification passed; ordinary-input rendered-DOM verification pending.
+- Owner approval: explicit approval given before movement for a mechanical extraction of EXERCISE_INPUT_PROPS and EXERCISE_INPUT_PROPS_PROPER_NOUN, with their shared governing comment, from App.jsx to exercise-primitives.jsx.
+- Source commit: 4114ee2 - Split: move exercise input props to exercise-primitives.jsx.
+- Scope: App.jsx and exercise-primitives.jsx only. The shared governing comment and both constant bodies were moved; two export keywords and App.jsx import wiring were the only approved textual wiring changes.
+- Whole-source-tree coverage: all tracked JS/JSX/TS/TSX files were searched before movement. Relevant executable uses were confined to App.jsx.
+- Reference evidence: EXERCISE_INPUT_PROPS retained 6 executable references; EXERCISE_INPUT_PROPS_PROPER_NOUN retained 4 executable references; all 10 remained JSX spreads after movement.
+- BEFORE block authentication: 643 bytes; SHA-256 e5df4a9512e500a24df1988f1af909809b1a6beea8b5bbea46c101d28bf07cc4.
+- Encoding verification: the committed BEFORE block contained valid UTF-8 section sign U+00A7 / C2 A7 and em dash U+2014 / E2 80 94; no double-encoded section sign and no Unicode replacement character were present.
+- AFTER byte verification: reconstructing the moved destination block with only the two export keywords removed produced the same SHA-256 as the authenticated BEFORE block.
+- Binding verification: both constants are exported by exercise-primitives.jsx and imported into App.jsx from ./exercise-primitives.jsx. The prior 6 + 4 reference counts remained, with zero local shadow declarations. A temporary verification expression initially misclassified the import source because it inspected the wrong Babel parent path; a corrected read-only check established ImportSpecifier -> ImportDeclaration -> ./exercise-primitives.jsx.
+- Line-ending evidence: HEAD blobs for App.jsx and exercise-primitives.jsx were LF with no BOM or mixed endings before movement. The Windows working copy used CRLF for App.jsx and LF for exercise-primitives.jsx under core.autocrlf=true; no line-ending normalisation was intentionally performed as part of S-005.
+- BEFORE build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 3.66s.
+- AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 3.38s.
+- Proper-noun rendered-DOM verification: PASSED. Genuine reachable BEFORE routes rendered autocorrect="on", autocapitalize="words", spellcheck="false", autocomplete="off". AFTER movement, the country input rendered the same four attributes.
+- Ordinary-input rendered-DOM verification: NOT PERFORMED. No genuine reachable authored route existed at the time. Ordinary constant verified by byte identity, binding analysis and build only. Runtime DOM verification pending until a real route is available.
+- No fabricated lesson data, mock lesson data, AI-handler changes or temporary source edits were used to manufacture an ordinary-input route.
+- No package.json, learner-facing wording, scoring, pedagogy, persistence, AI prompt/call, Supabase, deployment or protected-area behaviour was changed by S-005.
+- No push, merge or deployment was performed.
