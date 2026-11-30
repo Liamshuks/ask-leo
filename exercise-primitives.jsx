@@ -20,3 +20,22 @@ export function CorrectAnswerReveal({ answer, note, prefix = "The answer is" }) 
     </p>
   );
 }
+
+/* §2b.2 — product-wide input ruling, made once.
+   An A1 student typing "are" and receiving "Are" or "arena" from their
+   phone is being marked wrong by their keyboard. Spread onto EVERY
+   exercise input. The two deliberate exceptions (Type 7 "your own
+   word", and the name exchange) use EXERCISE_INPUT_PROPS_PROPER_NOUN
+   instead, where the keyboard genuinely helps. */
+export const EXERCISE_INPUT_PROPS = {
+  autoCorrect: "off",
+  autoCapitalize: "none",
+  spellCheck: false,
+  autoComplete: "off",
+};
+export const EXERCISE_INPUT_PROPS_PROPER_NOUN = {
+  autoCorrect: "on",
+  autoCapitalize: "words",
+  spellCheck: false,
+  autoComplete: "off",
+};

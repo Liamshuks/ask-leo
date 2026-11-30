@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { FrameChips, useBodyScrollLock } from "./lesson-shared.jsx";
-import { ShowMeLink, CorrectAnswerReveal } from "./exercise-primitives.jsx";
+import {
+  ShowMeLink,
+  CorrectAnswerReveal,
+  EXERCISE_INPUT_PROPS,
+  EXERCISE_INPUT_PROPS_PROPER_NOUN,
+} from "./exercise-primitives.jsx";
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen, Book, MessageCircle, Sparkles, Mic, Gamepad2,
@@ -5679,25 +5684,6 @@ function ExerciseTick({ size = 24 }) {
     </svg>
   );
 }
-
-/* §2b.2 — product-wide input ruling, made once.
-   An A1 student typing "are" and receiving "Are" or "arena" from their
-   phone is being marked wrong by their keyboard. Spread onto EVERY
-   exercise input. The two deliberate exceptions (Type 7 "your own
-   word", and the name exchange) use EXERCISE_INPUT_PROPS_PROPER_NOUN
-   instead, where the keyboard genuinely helps. */
-const EXERCISE_INPUT_PROPS = {
-  autoCorrect: "off",
-  autoCapitalize: "none",
-  spellCheck: false,
-  autoComplete: "off",
-};
-const EXERCISE_INPUT_PROPS_PROPER_NOUN = {
-  autoCorrect: "on",
-  autoCapitalize: "words",
-  spellCheck: false,
-  autoComplete: "off",
-};
 
 /* §2b.0 — the shared chrome. `Question N of M` plus the dot row, in the
    same grammar the student already learned on the word card.
