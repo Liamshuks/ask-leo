@@ -285,3 +285,15 @@ Status: FIXED; live-AI runtime verification pending.
 - Name observation: the owner reports typing VG; the results greeting showed d on one run and S on another. Source read (git grep at HEAD 031a790): the onboarding name input is a plain controlled input, the name is saved as name.trim(), and the greeting prints profile.name unchanged; no code that shortens a name to one letter was found. OPEN QUESTION, no defect recorded. Evidence needed: the name value stored in esl-profile in Local Storage.
 - Grammar A1 with Vocabulary C1 on two earlier runs, and Grammar C1 with Vocabulary C1 on the later run, suggest the earlier split was answer-driven; not proven and not ruled.
 - No code was changed. No push, merge or deployment was performed.
+
+### F-009 - Live AI unavailable: app called a dead proxy address; live proxy had no API key
+- Status: FIXED (address in source commit df7abf3; key set in Vercel dashboard by owner). Live AI reported working by the owner; the successful response was not captured as output. Dated addendum, 1 December 2026.
+- Defect 1: liveAskClaude (App.jsx) posted to https://ask-leo-proxy.vercel.app/api/claude. Request test (OPTIONS, owner PowerShell): HTTP 402 with X-Vercel-Error DEPLOYMENT_DISABLED, from Vercel before any code ran. The browser reported this as a CORS block (no Access-Control-Allow-Origin), which was a side effect.
+- Evidence for the live address: the ask-leo-proxy project has one domain, ask-leo-proxy-ruby.vercel.app (Production, valid). OPTIONS to /api/claude there returned 200, Allow-Origin *, Allow-Headers Content-Type and x-lesson-id.
+- Defect 2: after the address change, POST returned 500 with body type config_error, message "Server API key not set." Vercel Request Logs showed OPTIONS 200 and POST 500 at 21:43 and 21:44. Runtime Logs were empty.
+- Fix 2 (dashboard only, owner): ANTHROPIC_API_KEY set as a Secret for Production in ask-leo-proxy and the project redeployed. No key was recorded or reproduced here. A key value was visible in one owner screenshot; it was to be treated as leaked and replaced.
+- Owner approval: explicit approval given to change the liveAskClaude address only, with no change to the prompt, request body, headers or error handling.
+- Source commit: df7abf3 - Fix liveAskClaude proxy address (ask-leo-proxy-ruby). App.jsx only; 1 insertion, 1 deletion; CRLF unchanged.
+- NOT DONE / OPEN: production (ask-leo-puce.vercel.app, commit 50e779f on main) still contains the old dead address, so AI is presumably down there; not tested. Deploying this branch is an owner decision. The repo api/claude.js lists only Content-Type in Allow-Headers while the deployed proxy also allows x-lesson-id, so the deployed code differs from the repo file; whether it is in Git is unknown. Anthropic balance was 1.17 dollars. Confirmation that the exposed key was deleted is pending.
+- Unblocked, not yet verified: F-001, F-005, F-003 end-to-end explanation, S-005 ordinary-input DOM, S-006 tick rendering.
+- No push, merge or deployment of this branch was performed.
