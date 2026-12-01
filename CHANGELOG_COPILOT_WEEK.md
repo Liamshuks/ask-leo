@@ -297,3 +297,11 @@ Status: FIXED; live-AI runtime verification pending.
 - NOT DONE / OPEN: production (ask-leo-puce.vercel.app, commit 50e779f on main) still contains the old dead address, so AI is presumably down there; not tested. Deploying this branch is an owner decision. The repo api/claude.js lists only Content-Type in Allow-Headers while the deployed proxy also allows x-lesson-id, so the deployed code differs from the repo file; whether it is in Git is unknown. Anthropic balance was 1.17 dollars. Confirmation that the exposed key was deleted is pending.
 - Unblocked, not yet verified: F-001, F-005, F-003 end-to-end explanation, S-005 ordinary-input DOM, S-006 tick rendering.
 - No push, merge or deployment of this branch was performed.
+
+### F-009 / F-003 (addendum) - Live AI verified at runtime, 1 December 2026
+- F-009: after the address fix (df7abf3) and the Vercel key change, the owner ran Heard Today locally (http://localhost:5173) and the app returned a real AI explanation for the entered word (definition, casual tag, pronunciation, part of speech, example sentence, often-used-with phrases, and an Ask Leo more link). Seen as a screenshot. This upgrades the earlier owner-reported status to observed. The earlier entry is not rewritten.
+- F-003: the end-to-end AI explanation path in Heard Today is now verified at runtime for the first time. Earlier verification covered only the undefined level defect. The 8c01263 fix is unchanged.
+- Owner reports the previously exposed Anthropic key was deleted in the Console. Owner-reported, not independently seen.
+- Observation, not ruled: the explanation for a strong word included a plain workplace-use warning; learner-facing AI wording is an owner decision.
+- Still open: production (ask-leo-puce.vercel.app, 50e779f) still has the old dead address; deploying this branch is an owner decision. Anthropic balance was 1.17 dollars. F-001, F-005, S-005 ordinary-input DOM and S-006 tick rendering remain unverified but are now unblocked.
+- No code was changed. No push, merge or deployment was performed.
