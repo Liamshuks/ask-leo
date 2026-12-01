@@ -14641,10 +14641,13 @@ export default function App() {
             }
             // ═══ PLACEMENT → ENTRY UNIT (Phase 3, Part B) ═══
             // Map the placement score to an entry unit and set the sequencer state.
-            const grammarScore = r && r.sections && r.sections.grammar && r.sections.grammar.score
-              ? r.sections.grammar.score : 0;
-            const vocabScore = r && r.sections && r.sections.vocabulary && r.sections.vocabulary.score
-              ? r.sections.vocabulary.score : 0;
+            /* F-008: computeResults returns CEFR band strings, not a sections object.
+               Map the grammar band to a score inside placementToEntryUnit's brackets:
+               A1 -> Unit 1, A2 -> Unit 5, B1 -> Unit 9, B2 and above -> Unit 15.
+               Vocabulary does not influence the entry unit. */
+            const GRAMMAR_BAND_SCORE = { A1: 0, A2: 0.4, B1: 0.6, B2: 0.8, C1: 0.8 };
+            const grammarScore = (r && GRAMMAR_BAND_SCORE[r.grammar] !== undefined) ? GRAMMAR_BAND_SCORE[r.grammar] : 0;
+            const vocabScore = 0;
             const entryUnit = placementToEntryUnit(grammarScore, vocabScore);
             console.log(`[Placement] grammar=${grammarScore}, vocab=${vocabScore} → entry Unit ${entryUnit}`);
             setMemoryStore((prev) => {
