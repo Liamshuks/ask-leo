@@ -39,3 +39,17 @@ export const EXERCISE_INPUT_PROPS_PROPER_NOUN = {
   spellCheck: false,
   autoComplete: "off",
 };
+
+/* §2c.1 — the correct-moment mark. One mark, product-wide: the drawn
+   tick at exercise scale. Same paths and same animations as
+   StageComplete's tick, in a 24x24 box. NO NEW KEYFRAMES — it reuses
+   scRing/scMark, so reduced motion is already handled by the existing
+   .sc-tick-ring/.sc-tick-mark media query. */
+export function ExerciseTick({ size = 24 }) {
+  return (
+    <svg viewBox="0 0 52 52" width={size} height={size} className="ex-tick" aria-hidden="true">
+      <circle className="sc-tick-ring" cx="26" cy="26" r="23" fill="none" strokeWidth="2.5" />
+      <path className="sc-tick-mark" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" d="M15 27 l7.5 7.5 L38 19" />
+    </svg>
+  );
+}
