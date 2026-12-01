@@ -278,3 +278,10 @@ Status: FIXED; live-AI runtime verification pending.
 - NOT CONFIRMED: the Grammar band displayed on that run's results screen was not reported; B2-or-above is inferred from 0.8. A1, A2 and B1 first-time paths were not run.
 - Open, not ruled: Unit 15 for B2+ means a learner starts partway through the A1 map with earlier units marked assumed; the syllabus has no A2-C1 units. Grammar A1 with Vocabulary C1 on earlier runs is unexplained. The single-letter name in the results greeting is unexplained; the typed name was not reported.
 - No push, merge or deployment was performed.
+
+### F-007 / F-008 (addendum 2) - Owner-reported closures, 1 December 2026
+- F-008: the owner reports the Grammar band shown on the first-time results screen for the run that printed grammar=0.8 was C1. This confirms the B2-and-above path (C1 -> 0.8 -> Unit 15) at runtime, including the on-screen band. A1, A2 and B1 first-time paths remain static only. This corrects the earlier addendum line stating the band was not reported; the earlier entry is not rewritten.
+- F-007: the owner reports the Next button worked after each answer on the first-time sign-up placement route. This closes the first-time-route pending item. Still pending for F-007: a real phone, and whether identical answers give an identical overall level before and after. Evidence is owner-reported, not captured output.
+- Name observation: the owner reports typing VG; the results greeting showed d on one run and S on another. Source read (git grep at HEAD 031a790): the onboarding name input is a plain controlled input, the name is saved as name.trim(), and the greeting prints profile.name unchanged; no code that shortens a name to one letter was found. OPEN QUESTION, no defect recorded. Evidence needed: the name value stored in esl-profile in Local Storage.
+- Grammar A1 with Vocabulary C1 on two earlier runs, and Grammar C1 with Vocabulary C1 on the later run, suggest the earlier split was answer-driven; not proven and not ruled.
+- No code was changed. No push, merge or deployment was performed.
