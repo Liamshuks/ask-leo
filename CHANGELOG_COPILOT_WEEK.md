@@ -228,3 +228,18 @@ Status: FIXED; live-AI runtime verification pending.
 - Observation, not ruled: the owner's Level Check run showed Grammar A1 and Vocabulary C1. Placement scoring is protected; no conclusion drawn.
 - Owner recommendation (not a decision): the placement test may be too long; to be considered in the later placement review.
 - No push, merge or deployment was performed. dist/ was not committed.
+
+### S-006 - Move ExerciseTick to exercise-primitives.jsx
+- Status: MOVED; source/build/static verification passed; runtime tick rendering verification pending. Dated addendum, 1 December 2026.
+- Owner approval: explicit approval given before movement for a mechanical extraction of the section 2c.1 comment and ExerciseTick function from App.jsx to exercise-primitives.jsx.
+- Source commit: 7c13365 - Split: move ExerciseTick to exercise-primitives.jsx. App.jsx and exercise-primitives.jsx only; 15 insertions, 13 deletions.
+- Scope: the comment and function moved; ExerciseTick was added to the existing import from ./exercise-primitives.jsx; the export keyword was the only textual addition to the moved block. The single use site (ok ? ExerciseTick size 24 : null in LeoFeedback) is unchanged.
+- BEFORE block authentication: HEAD blob offsets 470910 to 471635, 725 bytes, SHA-256 e53d2955d946cd10679b71e14c0149175879ea97c87132ccdbc506def3fd8dfe, no CR bytes. Non-ASCII bytes: C2 A7 (U+00A7) and two E2 80 94 (U+2014); no U+FFFD.
+- AFTER byte verification: the destination block with the export keyword removed reproduced the same SHA-256 before the edit was written.
+- CSS: unchanged. scRing/scMark keyframes, .sc-tick-ring/.sc-tick-mark and the reduced-motion rule live in global CSS embedded in App.jsx; no CSS diff.
+- DrawnTick: untouched; one declaration remains in App.jsx.
+- Destination checks: ExerciseTick did not previously exist in exercise-primitives.jsx; no import from App.jsx was found.
+- Line endings: App.jsx i/lf w/crlf and exercise-primitives.jsx i/lf w/lf, both unchanged; no normalisation performed.
+- AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 7.35s; bundle size unchanged at 1,096.64 kB.
+- Rendered baseline (.ex-tick outerHTML, wrong-answer absence, reduced-motion computed values): NOT PERFORMED. No genuine reachable correct-answer route existed locally without live AI. Verified by hash identity, import/export resolution, unchanged use site and build only. Runtime tick rendering pending until a real route is available.
+- No scoring, learner-facing wording, animation, persistence, AI or protected-area behaviour was changed. No push, merge or deployment was performed. dist/ was not committed.
