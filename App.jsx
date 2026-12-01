@@ -3322,6 +3322,7 @@ function PlacementTestPage({ profile, onComplete }) {
   const [funcChosen, setFuncChosen] = useState(null);
   const [funcCount, setFuncCount] = useState(0);
   const [results, setResults] = useState(null);
+  const pendingAdvance = React.useRef(null);
 
   // ── Start adaptive sections ──
   useEffect(() => {
@@ -3347,14 +3348,21 @@ function PlacementTestPage({ profile, onComplete }) {
     const rank = CEFR_RANK[level] ?? 2;
     const newRank = ok ? Math.min(4, rank + 1) : Math.max(0, rank - 1);
     const newLevel = CEFR_ORDER[newRank];
-    setTimeout(() => {
+    pendingAdvance.current = () => {
       setLevel(newLevel);
       setChosen(null);
       if (newCount >= maxQ) { onDone(newHistory); return; }
       const next = adaptiveSelect(bank, newAnswered, newLevel);
       if (!next) { onDone(newHistory); return; }
       setQ(next);
-    }, 1400);
+    };
+  };
+
+  /* F-007 / 1.1: nothing auto-advances. The learner taps when ready. */
+  const advance = () => {
+    const fn = pendingAdvance.current;
+    pendingAdvance.current = null;
+    if (fn) fn();
   };
 
   // ── Compute results ──
@@ -3441,7 +3449,7 @@ function PlacementTestPage({ profile, onComplete }) {
   };
 
   // ── MCQ renderer for adaptive sections ──
-  const AdaptiveQuiz = ({ q, chosen, onPick, count, maxQ, label }) => {
+  const AdaptiveQuiz = ({ q, chosen, onPick, onNext, count, maxQ, label }) => {
     if (!q) return <LeoLoader label="I'm putting your questions together…" />;
     const opts = React.useMemo(() => shuffleOptions(q.options, textSeed(q.stem)), [q]);
     return (
@@ -3456,6 +3464,7 @@ function PlacementTestPage({ profile, onComplete }) {
           ))}
         </div>
         {chosen && <div className="feedback"><LeoFeedback ok={chosen === q.answer}>{q.note}</LeoFeedback></div>}
+        {chosen && <button className="primary-btn" onClick={onNext}>{"Next \u2192"}</button>}
       </div>
     );
   };
@@ -3483,7 +3492,7 @@ function PlacementTestPage({ profile, onComplete }) {
       {section === 1 && (
         <Card>
           
-          <AdaptiveQuiz q={grammarQ} chosen={grammarChosen} count={grammarCount} maxQ={10}
+          <AdaptiveQuiz q={grammarQ} chosen={grammarChosen} count={grammarCount} maxQ={10} onNext={advance}
             onPick={(opt) => handleAdaptive(grammarQ, opt, PLACEMENT_GRAMMAR, grammarHistory, setGrammarHistory, grammarAnswered, setGrammarAnswered, grammarLevel, setGrammarLevel, setGrammarQ, setGrammarChosen, grammarCount, setGrammarCount, 10, () => nextSection())} />
         </Card>
       )}
@@ -3492,7 +3501,7 @@ function PlacementTestPage({ profile, onComplete }) {
       {section === 2 && (
         <Card>
           
-          <AdaptiveQuiz q={vocabQ} chosen={vocabChosen} count={vocabCount} maxQ={6}
+          <AdaptiveQuiz q={vocabQ} chosen={vocabChosen} count={vocabCount} maxQ={6} onNext={advance}
             onPick={(opt) => handleAdaptive(vocabQ, opt, PLACEMENT_VOCAB, vocabHistory, setVocabHistory, vocabAnswered, setVocabAnswered, vocabLevel, setVocabLevel, setVocabQ, setVocabChosen, vocabCount, setVocabCount, 6, () => nextSection())} />
         </Card>
       )}
@@ -3520,7 +3529,7 @@ function PlacementTestPage({ profile, onComplete }) {
       {section === 4 && (
         <Card>
           
-          <AdaptiveQuiz q={pronQ} chosen={pronChosen} count={pronCount} maxQ={5}
+          <AdaptiveQuiz q={pronQ} chosen={pronChosen} count={pronCount} maxQ={5} onNext={advance}
             onPick={(opt) => handleAdaptive(pronQ, opt, PLACEMENT_PRONUNCIATION, pronHistory, setPronHistory, pronAnswered, setPronAnswered, "B1", () => {}, setPronQ, setPronChosen, pronCount, setPronCount, 5, () => nextSection())} />
         </Card>
       )}
@@ -3529,7 +3538,7 @@ function PlacementTestPage({ profile, onComplete }) {
       {section === 5 && (
         <Card>
           
-          <AdaptiveQuiz q={funcQ} chosen={funcChosen} count={funcCount} maxQ={5}
+          <AdaptiveQuiz q={funcQ} chosen={funcChosen} count={funcCount} maxQ={5} onNext={advance}
             onPick={(opt) => handleAdaptive(funcQ, opt, PLACEMENT_FUNCTIONAL, funcHistory, setFuncHistory, funcAnswered, setFuncAnswered, "B1", () => {}, setFuncQ, setFuncChosen, funcCount, setFuncCount, 5, () => {
               const r = computeResults();
               setResults(r);
