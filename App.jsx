@@ -6,6 +6,7 @@ import {
   EXERCISE_INPUT_PROPS,
   EXERCISE_INPUT_PROPS_PROPER_NOUN,
   ExerciseTick,
+  LeoFeedback,
 } from "./exercise-primitives.jsx";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -5730,19 +5731,6 @@ function useExerciseQueue(items) {
 }
 
 
-/* §2c.1 / §2c.2 — the single feedback seat.
-   Correct: the drawn tick, inline-left of Leo's rule-naming note.
-   Wrong: NO icon at all. An X is a verdict, and the wrong-moment is a
-   teaching moment — the correct answer in green is what marks it, not
-   a cross against the student's attempt. */
-function LeoFeedback({ ok, children }) {
-  return (
-    <p className={(ok ? "ok" : "bad") + " text-leo"} aria-live="polite">
-      {ok ? <ExerciseTick size={24} /> : null}
-      <span className="lf-text">{children}</span>
-    </p>
-  );
-}
 
 /* ---------------- Vocabulary system (interactive tokens + bottom-sheet card) ---------------- */
 
