@@ -243,3 +243,17 @@ Status: FIXED; live-AI runtime verification pending.
 - AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 7.35s; bundle size unchanged at 1,096.64 kB.
 - Rendered baseline (.ex-tick outerHTML, wrong-answer absence, reduced-motion computed values): NOT PERFORMED. No genuine reachable correct-answer route existed locally without live AI. Verified by hash identity, import/export resolution, unchanged use site and build only. Runtime tick rendering pending until a real route is available.
 - No scoring, learner-facing wording, animation, persistence, AI or protected-area behaviour was changed. No push, merge or deployment was performed. dist/ was not committed.
+
+### S-007 - Move LeoFeedback to exercise-primitives.jsx
+- Status: MOVED; source/build/static verification passed; rendered-DOM BEFORE/AFTER matched (see limits below). Dated addendum, 1 December 2026.
+- Owner approval: explicit approval given before movement for a mechanical extraction of the section 2c.1 / 2c.2 comment and LeoFeedback function from App.jsx to exercise-primitives.jsx.
+- Source commit: 493dae5 - Split: move LeoFeedback to exercise-primitives.jsx. App.jsx and exercise-primitives.jsx only; 15 insertions, 13 deletions.
+- Scope: the comment and function moved; LeoFeedback was added to the existing import from ./exercise-primitives.jsx; the export keyword was the only textual addition to the moved block. All 22 executable use sites in App.jsx are unchanged. ExerciseTick and LeoFeedback now share one file, so the tick reference resolves locally.
+- BEFORE block authentication: HEAD blob offsets 472806 to 473349, 543 bytes, SHA-256 4117d72d2973562507c713f96c1f30ac8839dc91f6ac35d7779b3caa0a78a119, no CR bytes. Non-ASCII bytes: C2 A7 twice (U+00A7) and E2 80 94 twice (U+2014); no U+FFFD.
+- AFTER byte verification: the destination block with the export keyword removed reproduced the same SHA-256 before the edit was written.
+- CSS: unchanged. .text-leo, .ok, .bad, .lf-text and .feedback live in global CSS embedded in App.jsx; no CSS diff. Observation, not ruled: .ok and .bad are currently identical rules.
+- Line endings: App.jsx i/lf w/crlf and exercise-primitives.jsx i/lf w/lf, both unchanged; no normalisation performed.
+- AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 7.58s; bundle size unchanged at 1,096.64 kB.
+- Rendered DOM (local, placement Level Check route). Wrong answer: BEFORE and AFTER outerHTML matched in full (class bad text-leo, aria-live polite, lf-text span, no tick). Right answer: BEFORE and AFTER tick SVG and lf-text span matched (ex-tick, 24x24, aria-hidden true, same ring and mark paths).
+- Limits: for the right answer the outer p element (class ok text-leo) was not copied either time and is inferred from source, not observed. Reduced-motion computed values: NOT PERFORMED; CSS is unchanged.
+- No scoring, learner-facing wording, animation, persistence, AI or protected-area behaviour was changed. No push, merge or deployment was performed. dist/ was not committed.
