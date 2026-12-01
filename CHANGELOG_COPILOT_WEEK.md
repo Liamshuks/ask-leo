@@ -315,3 +315,14 @@ Status: FIXED; live-AI runtime verification pending.
 - Observations, not ruled: (a) first render took about 103 seconds, long for a phone user; (b) the plan title showed lowercase i in who i am; (c) the About you step showed Great! d. You are from d. on one account; (d) an Ask Leo reply mentioned Mexico and reading a phone number digit by digit while the profile country was Spain (possible fabricated detail; needs a read-only trace); (e) earlier one-letter names on placement runs remain unexplained; saved names checked in esl-profile were correct for two accounts.
 - Open: production still calls the dead proxy address until this branch is deployed (owner decision). Anthropic spend for this lesson not yet checked.
 - No code was changed. No push, merge or deployment was performed.
+
+### Deployment (addendum) - split-files merged into main, 1 December 2026
+- Owner approvals: push of split-files to origin (fast-forward, no force), then merge of split-files into main and push of main (no force), each given explicitly.
+- Evidence: before the push, origin/split-files was e6a79c7 and none of the 43 local commits were on GitHub; main had 18 commits (add then delete of review text files) with no net tree change since e6a79c7. A merge dry run reported no conflicts. After the merge, the merged tree 97f40b7bd93f5501d48e1d3c1e4db2041902236d equalled the split-files tree before pushing.
+- Result: origin/main moved from 50e779f to 7d2bc98dafa6e0d8e8f07170d2e0a7842a47402e (merge commit, message: Merge split-files into main (verified Preview 5eff4c4)). The ask-leo project built a Production deployment from 7d2bc98, status Ready, 11s, seen in a screenshot.
+- Preview verification (owner, screenshots): Preview from 5eff4c4 built Ready; sign-in with a +test6 alias landed on the Preview address; Heard Today returned an explanation; a generated lesson was produced.
+- Production verification (owner, screenshots): ask-leo-puce.vercel.app loaded in a private window; a +test7 account signed in and landed on production; Heard Today returned an explanation for No worries.
+- Rollback target if needed: the previous production deployment (50e779f), by Promote to Production or Instant Rollback in Vercel.
+- NOT TESTED on production: a generated lesson, placement run, a real phone, F-001. Email delivery to non-owner addresses is unverified; the Brevo sender is an @protonmail.com address that cannot be domain-authenticated.
+- Local main was reset to origin/main before the merge and is now at 7d2bc98. split-files remains at 5eff4c4 plus this record.
+- No code was changed by this entry.
