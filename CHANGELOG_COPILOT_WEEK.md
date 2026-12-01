@@ -1,0 +1,317 @@
+# CHANGELOG_COPILOT_WEEK
+
+## 20 November 2026
+
+### Baseline
+- Branch: defect-fixes
+- Starting commit: e6a79c71bc4c1c38fbee048c186a335305e944d3
+- pre-split: e6a79c71bc4c1c38fbee048c186a335305e944d3
+- Working tree was clean before this changelog was created.
+
+### F-001 - pronunciationBlock cannot access learner L1
+- Status: CONFIRMED, owner-approved for repair.
+- Evidence: pronunciationBlock accepts only lvl but interpolates l1 twice. The only relevant l1 declaration found is inside the lesson-planning scope and is therefore inaccessible to pronunciationBlock.
+- Impact: generated lesson planning can throw ReferenceError when pronunciationBlock evaluates for a supported level.
+- Approved repair: pass the existing lesson-planning l1 value into pronunciationBlock. Do not change prompt wording.
+- Verification: pending implementation.
+- Commit: pending.
+F-001 verification status
+Code fix commit: 9e098cc — Fix learner L1 scope in pronunciation planning.
+Static verification: PASSED.
+Deployed-site availability check: PASSED — ask-leo-puce.vercel.app opened successfully. This does not verify commit 9e098cc.
+Live AI lesson-generation test: NOT RUN — live AI generation is not currently enabled/available for testing.
+Status: FIXED; live-AI runtime verification pending.
+#### TODO — when live AI is enabled/paid for
+- [ ] Start a generated Leo lesson.
+- [ ] Let lesson planning reach blueprint generation.
+- [ ] Confirm there is no `ReferenceError: l1 is not defined`.
+- [ ] Confirm the lesson blueprint generates successfully.
+- [ ] If blueprint QA causes a retry, confirm the retry also completes without an `l1` scope error.
+- [ ] Record the actual result in this changelog.
+- [ ] Only then change F-001 from `FIXED; live-AI runtime verification pending` to `VERIFIED`.
+### F-002 - External users cannot receive sign-up magic links
+- Status: CONFIRMED configuration failure; no code change made.
+- Environment: deployed site at ask-leo-puce.vercel.app.
+- Reproduction: external tester reached Create your account, entered an apparently valid external email address, and received "Something went wrong. Please try again."
+- Browser evidence: Supabase POST /auth/v1/otp returned HTTP 500. Console reported "[Auth] magic link failed Error sending confirmation email".
+- Supabase Auth log evidence: Resend returned 550 because testing mode only permits email to liamshuker@protonmail.com. Sending to other recipients requires a verified sending domain and a matching from address.
+- Control test: owner email liamshuker@protonmail.com logged in successfully.
+- Root cause: Resend testing-mode recipient restriction.
+- Code defect: NOT ESTABLISHED.
+- Configuration change: DEFERRED. Supabase/email/deployment configuration is protected and was not changed.
+- Learner impact: external users currently cannot complete magic-link sign-up.
+### F-003 - HeardPage references learner level outside its scope
+- Status: CONFIRMED; FIXED in working tree; static verification passed; runtime verification not run.
+- Evidence: HeardPage used narrationGuidance(level, "vocab"), but level was not a HeardPage parameter, local binding, or module-level binding.
+- Root cause: HeardPage did not derive the learner CEFR level from its existing profile prop before passing level to narrationGuidance.
+- Repair: added const level = levelFor(profile); inside HeardPage. No AI prompt wording or AI call was changed.
+- Learner impact: source analysis establishes that the undefined level reference could prevent the explanation request from being made and lead to the existing error path. Runtime reproduction was not performed.
+- Static verification: PASSED - the new level binding exists inside HeardPage; the existing narrationGuidance(level, "vocab") call remains; git diff --check returned no output.
+- Change scope: App.jsx only; 1 insertion. No unexpected files were present at the verification checkpoint.
+- Runtime verification: NOT RUN. Local dependencies are not installed and no dependency installation was performed.
+- Code fix commit: 8c01263 - Fix learner level scope in HeardPage.
+- Owner confirmation recorded on 25 November 2026 (no earlier record exists): the owner confirms that approval was given before the F-003 edit was made.
+
+### F-004 - ReviewPage references learner level outside its scope
+- Status: CONFIRMED; FIXED in working tree; static verification passed; runtime verification not run.
+- Evidence: ReviewPage receives profile but not level. No local or module-level level binding visible to ReviewPage was found, yet the vocabulary-review generation path called narrationGuidance(level, "vocab"). The same prompt already derived the learner CEFR level with levelFor(profile).
+- Learner impact: source analysis establishes that generating a new vocabulary review can reach the undefined level reference before askClaude is called, preventing review generation and leading to the existing failure path. Runtime reproduction was not performed.
+- Protected-area review: the affected path contains AI prompt text and an AI call, but neither was modified. Owner explicitly approved the one-line scope repair.
+- Repair: added const level = levelFor(profile); immediately inside ReviewPage. No prompt wording, AI call, learner-facing wording, persistence, scoring or other logic was changed.
+- Static verification: PASSED - direct comparison showed exactly one inserted source line; git diff for App.jsx shows exactly that insertion; git diff --check returned no output.
+- Change scope: App.jsx only at the current verification checkpoint. Temporary transfer artefacts were investigated and removed before continuing.
+- Runtime verification: NOT RUN.
+- Code fix commit: cebcc78 - Fix learner level scope in ReviewPage.
+
+### F-005 - GrammarSection generated-header plumbing
+- Written retrospectively on 25 November 2026 from code commit 30b5b76; no contemporaneous F-005 changelog entry existed.
+- Status: CONFIRMED; FIXED; runtime verification pending.
+- Evidence: GrammarSection received the existing header value but called GrammarSectionGenerated without passing that value. GrammarSectionGenerated used header in its existing rendering path.
+- Repair: passed the existing header prop from GrammarSection to GrammarSectionGenerated and added header to the existing GrammarSectionGenerated parameter list.
+- Change scope: App.jsx only; 2 insertions and 2 deletions.
+- Learner impact: the repair restores the existing grammar-header value to the generated grammar rendering path. No learner-facing wording, grammar content, AI prompt, scoring or persistence behaviour was changed by commit 30b5b76.
+- Verification record: the commit diff has been inspected. No F-005-specific runtime verification was recorded, so runtime verification remains pending.
+- Code fix commit: 30b5b76 - Fix grammar generated header plumbing.
+- Owner confirmation recorded on 25 November 2026 (no earlier record exists): the owner confirms that approval was given before the F-005 edit was made.
+
+### F-006 - MatchQuestionAnswerExercise Show Me dead end
+- Status: CONFIRMED; FIXED; static verification passed; runtime verification not run.
+- Evidence: after Show Me, the answer was revealed but there was no continuation route.
+- Governing principle: every Show Me path must leave a clear continuation route.
+- Repair: the Show Me path now renders Next / Finish practice and records the revealed answer as not-correct for the existing re-queue behaviour.
+- Change scope: App.jsx only; 2 insertions and 1 deletion.
+- Static verification: PASSED - git diff showed only the approved Show Me changes; git diff --check returned no output.
+- Runtime verification: NOT RUN.
+- Code fix commit: 31aa2a1 - Fix Show Me continuation in match exercise.
+- Owner confirmation recorded on 25 November 2026 (no earlier record exists): the owner confirms that approval was given before the F-006 edit was made.
+
+### Split S-001 - FrameChips moved to lesson-shared.jsx
+- Status: COMPLETED; mechanical movement only.
+- Branch: split-files.
+- Code commit: 1093b86 - Split: move FrameChips to lesson-shared.jsx.
+- Movement: FrameChips and its governing comment moved from App.jsx to new root module lesson-shared.jsx.
+- Mechanical rule: no behaviour, learner wording, prompt, styling or function-body changes. Only required import/export plumbing was added.
+- Movement verification: PASSED - original FrameChips governing comment and function matched the moved block after removing only the required `export` keyword; line endings were restored to LF before the final comparison.
+- Parser verification: PASSED - @babel/parser successfully parsed App.jsx and lesson-shared.jsx in the AFTER scratch copy.
+- Build verification: PASSED in scratch copies.
+  - BEFORE: Vite 5.4.21; 1542 modules transformed; production build succeeded; main JS 1099.59 kB / 337.26 kB gzip.
+  - AFTER: Vite 5.4.21; 1543 modules transformed; production build succeeded; main JS 1096.53 kB / 336.57 kB gzip.
+  - Both builds produced the existing >500 kB chunk-size warning.
+  - Different generated bundle hashes were not treated as a failure.
+- Circular-import verification: PASSED - App.jsx imports lesson-shared.jsx; lesson-shared.jsx does not import App.jsx and imports only useState from React.
+- git diff --check: PASSED.
+- Owner smoke test: PASSED - owner tested an authored speaking activity displaying the "My name is ___." sentence-frame chip; the chip inserted the frame into the reply input and the dismiss control worked.
+- AI test scope: USE_MOCK_AI was false; no live-AI generation test was required for this mechanical movement.
+- Scratch npm install finding: 2 vulnerabilities reported, 1 moderate and 1 high. No npm audit fix was run and package.json was not changed.
+- Unexpected issue during verification: initial scratch archive creation with `git archive | tar` failed on Windows; the failed scratch folder was removed. A subsequent file-based scratch setup was used successfully. The real repository was checked and remained limited to the intended split files throughout verification.
+
+### Split S-002 - useBodyScrollLock moved to lesson-shared.jsx
+- Status: COMPLETED; mechanical movement only.
+- Branch: split-files.
+- Code commit: 253c419 - Split: move useBodyScrollLock to lesson-shared.jsx.
+- Movement: useBodyScrollLock and its governing comment moved from App.jsx to the existing lesson-shared.jsx module.
+- Mechanical rule: no behaviour, learner wording, prompt, styling or function-body changes. Only required import/export plumbing was added.
+- Exact movement verification: PASSED - the original and moved 31-line blocks were both 1423 characters and compared identical after removing only the required export keyword.
+- Git EOL verification: PASSED - App.jsx and lesson-shared.jsx were both stored as i/lf.
+- BEFORE authentication: PASSED - scratch BEFORE App.jsx SHA-256 exactly matched an independent copy from committed HEAD 36df3ef.
+- Parser verification: PASSED - @babel/parser successfully parsed App.jsx and lesson-shared.jsx.
+- Build verification: PASSED in authenticated scratch copies.
+  - BEFORE: Vite 5.4.21; 1543 modules transformed; 1096.53 kB / 336.57 kB gzip; build succeeded.
+  - AFTER: Vite 5.4.21; 1543 modules transformed; 1096.53 kB / 336.55 kB gzip; build succeeded.
+  - Both builds produced the existing >500 kB chunk-size warning.
+- Import verification: PASSED - App.jsx imports lesson-shared.jsx; lesson-shared.jsx imports React and does not import App.jsx.
+- Owner smoke test: PASSED on 25 November 2026.
+  - Review the board: owner confirmed the page behind remained fixed while open and returned to the same scroll position when closed.
+  - Vocabulary card: owner confirmed the page behind remained fixed while open and returned to the same position with normal scrolling restored when closed.
+- Scratch npm finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
+
+### Split S-003 - ShowMeLink moved to exercise-primitives.jsx
+- Status: COMPLETED; mechanical movement only.
+- Branch: split-files.
+- Code commit: 83dfdc8 - Split: move ShowMeLink to exercise-primitives.jsx.
+- Movement: ShowMeLink and its governing comment moved from App.jsx to new root module exercise-primitives.jsx.
+- Owner approval: explicit approval received before the move: "I approve S-003: move ShowMeLink and its governing comment to exercise-primitives.jsx, nothing else."
+- Mechanical rule: no behaviour, scoring, continuation, learner wording, styling or function-body changes. Only the required App.jsx import and export keyword were added.
+- Scope analysis: PASSED - Babel scope analysis found only the parameters onShow and shown; unresolved identifiers: NONE.
+- Exact movement verification: PASSED - original and moved blocks were both 412 characters and compared identical after removing only the required export keyword.
+- Learner-facing wording verification: PASSED - "Show me" was present unchanged in both original and moved blocks.
+- BEFORE authentication: PASSED - scratch BEFORE App.jsx SHA-256 exactly matched an independent copy from committed HEAD.
+- Build verification: PASSED in authenticated scratch copies.
+  - BEFORE: Vite 5.4.21; 1543 modules transformed; 1096.53 kB / 336.55 kB gzip; build succeeded.
+  - AFTER: Vite 5.4.21; 1544 modules transformed; 1096.53 kB / 336.56 kB gzip; build succeeded.
+  - Both builds produced the existing >500 kB chunk-size warning.
+- Parser verification: PASSED - App.jsx, lesson-shared.jsx and exercise-primitives.jsx all parsed successfully.
+- Import verification: PASSED - App.jsx imports exercise-primitives.jsx; exercise-primitives.jsx imports nothing and therefore has no reverse import into App.jsx or lesson-shared.jsx.
+- Owner smoke tests on the local S-003 build: PASSED.
+  - Typed gap-fill Show Me route: passed.
+  - Match/Pair Show Me route: passed; revealed answer displayed and Next continuation worked.
+  - Choose-the-form Show Me route: passed.
+- Published-site observation was not treated as S-003 evidence because ask-leo-puce.vercel.app was not the local S-003 build. The current local source was separately verified and tested.
+- Scratch npm install finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
+
+### Split S-004 - CorrectAnswerReveal moved to exercise-primitives.jsx
+- Status: COMPLETED; mechanical movement only.
+- Branch: split-files.
+- Code commit: dca50f9 - Split: move CorrectAnswerReveal to exercise-primitives.jsx.
+- Movement: CorrectAnswerReveal and its governing comment moved from App.jsx to the existing root module exercise-primitives.jsx.
+- Owner approval: explicit approval received before the move: "I approve S-004: move CorrectAnswerReveal and its governing comment to exercise-primitives.jsx, nothing else."
+- Mechanical rule: no behaviour, scoring, continuation, learner wording, styling, punctuation or function-body changes. Only the required export keyword and extension of the existing App.jsx exercise-primitives import were added.
+- Scope analysis: PASSED - Babel scope analysis found only the parameters answer, note and prefix; unresolved identifiers: NONE.
+- Protected-state verification: PASSED - no references were found to currentStudentId, _currentLessonId, _memoryPushTimer, _countryNameSet, store, supabase, askClaude, liveAskClaude or mockAskClaude.
+- Reference verification: PASSED - 10 existing JSX call sites were identified before movement and retained; no non-JSX CorrectAnswerReveal references were found.
+- Exact movement verification: PASSED - original and moved blocks were both 485 characters and compared identical after removing only the required export keyword.
+- Learner-facing wording verification: PASSED - the default wording "The answer is" was present unchanged in both original and moved blocks.
+- BEFORE authentication: PASSED - scratch BEFORE App.jsx SHA-256 matched an independently generated copy from committed HEAD.
+- Build verification: PASSED in authenticated scratch copies.
+  - BEFORE: Vite 5.4.21; 1544 modules transformed; 1096.53 kB / 336.56 kB gzip; build succeeded.
+  - AFTER: Vite 5.4.21; 1544 modules transformed; 1096.53 kB / 336.60 kB gzip; build succeeded.
+  - Both builds produced the existing >500 kB chunk-size warning.
+  - The unchanged 1544-module count was expected because exercise-primitives.jsx already existed before S-004.
+- Parser verification: PASSED - App.jsx, lesson-shared.jsx and exercise-primitives.jsx all parsed successfully.
+- Import verification: PASSED - App.jsx imports CorrectAnswerReveal from exercise-primitives.jsx; exercise-primitives.jsx imports nothing and therefore has no reverse import into App.jsx or lesson-shared.jsx.
+- Git EOL verification: PASSED - App.jsx and exercise-primitives.jsx were both stored as i/lf when staged.
+- Staged verification: PASSED - only App.jsx and exercise-primitives.jsx were staged; git diff --cached --check returned no errors; the complete staged diff was inspected before commit.
+- Owner smoke tests on the local authenticated S-004 AFTER build: PASSED - owner tested two learner-facing answer-reveal examples and confirmed both worked.
+- Runtime-test environment: the authenticated S-004 AFTER scratch copy was served locally with Vite 5.4.21 for owner testing; the >500 kB Babel code-generator message observed during local serving was informational and was not treated as a build failure.
+- Scratch npm finding remained 1 moderate and 1 high vulnerability. No npm audit fix was run and package.json was not changed.
+
+### S-004 process note - 25 November 2026
+- Process note: S-004 was executed after the owner explicitly approved the exact CorrectAnswerReveal mechanical movement, but before Claude had reviewed the completed post-investigation report and given the required post-investigation approval.
+- Claude subsequently reviewed the S-004 evidence and classified this as a process breach, not a source defect. Claude did not request a revert.
+- After the requested repository checkpoint and source-commit diff review matched the expected evidence, Claude accepted S-004. Code commit dca50f9 and verification commit 21aea0a are therefore on the do-not-revert list.
+- This note records the timing honestly and does not alter or backdate the original S-004 verification record.
+
+### F-003 runtime verification addendum - 25 November 2026
+- Code fix verified: `8c01263` - Fix learner level scope in HeardPage.
+- Verification environment: `split-files`; commit `8c01263` confirmed present in current HEAD ancestry.
+- Dependency environment restored from the existing `package.json` using `npm.cmd install --no-package-lock`; `package.json` was not edited and no lockfile was introduced.
+- Production build: PASSED with Vite 5.4.21; 1544 modules transformed; build completed in 7.07s.
+- Local runtime: PASSED. Vite started successfully on the local Vite development server and Ask Leo loaded.
+- Heard today runtime path: exercised using the phrase "No worries". The item was added successfully and the explanation path was triggered.
+- Former defect result: PASSED. The runtime proceeded past the former undefined-`level` point without a `level is not defined` error.
+- Observed downstream result: the existing message "I'm having trouble with that one - tap it to try again." was displayed.
+- Live-AI explanation generation: NOT TESTED because live AI is not currently running in the local environment.
+- Runtime conclusion: F-003 is verified past the specific undefined-`level` defect. End-to-end AI explanation generation remains unavailable for verification and is not claimed as verified.
+- No AI prompt wording or AI calls were changed during verification.
+
+### S-005 - Move shared exercise input props to exercise-primitives.jsx
+- Status: MOVED; source/build/static verification passed; proper-noun rendered-DOM verification passed; ordinary-input rendered-DOM verification pending.
+- Owner approval: explicit approval given before movement for a mechanical extraction of EXERCISE_INPUT_PROPS and EXERCISE_INPUT_PROPS_PROPER_NOUN, with their shared governing comment, from App.jsx to exercise-primitives.jsx.
+- Source commit: 4114ee2 - Split: move exercise input props to exercise-primitives.jsx.
+- Scope: App.jsx and exercise-primitives.jsx only. The shared governing comment and both constant bodies were moved; two export keywords and App.jsx import wiring were the only approved textual wiring changes.
+- Whole-source-tree coverage: all tracked JS/JSX/TS/TSX files were searched before movement. Relevant executable uses were confined to App.jsx.
+- Reference evidence: EXERCISE_INPUT_PROPS retained 6 executable references; EXERCISE_INPUT_PROPS_PROPER_NOUN retained 4 executable references; all 10 remained JSX spreads after movement.
+- BEFORE block authentication: 643 bytes; SHA-256 e5df4a9512e500a24df1988f1af909809b1a6beea8b5bbea46c101d28bf07cc4.
+- Encoding verification: the committed BEFORE block contained valid UTF-8 section sign U+00A7 / C2 A7 and em dash U+2014 / E2 80 94; no double-encoded section sign and no Unicode replacement character were present.
+- AFTER byte verification: reconstructing the moved destination block with only the two export keywords removed produced the same SHA-256 as the authenticated BEFORE block.
+- Binding verification: both constants are exported by exercise-primitives.jsx and imported into App.jsx from ./exercise-primitives.jsx. The prior 6 + 4 reference counts remained, with zero local shadow declarations. A temporary verification expression initially misclassified the import source because it inspected the wrong Babel parent path; a corrected read-only check established ImportSpecifier -> ImportDeclaration -> ./exercise-primitives.jsx.
+- Line-ending evidence: HEAD blobs for App.jsx and exercise-primitives.jsx were LF with no BOM or mixed endings before movement. The Windows working copy used CRLF for App.jsx and LF for exercise-primitives.jsx under core.autocrlf=true; no line-ending normalisation was intentionally performed as part of S-005.
+- BEFORE build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 3.66s.
+- AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 3.38s.
+- Proper-noun rendered-DOM verification: PASSED. Genuine reachable BEFORE routes rendered autocorrect="on", autocapitalize="words", spellcheck="false", autocomplete="off". AFTER movement, the country input rendered the same four attributes.
+- Ordinary-input rendered-DOM verification: NOT PERFORMED. No genuine reachable authored route existed at the time. Ordinary constant verified by byte identity, binding analysis and build only. Runtime DOM verification pending until a real route is available.
+- No fabricated lesson data, mock lesson data, AI-handler changes or temporary source edits were used to manufacture an ordinary-input route.
+- No package.json, learner-facing wording, scoring, pedagogy, persistence, AI prompt/call, Supabase, deployment or protected-area behaviour was changed by S-005.
+- No push, merge or deployment was performed.
+
+### F-007 - Placement feedback no longer auto-advances
+- Status: FIXED; first-time sign-up route and real-phone verification pending. Dated addendum, 1 December 2026.
+- Defect: PlacementTestPage handleAdaptive cleared feedback and advanced after a 1400 ms setTimeout, with no learner control. Conflicts with 1.1 / 2b.0 (nothing auto-advances). No governing text for 1400 ms was found (git grep at HEAD: the only hit was the line itself).
+- Evidence before fix: source read at App.jsx line 3357; owner observed at runtime that feedback appeared and went "very fast" on wrong and right answers.
+- Scope: all four adaptive sections (Grammar 10, Vocabulary 6, Pronunciation 5, Functional English 5). Reading already used buttons.
+- Owner approval: explicit approval given for removing the 1400 ms auto-advance and replacing it with a learner-tapped "Next" button.
+- Source commit: e10af6d - Fix F-007: placement feedback no longer auto-advances (learner taps Next). App.jsx only; 16 insertions, 7 deletions. Answer recording, level adjustment, banks, scoring and results unchanged; the advance step moved behind a ref-held handler.
+- Wording: reuses the existing "Next" arrow label from the 1.1 precedent; no new learner-facing wording.
+- BUILD: PASSED, Vite 5.4.21, 1544 modules transformed, built in 8.15s.
+- Runtime (local, Level Check route): wrong answer kept feedback visible with a Next button; Next loaded the next question; a fast double-tap did not skip a question; Grammar led to Vocabulary; Results were reached.
+- NOT TESTED: first-time sign-up placement route (different completion handler), a real phone, and whether identical answers give an identical overall level before and after.
+- Observation, not ruled: the owner's Level Check run showed Grammar A1 and Vocabulary C1. Placement scoring is protected; no conclusion drawn.
+- Owner recommendation (not a decision): the placement test may be too long; to be considered in the later placement review.
+- No push, merge or deployment was performed. dist/ was not committed.
+
+### S-006 - Move ExerciseTick to exercise-primitives.jsx
+- Status: MOVED; source/build/static verification passed; runtime tick rendering verification pending. Dated addendum, 1 December 2026.
+- Owner approval: explicit approval given before movement for a mechanical extraction of the section 2c.1 comment and ExerciseTick function from App.jsx to exercise-primitives.jsx.
+- Source commit: 7c13365 - Split: move ExerciseTick to exercise-primitives.jsx. App.jsx and exercise-primitives.jsx only; 15 insertions, 13 deletions.
+- Scope: the comment and function moved; ExerciseTick was added to the existing import from ./exercise-primitives.jsx; the export keyword was the only textual addition to the moved block. The single use site (ok ? ExerciseTick size 24 : null in LeoFeedback) is unchanged.
+- BEFORE block authentication: HEAD blob offsets 470910 to 471635, 725 bytes, SHA-256 e53d2955d946cd10679b71e14c0149175879ea97c87132ccdbc506def3fd8dfe, no CR bytes. Non-ASCII bytes: C2 A7 (U+00A7) and two E2 80 94 (U+2014); no U+FFFD.
+- AFTER byte verification: the destination block with the export keyword removed reproduced the same SHA-256 before the edit was written.
+- CSS: unchanged. scRing/scMark keyframes, .sc-tick-ring/.sc-tick-mark and the reduced-motion rule live in global CSS embedded in App.jsx; no CSS diff.
+- DrawnTick: untouched; one declaration remains in App.jsx.
+- Destination checks: ExerciseTick did not previously exist in exercise-primitives.jsx; no import from App.jsx was found.
+- Line endings: App.jsx i/lf w/crlf and exercise-primitives.jsx i/lf w/lf, both unchanged; no normalisation performed.
+- AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 7.35s; bundle size unchanged at 1,096.64 kB.
+- Rendered baseline (.ex-tick outerHTML, wrong-answer absence, reduced-motion computed values): NOT PERFORMED. No genuine reachable correct-answer route existed locally without live AI. Verified by hash identity, import/export resolution, unchanged use site and build only. Runtime tick rendering pending until a real route is available.
+- No scoring, learner-facing wording, animation, persistence, AI or protected-area behaviour was changed. No push, merge or deployment was performed. dist/ was not committed.
+
+### S-007 - Move LeoFeedback to exercise-primitives.jsx
+- Status: MOVED; source/build/static verification passed; rendered-DOM BEFORE/AFTER matched (see limits below). Dated addendum, 1 December 2026.
+- Owner approval: explicit approval given before movement for a mechanical extraction of the section 2c.1 / 2c.2 comment and LeoFeedback function from App.jsx to exercise-primitives.jsx.
+- Source commit: 493dae5 - Split: move LeoFeedback to exercise-primitives.jsx. App.jsx and exercise-primitives.jsx only; 15 insertions, 13 deletions.
+- Scope: the comment and function moved; LeoFeedback was added to the existing import from ./exercise-primitives.jsx; the export keyword was the only textual addition to the moved block. All 22 executable use sites in App.jsx are unchanged. ExerciseTick and LeoFeedback now share one file, so the tick reference resolves locally.
+- BEFORE block authentication: HEAD blob offsets 472806 to 473349, 543 bytes, SHA-256 4117d72d2973562507c713f96c1f30ac8839dc91f6ac35d7779b3caa0a78a119, no CR bytes. Non-ASCII bytes: C2 A7 twice (U+00A7) and E2 80 94 twice (U+2014); no U+FFFD.
+- AFTER byte verification: the destination block with the export keyword removed reproduced the same SHA-256 before the edit was written.
+- CSS: unchanged. .text-leo, .ok, .bad, .lf-text and .feedback live in global CSS embedded in App.jsx; no CSS diff. Observation, not ruled: .ok and .bad are currently identical rules.
+- Line endings: App.jsx i/lf w/crlf and exercise-primitives.jsx i/lf w/lf, both unchanged; no normalisation performed.
+- AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 7.58s; bundle size unchanged at 1,096.64 kB.
+- Rendered DOM (local, placement Level Check route). Wrong answer: BEFORE and AFTER outerHTML matched in full (class bad text-leo, aria-live polite, lf-text span, no tick). Right answer: BEFORE and AFTER tick SVG and lf-text span matched (ex-tick, 24x24, aria-hidden true, same ring and mark paths).
+- Limits: for the right answer the outer p element (class ok text-leo) was not copied either time and is inferred from source, not observed. Reduced-motion computed values: NOT PERFORMED; CSS is unchanged.
+- No scoring, learner-facing wording, animation, persistence, AI or protected-area behaviour was changed. No push, merge or deployment was performed. dist/ was not committed.
+
+### F-008 - First-time placement entry unit is always Unit 1
+- Status: CONFIRMED (source and runtime). NOT FIXED. Fix pending an owner/Genesis decision on the band-to-unit mapping. Dated addendum, 1 December 2026.
+- Defect: the first-time sign-up placement handler (App.jsx, around lines 14644-14649) reads r.sections.grammar.score and r.sections.vocabulary.score. computeResults returns overall, grammar, vocab (CEFR band strings), reading, areas and other fields, and no sections field was found anywhere in App.jsx (git grep at HEAD 46423e3: the only reads of r.sections are those handler lines). Both scores therefore fall back to 0, and placementToEntryUnit(0, 0) returns Unit 1.
+- Runtime evidence: owner ran the first-time placement flow locally with DevTools Console open and Keep log on. Console printed: [Placement] grammar=0, vocab=0 -> entry Unit 1 (App.jsx line 14649). The same run showed on screen overall B1, Grammar A1, Vocabulary C1, Reading 3 of 6.
+- Learner impact: every first-time learner who takes the placement test is placed at Unit 1 whatever they scored; the result shown to them does not shape their starting point. Continuity and trust concern.
+- Why not fixed yet: placement logic and scoring are protected areas. placementToEntryUnit expects a 0-1 number, while computeResults produces CEFR bands. How a band maps to a unit is a pedagogy decision; the comment above placementToEntryUnit says final thresholds await Genesis confirmation. The current table stops at Unit 15.
+- Related observations, not ruled: (a) Grammar A1 with Vocabulary C1 appeared on two separate owner runs; (b) the results greeting showed a single-letter name on both runs (d, then S), and what name was typed is not yet known; (c) the first-time route renders the same PlacementTestPage, so the F-007 Next button applies there by static evidence only.
+- Evidence still needed before any fix: the unit list (theme per unit in UNIT_RECORDS, read-only), and an owner/Genesis ruling on band-to-unit mapping.
+- No code was changed. No push, merge or deployment was performed.
+
+### F-008 (addendum) - First-time placement entry unit now uses the grammar band
+- Status: FIXED; runtime verified for the B2-and-above path only. A1, A2 and B1 paths verified by static reading only. Dated addendum, 1 December 2026. This addendum does not rewrite the earlier F-008 entry.
+- Owner decision: mapping (b) chosen: A1 -> Unit 1, A2 -> Unit 5, B1 -> Unit 9, B2 and above -> Unit 15. Vocabulary does not influence the entry unit. Rationale: the syllabus map holds 22 A1 units only; a cautious start avoids marking unlearned words as assumed known.
+- Owner approval: explicit approval given for replacing the unreachable r.sections score reads in the first-time placement handler with a grammar-band lookup, with no other change to scoring, wording or persistence.
+- Source commit: 8a18d3e - Fix F-008: first-time placement entry unit now uses the grammar band. App.jsx only; 7 insertions, 4 deletions. placementToEntryUnit unchanged; the handler maps r.grammar through GRAMMAR_BAND_SCORE (A1 0, A2 0.4, B1 0.6, B2 0.8, C1 0.8) into its existing brackets; vocabScore is fixed at 0.
+- AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 3.50s.
+- Runtime (local, first-time route, new +alias account): Console printed [Placement] grammar=0.8, vocab=0 -> entry Unit 15 (App.jsx line 14652). Before the fix the same route printed grammar=0, vocab=0 -> entry Unit 1.
+- NOT CONFIRMED: the Grammar band displayed on that run's results screen was not reported; B2-or-above is inferred from 0.8. A1, A2 and B1 first-time paths were not run.
+- Open, not ruled: Unit 15 for B2+ means a learner starts partway through the A1 map with earlier units marked assumed; the syllabus has no A2-C1 units. Grammar A1 with Vocabulary C1 on earlier runs is unexplained. The single-letter name in the results greeting is unexplained; the typed name was not reported.
+- No push, merge or deployment was performed.
+
+### F-007 / F-008 (addendum 2) - Owner-reported closures, 1 December 2026
+- F-008: the owner reports the Grammar band shown on the first-time results screen for the run that printed grammar=0.8 was C1. This confirms the B2-and-above path (C1 -> 0.8 -> Unit 15) at runtime, including the on-screen band. A1, A2 and B1 first-time paths remain static only. This corrects the earlier addendum line stating the band was not reported; the earlier entry is not rewritten.
+- F-007: the owner reports the Next button worked after each answer on the first-time sign-up placement route. This closes the first-time-route pending item. Still pending for F-007: a real phone, and whether identical answers give an identical overall level before and after. Evidence is owner-reported, not captured output.
+- Name observation: the owner reports typing VG; the results greeting showed d on one run and S on another. Source read (git grep at HEAD 031a790): the onboarding name input is a plain controlled input, the name is saved as name.trim(), and the greeting prints profile.name unchanged; no code that shortens a name to one letter was found. OPEN QUESTION, no defect recorded. Evidence needed: the name value stored in esl-profile in Local Storage.
+- Grammar A1 with Vocabulary C1 on two earlier runs, and Grammar C1 with Vocabulary C1 on the later run, suggest the earlier split was answer-driven; not proven and not ruled.
+- No code was changed. No push, merge or deployment was performed.
+
+### F-009 - Live AI unavailable: app called a dead proxy address; live proxy had no API key
+- Status: FIXED (address in source commit df7abf3; key set in Vercel dashboard by owner). Live AI reported working by the owner; the successful response was not captured as output. Dated addendum, 1 December 2026.
+- Defect 1: liveAskClaude (App.jsx) posted to https://ask-leo-proxy.vercel.app/api/claude. Request test (OPTIONS, owner PowerShell): HTTP 402 with X-Vercel-Error DEPLOYMENT_DISABLED, from Vercel before any code ran. The browser reported this as a CORS block (no Access-Control-Allow-Origin), which was a side effect.
+- Evidence for the live address: the ask-leo-proxy project has one domain, ask-leo-proxy-ruby.vercel.app (Production, valid). OPTIONS to /api/claude there returned 200, Allow-Origin *, Allow-Headers Content-Type and x-lesson-id.
+- Defect 2: after the address change, POST returned 500 with body type config_error, message "Server API key not set." Vercel Request Logs showed OPTIONS 200 and POST 500 at 21:43 and 21:44. Runtime Logs were empty.
+- Fix 2 (dashboard only, owner): ANTHROPIC_API_KEY set as a Secret for Production in ask-leo-proxy and the project redeployed. No key was recorded or reproduced here. A key value was visible in one owner screenshot; it was to be treated as leaked and replaced.
+- Owner approval: explicit approval given to change the liveAskClaude address only, with no change to the prompt, request body, headers or error handling.
+- Source commit: df7abf3 - Fix liveAskClaude proxy address (ask-leo-proxy-ruby). App.jsx only; 1 insertion, 1 deletion; CRLF unchanged.
+- NOT DONE / OPEN: production (ask-leo-puce.vercel.app, commit 50e779f on main) still contains the old dead address, so AI is presumably down there; not tested. Deploying this branch is an owner decision. The repo api/claude.js lists only Content-Type in Allow-Headers while the deployed proxy also allows x-lesson-id, so the deployed code differs from the repo file; whether it is in Git is unknown. Anthropic balance was 1.17 dollars. Confirmation that the exposed key was deleted is pending.
+- Unblocked, not yet verified: F-001, F-005, F-003 end-to-end explanation, S-005 ordinary-input DOM, S-006 tick rendering.
+- No push, merge or deployment of this branch was performed.
+
+### F-009 / F-003 (addendum) - Live AI verified at runtime, 1 December 2026
+- F-009: after the address fix (df7abf3) and the Vercel key change, the owner ran Heard Today locally (http://localhost:5173) and the app returned a real AI explanation for the entered word (definition, casual tag, pronunciation, part of speech, example sentence, often-used-with phrases, and an Ask Leo more link). Seen as a screenshot. This upgrades the earlier owner-reported status to observed. The earlier entry is not rewritten.
+- F-003: the end-to-end AI explanation path in Heard Today is now verified at runtime for the first time. Earlier verification covered only the undefined level defect. The 8c01263 fix is unchanged.
+- Owner reports the previously exposed Anthropic key was deleted in the Console. Owner-reported, not independently seen.
+- Observation, not ruled: the explanation for a strong word included a plain workplace-use warning; learner-facing AI wording is an owner decision.
+- Still open: production (ask-leo-puce.vercel.app, 50e779f) still has the old dead address; deploying this branch is an owner decision. Anthropic balance was 1.17 dollars. F-001, F-005, S-005 ordinary-input DOM and S-006 tick rendering remain unverified but are now unblocked.
+- No code was changed. No push, merge or deployment was performed.
+
+### F-005 / S-006 / S-007 (addendum) - Generated lesson run with live AI, 1 December 2026
+- Route: owner chose Leo chooses today's lesson (AI planner, plan()) on local http://localhost:5173 with a new test account. Console showed [Sequencer] Unit 1, then ai:student_and_needs 16328ms, ai:blueprint 86809ms, first render at 103141ms total, ai:skill_section 27446ms, ai:grammar_section 40329ms, ai:ask_leo_explain and ai:ask_leo_check, with no red errors. Seen in screenshots.
+- F-005: VERIFIED FIXED AT RUNTIME on the generated route. The grammar stage (6 of 7) rendered through GrammarSectionGenerated with its header (lesson title and Grammar 6 of 7) above Meaning, The form and When to use it, then Practise it. Seen in screenshots. The earlier entry is not rewritten.
+- Exercise behaviour seen in screenshots: correct answers (Q1, Q2) showed the tick beside the feedback with a Next button; Show me (Q3) revealed the answer with a Next button; a wrong answer (Q4) showed the answer and feedback with no failure icon and a Next button, and the count changed from 4 of 5 to 4 of 6 (consistent with the re-queue rule in the source comment); Ask Leo (Q5) opened, replied, and Back to the lesson worked.
+- S-006 / S-007: the moved ExerciseTick and LeoFeedback render correctly on a real generated-lesson route (tick on correct, no icon on wrong). NOT captured: outerHTML of the outer feedback paragraph on this route; reduced-motion computed values. Status stays: moved; reduced-motion verification pending.
+- NOT TESTED: S-005 ordinary typed input (this lesson used multiple choice only), F-001 pronunciation planning, real phone.
+- Observations, not ruled: (a) first render took about 103 seconds, long for a phone user; (b) the plan title showed lowercase i in who i am; (c) the About you step showed Great! d. You are from d. on one account; (d) an Ask Leo reply mentioned Mexico and reading a phone number digit by digit while the profile country was Spain (possible fabricated detail; needs a read-only trace); (e) earlier one-letter names on placement runs remain unexplained; saved names checked in esl-profile were correct for two accounts.
+- Open: production still calls the dead proxy address until this branch is deployed (owner decision). Anthropic spend for this lesson not yet checked.
+- No code was changed. No push, merge or deployment was performed.

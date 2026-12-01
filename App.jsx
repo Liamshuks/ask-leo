@@ -1,8 +1,17 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { FrameChips, useBodyScrollLock } from "./lesson-shared.jsx";
+import {
+  ShowMeLink,
+  CorrectAnswerReveal,
+  EXERCISE_INPUT_PROPS,
+  EXERCISE_INPUT_PROPS_PROPER_NOUN,
+  ExerciseTick,
+  LeoFeedback,
+} from "./exercise-primitives.jsx";
 import { createClient } from "@supabase/supabase-js";
 import {
-  BookOpen, Book, MessageCircle, Sparkles, Ear, MapPin, Mic, Gamepad2,
-  LayoutDashboard, Check, X, Search, Send, Plus, Trash2, Loader2, ChevronLeft, ChevronRight, ExternalLink, Repeat,
+  BookOpen, Book, MessageCircle, Sparkles, Mic, Gamepad2,
+  Check, X, Search, Send, Plus, Trash2, ChevronLeft, ChevronRight, ExternalLink, Repeat,
   Home, TrendingUp, PenLine, GraduationCap, RotateCcw,
   AlertTriangle, Waves, Sun, CreditCard, Stethoscope, Briefcase,
   User, UserCheck, Users, Box, Volume2,
@@ -11,8 +20,7 @@ import {
 } from "lucide-react";
 
 /* ============================================================
-   MY ENGLISH DIARY — a personal companion for ESL students
-   L1 support: Chinese (Simplified), Spanish, Portuguese
+   ASK LEO — main application source
    ============================================================ */
 
 const LANGS = {
@@ -349,7 +357,7 @@ async function liveAskClaude(prompt, opts) {
   const intent = (opts && opts.intent) || "untagged";
   let res;
   try {
-    res = await fetch("https://ask-leo-proxy.vercel.app/api/claude", {
+    res = await fetch("https://ask-leo-proxy-ruby.vercel.app/api/claude", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-lesson-id": _currentLessonId },
       body: JSON.stringify({ prompt, intent }),
@@ -3316,6 +3324,7 @@ function PlacementTestPage({ profile, onComplete }) {
   const [funcChosen, setFuncChosen] = useState(null);
   const [funcCount, setFuncCount] = useState(0);
   const [results, setResults] = useState(null);
+  const pendingAdvance = React.useRef(null);
 
   // ── Start adaptive sections ──
   useEffect(() => {
@@ -3341,14 +3350,21 @@ function PlacementTestPage({ profile, onComplete }) {
     const rank = CEFR_RANK[level] ?? 2;
     const newRank = ok ? Math.min(4, rank + 1) : Math.max(0, rank - 1);
     const newLevel = CEFR_ORDER[newRank];
-    setTimeout(() => {
+    pendingAdvance.current = () => {
       setLevel(newLevel);
       setChosen(null);
       if (newCount >= maxQ) { onDone(newHistory); return; }
       const next = adaptiveSelect(bank, newAnswered, newLevel);
       if (!next) { onDone(newHistory); return; }
       setQ(next);
-    }, 1400);
+    };
+  };
+
+  /* F-007 / 1.1: nothing auto-advances. The learner taps when ready. */
+  const advance = () => {
+    const fn = pendingAdvance.current;
+    pendingAdvance.current = null;
+    if (fn) fn();
   };
 
   // ── Compute results ──
@@ -3435,7 +3451,7 @@ function PlacementTestPage({ profile, onComplete }) {
   };
 
   // ── MCQ renderer for adaptive sections ──
-  const AdaptiveQuiz = ({ q, chosen, onPick, count, maxQ, label }) => {
+  const AdaptiveQuiz = ({ q, chosen, onPick, onNext, count, maxQ, label }) => {
     if (!q) return <LeoLoader label="I'm putting your questions together…" />;
     const opts = React.useMemo(() => shuffleOptions(q.options, textSeed(q.stem)), [q]);
     return (
@@ -3450,6 +3466,7 @@ function PlacementTestPage({ profile, onComplete }) {
           ))}
         </div>
         {chosen && <div className="feedback"><LeoFeedback ok={chosen === q.answer}>{q.note}</LeoFeedback></div>}
+        {chosen && <button className="primary-btn" onClick={onNext}>{"Next \u2192"}</button>}
       </div>
     );
   };
@@ -3477,7 +3494,7 @@ function PlacementTestPage({ profile, onComplete }) {
       {section === 1 && (
         <Card>
           
-          <AdaptiveQuiz q={grammarQ} chosen={grammarChosen} count={grammarCount} maxQ={10}
+          <AdaptiveQuiz q={grammarQ} chosen={grammarChosen} count={grammarCount} maxQ={10} onNext={advance}
             onPick={(opt) => handleAdaptive(grammarQ, opt, PLACEMENT_GRAMMAR, grammarHistory, setGrammarHistory, grammarAnswered, setGrammarAnswered, grammarLevel, setGrammarLevel, setGrammarQ, setGrammarChosen, grammarCount, setGrammarCount, 10, () => nextSection())} />
         </Card>
       )}
@@ -3486,7 +3503,7 @@ function PlacementTestPage({ profile, onComplete }) {
       {section === 2 && (
         <Card>
           
-          <AdaptiveQuiz q={vocabQ} chosen={vocabChosen} count={vocabCount} maxQ={6}
+          <AdaptiveQuiz q={vocabQ} chosen={vocabChosen} count={vocabCount} maxQ={6} onNext={advance}
             onPick={(opt) => handleAdaptive(vocabQ, opt, PLACEMENT_VOCAB, vocabHistory, setVocabHistory, vocabAnswered, setVocabAnswered, vocabLevel, setVocabLevel, setVocabQ, setVocabChosen, vocabCount, setVocabCount, 6, () => nextSection())} />
         </Card>
       )}
@@ -3514,7 +3531,7 @@ function PlacementTestPage({ profile, onComplete }) {
       {section === 4 && (
         <Card>
           
-          <AdaptiveQuiz q={pronQ} chosen={pronChosen} count={pronCount} maxQ={5}
+          <AdaptiveQuiz q={pronQ} chosen={pronChosen} count={pronCount} maxQ={5} onNext={advance}
             onPick={(opt) => handleAdaptive(pronQ, opt, PLACEMENT_PRONUNCIATION, pronHistory, setPronHistory, pronAnswered, setPronAnswered, "B1", () => {}, setPronQ, setPronChosen, pronCount, setPronCount, 5, () => nextSection())} />
         </Card>
       )}
@@ -3523,7 +3540,7 @@ function PlacementTestPage({ profile, onComplete }) {
       {section === 5 && (
         <Card>
           
-          <AdaptiveQuiz q={funcQ} chosen={funcChosen} count={funcCount} maxQ={5}
+          <AdaptiveQuiz q={funcQ} chosen={funcChosen} count={funcCount} maxQ={5} onNext={advance}
             onPick={(opt) => handleAdaptive(funcQ, opt, PLACEMENT_FUNCTIONAL, funcHistory, setFuncHistory, funcAnswered, setFuncAnswered, "B1", () => {}, setFuncQ, setFuncChosen, funcCount, setFuncCount, 5, () => {
               const r = computeResults();
               setResults(r);
@@ -5665,38 +5682,6 @@ function DrawnTick({ size = 15 }) {
        through, never shaken
    ================================================================ */
 
-/* §2c.1 — the correct-moment mark. One mark, product-wide: the drawn
-   tick at exercise scale. Same paths and same animations as
-   StageComplete's tick, in a 24x24 box. NO NEW KEYFRAMES — it reuses
-   scRing/scMark, so reduced motion is already handled by the existing
-   .sc-tick-ring/.sc-tick-mark media query. */
-function ExerciseTick({ size = 24 }) {
-  return (
-    <svg viewBox="0 0 52 52" width={size} height={size} className="ex-tick" aria-hidden="true">
-      <circle className="sc-tick-ring" cx="26" cy="26" r="23" fill="none" strokeWidth="2.5" />
-      <path className="sc-tick-mark" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" d="M15 27 l7.5 7.5 L38 19" />
-    </svg>
-  );
-}
-
-/* §2b.2 — product-wide input ruling, made once.
-   An A1 student typing "are" and receiving "Are" or "arena" from their
-   phone is being marked wrong by their keyboard. Spread onto EVERY
-   exercise input. The two deliberate exceptions (Type 7 "your own
-   word", and the name exchange) use EXERCISE_INPUT_PROPS_PROPER_NOUN
-   instead, where the keyboard genuinely helps. */
-const EXERCISE_INPUT_PROPS = {
-  autoCorrect: "off",
-  autoCapitalize: "none",
-  spellCheck: false,
-  autoComplete: "off",
-};
-const EXERCISE_INPUT_PROPS_PROPER_NOUN = {
-  autoCorrect: "on",
-  autoCapitalize: "words",
-  spellCheck: false,
-  autoComplete: "off",
-};
 
 /* §2b.0 — the shared chrome. `Question N of M` plus the dot row, in the
    same grammar the student already learned on the word card.
@@ -5715,28 +5700,7 @@ function ExerciseChrome({ index, total, label = "Question" }) {
   );
 }
 
-/* §2b.0 — the "I don't know" path, turned into teaching.
-   Reveals the answer styled exactly as the wrong-moment: the answer
-   arrives as a gift, not a penalty. Counts as not-correct, and
-   re-queues on the same rule as any other miss. */
-function ShowMeLink({ onShow, shown }) {
-  if (shown) return null;
-  return (
-    <button type="button" className="ex-showme" onClick={onShow}>Show me</button>
-  );
-}
 
-/* §2c.2 — the wrong-moment, as a component so no call site invents its
-   own. The correct answer in the teacher's colour, in the place where
-   language lives. Leo's note names the rule. */
-function CorrectAnswerReveal({ answer, note, prefix = "The answer is" }) {
-  return (
-    <p className="ex-reveal text-leo">
-      {prefix} <strong className="ex-answer">{answer}</strong>{note ? "." : ""}
-      {note ? <span className="ex-reveal-note"> {note}</span> : null}
-    </p>
-  );
-}
 
 /* §2c.3 — the re-attempt rule: wrong once, re-queued once, unannounced.
    The queue is the source of truth for BOTH ordering and the `N of M`
@@ -5767,19 +5731,6 @@ function useExerciseQueue(items) {
 }
 
 
-/* §2c.1 / §2c.2 — the single feedback seat.
-   Correct: the drawn tick, inline-left of Leo's rule-naming note.
-   Wrong: NO icon at all. An X is a verdict, and the wrong-moment is a
-   teaching moment — the correct answer in green is what marks it, not
-   a cross against the student's attempt. */
-function LeoFeedback({ ok, children }) {
-  return (
-    <p className={(ok ? "ok" : "bad") + " text-leo"} aria-live="polite">
-      {ok ? <ExerciseTick size={24} /> : null}
-      <span className="lf-text">{children}</span>
-    </p>
-  );
-}
 
 /* ---------------- Vocabulary system (interactive tokens + bottom-sheet card) ---------------- */
 
@@ -8157,37 +8108,7 @@ function grammarBlockList(blocks) {
    Reuses the VocabCardSheet mechanism (handle, scroll area,
    tap-outside-to-close) so the gesture is one the student already
    knows. The sheet closes onto exactly where they were. */
-/* Bug fix (Leo's live walkthrough, 2nd pass): "Review the board" did not
-   return the student to their place on close, contrary to §2a.5's
-   spec ("closes onto exactly where they were"). Root cause: the sheet's
-   fixed-position overlay has no body-scroll lock, which on real phones
-   lets the background page's scroll position drift while the sheet is
-   open — closing it then drops the student somewhere other than where
-   they tapped from. This is the SAME overlay mechanism VocabCardSheet
-   uses, so both sheets get the fix; a shared bug in a shared mechanism
-   left half-fixed is still the bug.
-   The lock captures the exact scroll position on open and explicitly
-   restores it on close — a guarantee, not a hope. */
-function useBodyScrollLock(active) {
-  const savedY = React.useRef(0);
-  React.useEffect(() => {
-    if (!active || typeof document === "undefined") return;
-    savedY.current = window.scrollY || window.pageYOffset || 0;
-    const body = document.body;
-    const prevPosition = body.style.position;
-    const prevTop = body.style.top;
-    const prevWidth = body.style.width;
-    body.style.position = "fixed";
-    body.style.top = "-" + savedY.current + "px";
-    body.style.width = "100%";
-    return () => {
-      body.style.position = prevPosition;
-      body.style.top = prevTop;
-      body.style.width = prevWidth;
-      window.scrollTo(0, savedY.current);
-    };
-  }, [active]);
-}
+
 
 function GrammarBoardSheet({ blocks, onClose }) {
   const list = grammarBlockList(blocks);
@@ -9069,25 +8990,6 @@ function CorrectMistakeExercise({ exercise, onDone }) {
    no content behind it.
    ================================================================ */
 
-/* §3e — sentence frames as persistent chips above the input.
-   At A1 the frames are scaffolding and must survive the whole
-   conversation; an adult who has stopped needing them may clear the
-   row. Dismissal is SESSION-ONLY — scaffolding decisions belong to
-   the syllabus, not to one impatient afternoon. */
-function FrameChips({ frames, onInsert }) {
-  const [dismissed, setDismissed] = useState(false);
-  if (!frames || !frames.length || dismissed) return null;
-  return (
-    <div className="frame-chips">
-      <div className="frame-chips-row">
-        {frames.map((f, i) => (
-          <button key={i} className="frame-chip" onClick={() => onInsert(f.frame || f)}>{f.frame || f}</button>
-        ))}
-      </div>
-      <button className="frame-chips-x" onClick={() => setDismissed(true)} aria-label="Hide the sentence frames">&times;</button>
-    </div>
-  );
-}
 
 /* §2b.8 — the bridge to conversation. Bubbles, mic parity, and the
    model answer gated behind an attempt: production first is the
@@ -9276,7 +9178,7 @@ function MatchQuestionAnswerExercise({ exercise, onDone }) {
     if (ok) setCorrect((c) => c + 1);
   };
   const next = () => {
-    q.advance(isCorrect);
+    q.advance(shown ? false : isCorrect);
     setSelectedLeft(null); setSettled(null); setShown(false);
   };
 
@@ -9302,6 +9204,7 @@ function MatchQuestionAnswerExercise({ exercise, onDone }) {
       </div>
       {!settled && <ShowMeLink onShow={showMe} shown={shown} />}
       {shown && <CorrectAnswerReveal answer={item.right} />}
+      {shown && <button className="primary-btn" onClick={next}>{q.index + 1 >= q.total ? "Finish practice" : "Next →"}</button>}
       {settled && (
         <>
           <LeoFeedback ok={isCorrect}>
@@ -9607,13 +9510,13 @@ function GrammarSection({ bp, section, vocab, onVocabTap, onSkip, onDone, header
     </SectionShell>
   );
 
-  return <GrammarSectionGenerated bp={bp} section={section} vocab={vocab} onVocabTap={onVocabTap} onSkip={onSkip} onDone={onDone} practising={practising} setPractising={setPractising} />;
+  return <GrammarSectionGenerated bp={bp} section={section} vocab={vocab} onVocabTap={onVocabTap} onSkip={onSkip} onDone={onDone} header={header} practising={practising} setPractising={setPractising} />;
 }
 
 /* The GENERATED-lesson grammar treatment — prose Meaning/Form/Usage plus
    gram-ref-table. Untouched by Phase 2 (spec §2a.1: it stays for the
    content shape it fits). */
-function GrammarSectionGenerated({ bp, section, vocab, onVocabTap, onSkip, onDone, practising, setPractising }) {
+function GrammarSectionGenerated({ bp, section, vocab, onVocabTap, onSkip, onDone, header, practising, setPractising }) {
   const g = bp.grammar || {};
   const hasPractice = section.questions && section.questions.length >= 3 && !section.explanationOnly;
   if (!practising) return (
@@ -10879,7 +10782,7 @@ const PRONUNCIATION_STANDARD = {
 
 /* §2 of the pronunciation standard, verbatim. Injected into the blueprint
    prompt alongside vocabSelectionBlock, boardTitleBlock, boardNoteBlock. */
-const pronunciationBlock = (lvl) => {
+const pronunciationBlock = (lvl, l1) => {
   if (!PRONUNCIATION_STANDARD[lvl]) return "";
   return "\n\nPRONUNCIATION — choose ONE pronunciation focus for this lesson. The focus must target an intelligibility-critical feature: a sound or pattern whose misproduction would cause the listener to hear a different word or miss a grammatical signal. Not accent approximation — only features that cause communication breakdown.\n\nPRIORITY ORDER: (1) grammatical signals carried by pronunciation (plural -s, past -ed endings) — highest, because a lesson that teaches past simple without teaching -ed endings leaves the grammar half-taught; (2) L1-specific minimal pairs — sounds this student's L1 conflates that create real-word confusion; (3) word stress in today's vocabulary; (4) connected speech for comprehension (weak forms, linking); (5) general intelligibility features (/θ/, /ð/, /h/) where the student's L1 predicts difficulty.\n\nCONSTRAINT: every targetWord and every practiceWord MUST come from today's lesson — the vocabulary set, the grammar examples, or the functional language. Pronunciation is practised on the words the student is learning today, never on decontextualised word lists. This is the constraint that separates pronunciation teaching from a phonics drill.\n\nONE focus, practised on 1-3 words from today's lesson. The focusSections array carries the teaching: targetWord, ipa (standard IPA), instructions (1-2 sentences, sub-A1 register, what the student should DO with their mouth — never phonological terminology like 'voiced dental fricative'), practiceWords (2-3 from today), correct (simplified phonetic guide the student reads as a model: 'bruh-ZIL'), incorrect (the predicted error for THIS student's L1 — not a generic wrong pronunciation).\n\nThe student's L1 is ${l1}. If you know an L1-specific intelligibility hazard for ${l1} speakers with today's grammar or vocabulary, prioritise it and name the language in the incorrect field.";
 };
@@ -12375,7 +12278,7 @@ function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, acti
       // Every field must come from the thinking above — not invented fresh.
       currentStage = "blueprint";
       const raw = await askClaude(
-        `${AUSTRALIAN_SPELLING}You are Leo. You have analysed your student and assessed their needs. Here is your thinking:\n\nSTUDENT ANALYSIS:\n${studentAnalysis}\n\nNEEDS ASSESSMENT:\n${needsAssessment}\n\nNow convert this thinking into a structured lesson plan. Everything must come from your analysis above — do not invent new content that contradicts your reasoning. The needs assessment above has ALREADY decided the ONE communicative objective, what to defer, and the L1-variety mistakes to address: build EXACTLY that objective (do not re-pick, broaden, or swap it), do not teach anything it set aside to defer, and target the predicted L1-variety mistakes. The student's CEFR level is ${level}.${cefrBlock(level, levelConstraint)}${narrationGuidance(level, "framing")}${singlePointBlock(level)}${GRAMMAR_ENFORCEMENT}${volumeBlock(level)}${imageRuleBlock(level)}${pronunciationBlock(level)}${vocabSelectionBlock(level)}${unitVocabBlock}${personalisationTestBlock}${recyclingBlock}${
+        `${AUSTRALIAN_SPELLING}You are Leo. You have analysed your student and assessed their needs. Here is your thinking:\n\nSTUDENT ANALYSIS:\n${studentAnalysis}\n\nNEEDS ASSESSMENT:\n${needsAssessment}\n\nNow convert this thinking into a structured lesson plan. Everything must come from your analysis above — do not invent new content that contradicts your reasoning. The needs assessment above has ALREADY decided the ONE communicative objective, what to defer, and the L1-variety mistakes to address: build EXACTLY that objective (do not re-pick, broaden, or swap it), do not teach anything it set aside to defer, and target the predicted L1-variety mistakes. The student's CEFR level is ${level}.${cefrBlock(level, levelConstraint)}${narrationGuidance(level, "framing")}${singlePointBlock(level)}${GRAMMAR_ENFORCEMENT}${volumeBlock(level)}${imageRuleBlock(level)}${pronunciationBlock(level, l1)}${vocabSelectionBlock(level)}${unitVocabBlock}${personalisationTestBlock}${recyclingBlock}${
   // L1-transfer state for the note preference order (v2 §3.5).
   // Three signals: is a transfer error known, is the student's L1 known,
   // what is the corrective form. The model receives these and selects
@@ -12395,7 +12298,7 @@ function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, acti
         // that failed, what was wrong with it, the thinking, and the full shape.
         currentStage = "blueprint_retry";
         const raw2 = await askClaude(
-          `${AUSTRALIAN_SPELLING}You are Leo. Fix your lesson plan. Your previous plan was:\n${JSON.stringify(blueprint)}\n\nIt had these problems: ${problems.join(", ")}.\n\nYour thinking was:\nSTUDENT ANALYSIS:\n${studentAnalysis}\n\nNEEDS ASSESSMENT:\n${needsAssessment}\n\nThe student's CEFR level is ${level}.${cefrBlock(level, levelConstraint)}${narrationGuidance(level, "framing")}${singlePointBlock(level)}${GRAMMAR_ENFORCEMENT}${volumeBlock(level)}${imageRuleBlock(level)}${pronunciationBlock(level)}${vocabSelectionBlock(level)}${unitVocabBlock}${personalisationTestBlock}${recyclingBlock} Produce a corrected, complete plan.\n\nRespond ONLY with JSON, no fences:\n${BLUEPRINT_JSON_SHAPE}`,
+          `${AUSTRALIAN_SPELLING}You are Leo. Fix your lesson plan. Your previous plan was:\n${JSON.stringify(blueprint)}\n\nIt had these problems: ${problems.join(", ")}.\n\nYour thinking was:\nSTUDENT ANALYSIS:\n${studentAnalysis}\n\nNEEDS ASSESSMENT:\n${needsAssessment}\n\nThe student's CEFR level is ${level}.${cefrBlock(level, levelConstraint)}${narrationGuidance(level, "framing")}${singlePointBlock(level)}${GRAMMAR_ENFORCEMENT}${volumeBlock(level)}${imageRuleBlock(level)}${pronunciationBlock(level, l1)}${vocabSelectionBlock(level)}${unitVocabBlock}${personalisationTestBlock}${recyclingBlock} Produce a corrected, complete plan.\n\nRespond ONLY with JSON, no fences:\n${BLUEPRINT_JSON_SHAPE}`,
           { intent: "blueprint" }
         );
         lastRaw = raw2;
@@ -13220,6 +13123,7 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
 /* ---------------- Heard today ---------------- */
 
 function HeardPage({ profile, heard, setHeard, markActivity, onAskLeo, leoMemory }) {
+  const level = levelFor(profile);
   const [input, setInput] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [listening, setListening] = useState(false);
@@ -14273,6 +14177,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
 /* ---------------- Word review with Leo (personalised) ---------------- */
 
 function ReviewPage({ profile, memory, leoMemory, words, heard, diaryPages, markActivity }) {
+  const level = levelFor(profile);
   const [loading, setLoading] = useState(true);
   const [questions, setQuestions] = useState([]);
   const [idx, setIdx] = useState(0);
@@ -14736,10 +14641,13 @@ export default function App() {
             }
             // ═══ PLACEMENT → ENTRY UNIT (Phase 3, Part B) ═══
             // Map the placement score to an entry unit and set the sequencer state.
-            const grammarScore = r && r.sections && r.sections.grammar && r.sections.grammar.score
-              ? r.sections.grammar.score : 0;
-            const vocabScore = r && r.sections && r.sections.vocabulary && r.sections.vocabulary.score
-              ? r.sections.vocabulary.score : 0;
+            /* F-008: computeResults returns CEFR band strings, not a sections object.
+               Map the grammar band to a score inside placementToEntryUnit's brackets:
+               A1 -> Unit 1, A2 -> Unit 5, B1 -> Unit 9, B2 and above -> Unit 15.
+               Vocabulary does not influence the entry unit. */
+            const GRAMMAR_BAND_SCORE = { A1: 0, A2: 0.4, B1: 0.6, B2: 0.8, C1: 0.8 };
+            const grammarScore = (r && GRAMMAR_BAND_SCORE[r.grammar] !== undefined) ? GRAMMAR_BAND_SCORE[r.grammar] : 0;
+            const vocabScore = 0;
             const entryUnit = placementToEntryUnit(grammarScore, vocabScore);
             console.log(`[Placement] grammar=${grammarScore}, vocab=${vocabScore} → entry Unit ${entryUnit}`);
             setMemoryStore((prev) => {
