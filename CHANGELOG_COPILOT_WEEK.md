@@ -267,3 +267,14 @@ Status: FIXED; live-AI runtime verification pending.
 - Related observations, not ruled: (a) Grammar A1 with Vocabulary C1 appeared on two separate owner runs; (b) the results greeting showed a single-letter name on both runs (d, then S), and what name was typed is not yet known; (c) the first-time route renders the same PlacementTestPage, so the F-007 Next button applies there by static evidence only.
 - Evidence still needed before any fix: the unit list (theme per unit in UNIT_RECORDS, read-only), and an owner/Genesis ruling on band-to-unit mapping.
 - No code was changed. No push, merge or deployment was performed.
+
+### F-008 (addendum) - First-time placement entry unit now uses the grammar band
+- Status: FIXED; runtime verified for the B2-and-above path only. A1, A2 and B1 paths verified by static reading only. Dated addendum, 1 December 2026. This addendum does not rewrite the earlier F-008 entry.
+- Owner decision: mapping (b) chosen: A1 -> Unit 1, A2 -> Unit 5, B1 -> Unit 9, B2 and above -> Unit 15. Vocabulary does not influence the entry unit. Rationale: the syllabus map holds 22 A1 units only; a cautious start avoids marking unlearned words as assumed known.
+- Owner approval: explicit approval given for replacing the unreachable r.sections score reads in the first-time placement handler with a grammar-band lookup, with no other change to scoring, wording or persistence.
+- Source commit: 8a18d3e - Fix F-008: first-time placement entry unit now uses the grammar band. App.jsx only; 7 insertions, 4 deletions. placementToEntryUnit unchanged; the handler maps r.grammar through GRAMMAR_BAND_SCORE (A1 0, A2 0.4, B1 0.6, B2 0.8, C1 0.8) into its existing brackets; vocabScore is fixed at 0.
+- AFTER build: PASSED with Vite 5.4.21; 1544 modules transformed; built in 3.50s.
+- Runtime (local, first-time route, new +alias account): Console printed [Placement] grammar=0.8, vocab=0 -> entry Unit 15 (App.jsx line 14652). Before the fix the same route printed grammar=0, vocab=0 -> entry Unit 1.
+- NOT CONFIRMED: the Grammar band displayed on that run's results screen was not reported; B2-or-above is inferred from 0.8. A1, A2 and B1 first-time paths were not run.
+- Open, not ruled: Unit 15 for B2+ means a learner starts partway through the A1 map with earlier units marked assumed; the syllabus has no A2-C1 units. Grammar A1 with Vocabulary C1 on earlier runs is unexplained. The single-letter name in the results greeting is unexplained; the typed name was not reported.
+- No push, merge or deployment was performed.
