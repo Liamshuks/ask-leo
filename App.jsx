@@ -357,7 +357,7 @@ async function liveAskClaude(prompt, opts) {
   const intent = (opts && opts.intent) || "untagged";
   let res;
   try {
-    res = await fetch("https://ask-leo-proxy.vercel.app/api/claude", {
+    res = await fetch("https://ask-leo-proxy-ruby.vercel.app/api/claude", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-lesson-id": _currentLessonId },
       body: JSON.stringify({ prompt, intent }),
