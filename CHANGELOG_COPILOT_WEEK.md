@@ -213,3 +213,18 @@ Status: FIXED; live-AI runtime verification pending.
 - No fabricated lesson data, mock lesson data, AI-handler changes or temporary source edits were used to manufacture an ordinary-input route.
 - No package.json, learner-facing wording, scoring, pedagogy, persistence, AI prompt/call, Supabase, deployment or protected-area behaviour was changed by S-005.
 - No push, merge or deployment was performed.
+
+### F-007 - Placement feedback no longer auto-advances
+- Status: FIXED; first-time sign-up route and real-phone verification pending. Dated addendum, 1 December 2026.
+- Defect: PlacementTestPage handleAdaptive cleared feedback and advanced after a 1400 ms setTimeout, with no learner control. Conflicts with 1.1 / 2b.0 (nothing auto-advances). No governing text for 1400 ms was found (git grep at HEAD: the only hit was the line itself).
+- Evidence before fix: source read at App.jsx line 3357; owner observed at runtime that feedback appeared and went "very fast" on wrong and right answers.
+- Scope: all four adaptive sections (Grammar 10, Vocabulary 6, Pronunciation 5, Functional English 5). Reading already used buttons.
+- Owner approval: explicit approval given for removing the 1400 ms auto-advance and replacing it with a learner-tapped "Next" button.
+- Source commit: e10af6d - Fix F-007: placement feedback no longer auto-advances (learner taps Next). App.jsx only; 16 insertions, 7 deletions. Answer recording, level adjustment, banks, scoring and results unchanged; the advance step moved behind a ref-held handler.
+- Wording: reuses the existing "Next" arrow label from the 1.1 precedent; no new learner-facing wording.
+- BUILD: PASSED, Vite 5.4.21, 1544 modules transformed, built in 8.15s.
+- Runtime (local, Level Check route): wrong answer kept feedback visible with a Next button; Next loaded the next question; a fast double-tap did not skip a question; Grammar led to Vocabulary; Results were reached.
+- NOT TESTED: first-time sign-up placement route (different completion handler), a real phone, and whether identical answers give an identical overall level before and after.
+- Observation, not ruled: the owner's Level Check run showed Grammar A1 and Vocabulary C1. Placement scoring is protected; no conclusion drawn.
+- Owner recommendation (not a decision): the placement test may be too long; to be considered in the later placement review.
+- No push, merge or deployment was performed. dist/ was not committed.
