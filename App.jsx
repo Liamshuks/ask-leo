@@ -1131,7 +1131,7 @@ const AUTHORED_LESSONS = [
                If it does not, Leo still responds in words and no empty
                frame renders. */
             revealImageByAnswer: true,
-            leoConfirmTemplate: "Great! {answer}. You are from {answer}.",
+            leoConfirmTemplate: "Great! You are from {answer}.",
             note: "Country name in L1 script \u2192 Leo accepts it and provides the English name warmly: 'In English: Thailand.' No penalty.",
           },
           {
