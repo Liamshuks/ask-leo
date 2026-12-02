@@ -334,3 +334,13 @@ Status: FIXED; live-AI runtime verification pending.
 - Verification (owner-reported): a +test9 style magic-link email came from hello@askleo.au and landed in the Gmail inbox. Not tested: Outlook, Yahoo, Proton delivery.
 - Owner set up Squarespace email forwarding for hello@askleo.au to the owner Proton inbox and reports it verified.
 - No code was changed. No secrets recorded.
+
+### F-010 - Ask Leo could invent personal details (Mexico for a Spain profile)
+- Status: FIXED by prompt guard; verified on a small number of local runs only. Dated addendum, 2 December 2026.
+- Defect: an Ask Leo confirm line earlier said I'm from Mexico for a learner whose profile country was Spain. Source read (git grep at HEAD): the shared buildContext in AskLeoPanel passes stage, level, objective, situation, student name and first language, plus the current exercise; the learner country is not passed, and no instruction forbade inventing personal facts. No code hard-codes Mexico into a prompt.
+- Owner approval: explicit approval to add one no-invented-personal-details sentence to the shared buildContext, reaching ask_leo_explain, ask_leo_check and ask_leo_question (three callers at lines 11753, 11783 and 11814 of the pre-edit file).
+- Source commit: c8702eb. App.jsx only; 1 insertion, 0 deletions; CRLF unchanged. Build: Vite 5.4.21, 1544 modules, 3.83s.
+- Process note: my first approval wording named two prompts. An edit guard expecting two buildContext() calls reported three; the pasted block continued past the thrown error and the edit was applied. The third caller (ask_leo_question) was then read and the owner approved the wider scope explicitly before commit. The commit used a guarded script block.
+- Local runs (owner screenshots): explain and confirm lines contained no invented country, job or family; typing Where am I from into the check box and the Ask me box did not produce a guessed country (the Ask me reply used a blank and a generic Japan example); What is my job got a reply that stayed on the lesson.
+- NOT TESTED: many runs, other levels, speaking turns, production. NOT DEPLOYED: production still has the old prompt until an approved push and merge. Observation, not ruled: Exactly in reply to a non-answer is a slightly odd confirmation.
+- No push, merge or deployment was performed.
