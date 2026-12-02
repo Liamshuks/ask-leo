@@ -344,3 +344,13 @@ Status: FIXED; live-AI runtime verification pending.
 - Local runs (owner screenshots): explain and confirm lines contained no invented country, job or family; typing Where am I from into the check box and the Ask me box did not produce a guessed country (the Ask me reply used a blank and a generic Japan example); What is my job got a reply that stayed on the lesson.
 - NOT TESTED: many runs, other levels, speaking turns, production. NOT DEPLOYED: production still has the old prompt until an approved push and merge. Observation, not ruled: Exactly in reply to a non-answer is a slightly odd confirmation.
 - No push, merge or deployment was performed.
+
+### F-011 - About you step echoed the answer twice (Great! d. You are from d.)
+- Status: FIXED (wording); verified locally on one run. Dated addendum, 2 December 2026.
+- Finding: the authored personal_reveal step (App.jsx around line 1134) used the template Great! {answer}. You are from {answer}. with one placeholder filling both slots. The owner typed d as the country, so the reply was Great! d. You are from d. This was not a name bug: saved names in esl-profile were correct (Vera, VG). The step accepts any text with no sanity check; not changed, no ruling.
+- Owner approval: explicit approval to change the template to Great! You are from {answer}. with no other change to content, wording or logic.
+- Source commit: 14a7642. App.jsx only; 1 insertion, 1 deletion; CRLF unchanged. Build: Vite 5.4.21, 1544 modules, 3.47s.
+- Local run (owner screenshot, onboarding About you, 2 of 3): typing Spain produced Great! You are from Spain.
+- NOT DEPLOYED: production still has the old template. NOT TESTED: very short or non-country answers after the change.
+- Closes the one-letter name observation for this screen. The one-letter names on earlier placement runs are not otherwise explained.
+- No push, merge or deployment was performed.
