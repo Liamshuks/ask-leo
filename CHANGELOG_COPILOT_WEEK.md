@@ -326,3 +326,11 @@ Status: FIXED; live-AI runtime verification pending.
 - NOT TESTED on production: a generated lesson, placement run, a real phone, F-001. Email delivery to non-owner addresses is unverified; the Brevo sender is an @protonmail.com address that cannot be domain-authenticated.
 - Local main was reset to origin/main before the merge and is now at 7d2bc98. split-files remains at 5eff4c4 plus this record.
 - No code was changed by this entry.
+
+### Email sender and domain (addendum) - 1 to 2 December 2026
+- Owner bought askleo.au (Squarespace, renews 13 November 2027). Custom DNS records added in Squarespace: TXT @ brevo-code, CNAME brevo1._domainkey and brevo2._domainkey. Confirmed on the Squarespace name server (nsc1.squarespacedns.com) by nslookup; public resolvers lagged on cached non-existent answers. Existing defaults left unchanged: SPF v=spf1 -all and strict DMARC.
+- Brevo (screenshots): askleo.au Authenticated; sender Ask Leo <hello@askleo.au> Verified with DKIM and DMARC ticked. Optional branded subdomain remains Not branded.
+- Defect found: Supabase Custom SMTP Sender email address was still the old Proton address (seen in a screenshot on 2 December), so a +test8 sign-up email arrived from a brevosend.com address. Owner changed the Sender email to hello@askleo.au in the Supabase dashboard (no code, Git or credential change).
+- Verification (owner-reported): a +test9 style magic-link email came from hello@askleo.au and landed in the Gmail inbox. Not tested: Outlook, Yahoo, Proton delivery.
+- Owner set up Squarespace email forwarding for hello@askleo.au to the owner Proton inbox and reports it verified.
+- No code was changed. No secrets recorded.
