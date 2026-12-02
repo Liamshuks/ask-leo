@@ -11736,6 +11736,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
     `Why this stage exists: ${STAGE_PEDAGOGY[stageId] || ""}\n` +
     `Lesson level: ${bp.cefr}. Lesson objective: ${bp.communicativeObjective}. Today's situation: ${bp.context}.\n` +
     `Student: ${profile.name || "the student"}, first language ${(LANGS[profile.lang] && LANGS[profile.lang].english) || profile.lang || "unknown"}.\n` +
+    `Never state or assume any fact about the student beyond what is given above (name, first language, this lesson). Do not invent their country, job, family or history.\n` +
     (currentExerciseContext
       ? `The student is currently on this exercise item — ${currentExerciseContext.exerciseType}${currentExerciseContext.title ? `, "${currentExerciseContext.title}"` : ""}.\n` +
         (currentExerciseContext.instruction ? `Instruction: ${currentExerciseContext.instruction}\n` : "") +
