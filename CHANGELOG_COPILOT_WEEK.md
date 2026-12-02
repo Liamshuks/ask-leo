@@ -315,3 +315,42 @@ Status: FIXED; live-AI runtime verification pending.
 - Observations, not ruled: (a) first render took about 103 seconds, long for a phone user; (b) the plan title showed lowercase i in who i am; (c) the About you step showed Great! d. You are from d. on one account; (d) an Ask Leo reply mentioned Mexico and reading a phone number digit by digit while the profile country was Spain (possible fabricated detail; needs a read-only trace); (e) earlier one-letter names on placement runs remain unexplained; saved names checked in esl-profile were correct for two accounts.
 - Open: production still calls the dead proxy address until this branch is deployed (owner decision). Anthropic spend for this lesson not yet checked.
 - No code was changed. No push, merge or deployment was performed.
+
+### Deployment (addendum) - split-files merged into main, 1 December 2026
+- Owner approvals: push of split-files to origin (fast-forward, no force), then merge of split-files into main and push of main (no force), each given explicitly.
+- Evidence: before the push, origin/split-files was e6a79c7 and none of the 43 local commits were on GitHub; main had 18 commits (add then delete of review text files) with no net tree change since e6a79c7. A merge dry run reported no conflicts. After the merge, the merged tree 97f40b7bd93f5501d48e1d3c1e4db2041902236d equalled the split-files tree before pushing.
+- Result: origin/main moved from 50e779f to 7d2bc98dafa6e0d8e8f07170d2e0a7842a47402e (merge commit, message: Merge split-files into main (verified Preview 5eff4c4)). The ask-leo project built a Production deployment from 7d2bc98, status Ready, 11s, seen in a screenshot.
+- Preview verification (owner, screenshots): Preview from 5eff4c4 built Ready; sign-in with a +test6 alias landed on the Preview address; Heard Today returned an explanation; a generated lesson was produced.
+- Production verification (owner, screenshots): ask-leo-puce.vercel.app loaded in a private window; a +test7 account signed in and landed on production; Heard Today returned an explanation for No worries.
+- Rollback target if needed: the previous production deployment (50e779f), by Promote to Production or Instant Rollback in Vercel.
+- NOT TESTED on production: a generated lesson, placement run, a real phone, F-001. Email delivery to non-owner addresses is unverified; the Brevo sender is an @protonmail.com address that cannot be domain-authenticated.
+- Local main was reset to origin/main before the merge and is now at 7d2bc98. split-files remains at 5eff4c4 plus this record.
+- No code was changed by this entry.
+
+### Email sender and domain (addendum) - 1 to 2 December 2026
+- Owner bought askleo.au (Squarespace, renews 13 November 2027). Custom DNS records added in Squarespace: TXT @ brevo-code, CNAME brevo1._domainkey and brevo2._domainkey. Confirmed on the Squarespace name server (nsc1.squarespacedns.com) by nslookup; public resolvers lagged on cached non-existent answers. Existing defaults left unchanged: SPF v=spf1 -all and strict DMARC.
+- Brevo (screenshots): askleo.au Authenticated; sender Ask Leo <hello@askleo.au> Verified with DKIM and DMARC ticked. Optional branded subdomain remains Not branded.
+- Defect found: Supabase Custom SMTP Sender email address was still the old Proton address (seen in a screenshot on 2 December), so a +test8 sign-up email arrived from a brevosend.com address. Owner changed the Sender email to hello@askleo.au in the Supabase dashboard (no code, Git or credential change).
+- Verification (owner-reported): a +test9 style magic-link email came from hello@askleo.au and landed in the Gmail inbox. Not tested: Outlook, Yahoo, Proton delivery.
+- Owner set up Squarespace email forwarding for hello@askleo.au to the owner Proton inbox and reports it verified.
+- No code was changed. No secrets recorded.
+
+### F-010 - Ask Leo could invent personal details (Mexico for a Spain profile)
+- Status: FIXED by prompt guard; verified on a small number of local runs only. Dated addendum, 2 December 2026.
+- Defect: an Ask Leo confirm line earlier said I'm from Mexico for a learner whose profile country was Spain. Source read (git grep at HEAD): the shared buildContext in AskLeoPanel passes stage, level, objective, situation, student name and first language, plus the current exercise; the learner country is not passed, and no instruction forbade inventing personal facts. No code hard-codes Mexico into a prompt.
+- Owner approval: explicit approval to add one no-invented-personal-details sentence to the shared buildContext, reaching ask_leo_explain, ask_leo_check and ask_leo_question (three callers at lines 11753, 11783 and 11814 of the pre-edit file).
+- Source commit: c8702eb. App.jsx only; 1 insertion, 0 deletions; CRLF unchanged. Build: Vite 5.4.21, 1544 modules, 3.83s.
+- Process note: my first approval wording named two prompts. An edit guard expecting two buildContext() calls reported three; the pasted block continued past the thrown error and the edit was applied. The third caller (ask_leo_question) was then read and the owner approved the wider scope explicitly before commit. The commit used a guarded script block.
+- Local runs (owner screenshots): explain and confirm lines contained no invented country, job or family; typing Where am I from into the check box and the Ask me box did not produce a guessed country (the Ask me reply used a blank and a generic Japan example); What is my job got a reply that stayed on the lesson.
+- NOT TESTED: many runs, other levels, speaking turns, production. NOT DEPLOYED: production still has the old prompt until an approved push and merge. Observation, not ruled: Exactly in reply to a non-answer is a slightly odd confirmation.
+- No push, merge or deployment was performed.
+
+### F-011 - About you step echoed the answer twice (Great! d. You are from d.)
+- Status: FIXED (wording); verified locally on one run. Dated addendum, 2 December 2026.
+- Finding: the authored personal_reveal step (App.jsx around line 1134) used the template Great! {answer}. You are from {answer}. with one placeholder filling both slots. The owner typed d as the country, so the reply was Great! d. You are from d. This was not a name bug: saved names in esl-profile were correct (Vera, VG). The step accepts any text with no sanity check; not changed, no ruling.
+- Owner approval: explicit approval to change the template to Great! You are from {answer}. with no other change to content, wording or logic.
+- Source commit: 14a7642. App.jsx only; 1 insertion, 1 deletion; CRLF unchanged. Build: Vite 5.4.21, 1544 modules, 3.47s.
+- Local run (owner screenshot, onboarding About you, 2 of 3): typing Spain produced Great! You are from Spain.
+- NOT DEPLOYED: production still has the old template. NOT TESTED: very short or non-country answers after the change.
+- Closes the one-letter name observation for this screen. The one-letter names on earlier placement runs are not otherwise explained.
+- No push, merge or deployment was performed.
