@@ -13374,7 +13374,8 @@ function AustraliaPage({ profile, memory, initialQuery }) {
 
    Props:
      width     scales via viewBox
-     animate   splash only: with onDone, sets how long the splash lasts
+     animate   splash only: the wordmark appears, then the swipe is wiped in left
+               to right, once. Reduced motion shows the finished logo at once.
      reversed  white tile form (see above)
      onDone    fires when the splash should end */
 const LOGO_L = "M34 20H47V53H72V66H34Z";
@@ -13394,9 +13395,9 @@ function WhiteboardLogo({ width = 280, animate = false, reversed = false, onDone
   React.useEffect(() => {
     if (!onDoneRef.current || fired.current) return;
     fired.current = true;
-    // Splash length: 1000ms shown + 200ms fade-out = 1200ms.
-    // Reduced motion: hold 600ms + fade 200ms = 800ms.
-    const delay = (animate && !reducedMotion) ? 1200 : (animate ? 800 : 0);
+    // Splash length: 300ms appear + 500ms swipe + 500ms hold + 200ms fade-out = 1500ms.
+    // Reduced motion: the finished logo shows at once; hold 600ms + fade 200ms = 800ms.
+    const delay = (animate && !reducedMotion) ? 1500 : (animate ? 800 : 0);
     const t = setTimeout(() => { if (onDoneRef.current) onDoneRef.current(); }, delay);
     return () => clearTimeout(t);
   }, []); // eslint-disable-line -- runs once on mount, callback accessed via ref
@@ -13418,14 +13419,15 @@ function WhiteboardLogo({ width = 280, animate = false, reversed = false, onDone
 
   // 40px and up: the wordmark, 376 x 125 units. The swipe runs from -3% to 103% of
   // the width of "Leo", 0.2 em tall, tilted -1.5 degrees (Design's placement).
+  const doAnim = animate && !reducedMotion;
   return (
     <svg viewBox="0 0 376 125" width={width} height={Math.round(width * 125 / 376)} className="wb-logo-svg" aria-label="Ask Leo" role="img">
-      <g aria-hidden="true">
+      <g className={doAnim ? "wb-appear" : undefined} aria-hidden="true">
         <path d={WORDMARK_ASK} className="wb-fill-green" />
         <path d={WORDMARK_LEO} className="wb-fill-green" />
       </g>
       <g transform="rotate(-1.5 281.85 110.9) translate(192.12 100.9) scale(1.79 1.67)" aria-hidden="true">
-        <path d={WORDMARK_SWIPE} className="wb-fill-orange" />
+        <path d={WORDMARK_SWIPE} className={"wb-fill-orange" + (doAnim ? " wb-wipe" : "")} />
       </g>
     </svg>
   );
@@ -15145,8 +15147,8 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .home-skyline .sky-img{width:100%; max-width:none;}
 /* Whiteboard logo */
 .wb-splash{display:flex; align-items:center; justify-content:center; min-height:100dvh; background:var(--bg-warm);}
-/* Splash: shown for 1000ms, then fades out over 200ms (1200ms in all). */
-.wb-logo-phase{animation:wbFadeOut 200ms ease 1000ms forwards;}
+/* Splash: fade-out starts at 1300ms (300 appear + 500 swipe + 500 hold), ends at 1500ms. */
+.wb-logo-phase{animation:wbFadeOut 200ms ease 1300ms forwards;}
 .wb-logo-svg{display:block;}
 .brand-mark{display:flex; justify-content:center; margin:0 auto var(--space-4);}
 .brand-mark-sm{display:flex; justify-content:center; margin:0 auto var(--space-3);}
@@ -15158,11 +15160,20 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .wb-fill-green{fill:var(--leo-green);}
 .wb-fill-orange{fill:var(--marker-orange);}
 .wb-fill-white{fill:#FFFFFF;}
+/* Splash reveal (animate only, plays once): the wordmark appears in 300ms, then the
+   orange swipe is wiped in left to right over 500ms. The swipe is a filled shape of
+   varying thickness, so it is revealed with a clip, never a dash. */
+.wb-appear{opacity:0; animation:wbAppear 300ms ease-out forwards;}
+.wb-wipe{clip-path:inset(0 100% 0 0); animation:wbWipe 500ms ease-in-out 300ms both;}
+@keyframes wbAppear{to{opacity:1;}}
+@keyframes wbWipe{from{clip-path:inset(0 100% 0 0);} to{clip-path:inset(0 0 0 0);}}
 @keyframes wbFadeOut{to{opacity:0;}}
 @media (prefers-reduced-motion: reduce){
   /* §4.4 — the fade is retained. An opacity transition on a still image is
      not what a reduced-motion user asks to be spared; removing it cuts hard. */
   .wb-logo-phase{animation:wbFadeOut 200ms ease 600ms forwards;}
+  .wb-appear{animation:none; opacity:1;}
+  .wb-wipe{animation:none; clip-path:none;}
 }
 
 /* P2 Motion */
