@@ -11661,16 +11661,8 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
         <div className="leo-moment">
           <div className={"leo-flood" + (floodOn ? " on" : "")} />
           <div className={"leo-identity" + (identityOn ? " on" : " off")}>
-            {/* Confirmed this session: WhiteboardLogo's Tier 3 (<48px) render
-                uses fill="var(--leo-green)" directly on the SVG shape — a
-                hardcoded presentational attribute, not currentColor. Neither
-                of Design's two proposed fixes (stroke override, or opacity
-                on an inherited currentColor) actually works against this
-                real implementation — there is no stroke and no currentColor
-                to inherit at this tier. Flagged in the delivery report.
-                CSS filter forces genuine white rendering regardless of the
-                shape's own fill value, working around the limitation. */}
-            <div className="leo-identity-mark"><WhiteboardLogo width={44} /></div>
+            {/* The reversed tile (white tile, green L, orange swipe) sits on the green flood. */}
+            <div className="leo-identity-mark"><WhiteboardLogo width={44} reversed /></div>
             <span className="leo-identity-name">LEO</span>
           </div>
         </div>
@@ -13359,35 +13351,39 @@ function AustraliaPage({ profile, memory, initialQuery }) {
    Renders nothing. Exists only as plumbing so future tasks can add children
    without modifying the app scaffold. Can be removed entirely without
    affecting any feature or identity element. */
-/* ---------- Whiteboard logo ----------
-   The Ask Leo mark. Geometry FROZEN from askleo-mark-animready.svg.
-   Do not derive, recompute, round, or alter any coordinate.
+/* ---------- Ask Leo logo ----------
+   The mark is a bold L with a short orange marker swipe under it. The lockup is
+   the mark plus the wordmark "Ask Leo" ("Ask" 500, "Leo" 700, DM Sans, supplied
+   by Design as outlines at optical size 14), with a second swipe under "Leo".
+   Outlined, so no font is loaded for the logo. Flat fills only, in the existing
+   tokens: --leo-green and --marker-orange. Geometry is from the approved
+   prototype and Design's outlines (wordmark em = 100 units, baseline y = 80);
+   do not recompute or round it.
 
-   Three-tier size rule:
-     ≥ 80px  — Full mark (frame path + letter paths)
-     48–79px — Frame path only
-     < 48px  — "L" monogram
+   Size rule (width in px):
+     < 24       nothing
+     24-39      green tile with a white L, no swipe
+     40-119     the mark: green L + orange swipe, no tile
+     >= 120     the lockup: mark + wordmark
+   `reversed` is the white tile with a green L (and the swipe from 40px up),
+   for green backgrounds; it is always the square tile form.
+
+   Accessibility: one accessible name, "Ask Leo", on the svg; every part is
+   aria-hidden.
 
    Props:
-     width    — scales via viewBox
-     animate  — plays the draw sequence (splash only)
-     onDone   — fires after animated sequence completes */
+     width     scales via viewBox
+     animate   splash only: with onDone, sets how long the splash lasts
+     reversed  white tile form (see above)
+     onDone    fires when the splash should end */
+const LOGO_L = "M34 20H47V53H72V66H34Z";
+const LOGO_L_SMALL = "M32 20H50V54H72V74H32Z";
+const LOGO_SWIPE = "M35 74.4C45 72.4 60 73 71 72.2C73.6 72 74.6 74.6 73.7 77C73 79.6 71 80.6 68 80.7C56 81.1 45 80.2 36 81.3C33.4 81.5 32.4 78.5 33.4 76.3C33.9 75.3 34.4 74.7 35 74.4Z";
+const WORDMARK_ASK = "M2.8 80 28.5 10H39.4L65.1 80H54.4L33.9 22L13.3 80ZM14.4 62.7 17.2 54.7H50.1L52.9 62.7ZM94.1 81.2Q87.7 81.2 82.9 79.1Q78.1 77 75.3 73.2Q72.5 69.4 71.9 64.3H82.1Q82.6 66.7 84.05 68.7Q85.5 70.7 88.05 71.9Q90.6 73.1 94.1 73.1Q97.4 73.1 99.55 72.15Q101.7 71.2 102.7 69.55Q103.7 67.9 103.7 66Q103.7 63.2 102.35 61.75Q101 60.3 98.35 59.45Q95.7 58.6 92 57.9Q88.5 57.3 85.25 56.25Q82 55.2 79.45 53.6Q76.9 52 75.4 49.55Q73.9 47.1 73.9 43.5Q73.9 39.2 76.2 35.75Q78.5 32.3 82.75 30.35Q87 28.4 92.8 28.4Q101.2 28.4 106.3 32.4Q111.4 36.4 112.3 43.7H102.6Q102.2 40.3 99.6 38.45Q97 36.6 92.7 36.6Q88.4 36.6 86.1 38.3Q83.8 40 83.8 42.8Q83.8 44.6 85.1 46Q86.4 47.4 88.95 48.35Q91.5 49.3 95.2 50.1Q100.5 51.1 104.7 52.6Q108.9 54.1 111.4 57Q113.9 59.9 113.9 65.3Q114 70 111.55 73.6Q109.1 77.2 104.65 79.2Q100.2 81.2 94.1 81.2ZM157.4 80 134.2 52.4 155.2 29.6H167.3L142.3 56.3V48.8L170 80ZM125.7 80V8H135.7V80Z";
+const WORDMARK_LEO = "M204.1 80V10H217.6V69.5H248.3V80ZM281.5 81.2Q273.9 81.2 268.05 77.95Q262.2 74.7 258.95 68.85Q255.7 63 255.7 55.3Q255.7 47.4 258.95 41.35Q262.2 35.3 268 31.85Q273.8 28.4 281.5 28.4Q289 28.4 294.6 31.7Q300.2 35 303.3 40.6Q306.4 46.2 306.4 53.3Q306.4 54.3 306.4 55.55Q306.4 56.8 306.2 58.1H265.3V49.9H292.8Q292.5 45 289.35 42.2Q286.2 39.4 281.5 39.4Q278.1 39.4 275.2 40.95Q272.3 42.5 270.65 45.7Q269 48.9 269 53.8V56.7Q269 60.8 270.55 63.85Q272.1 66.9 274.9 68.55Q277.7 70.2 281.4 70.2Q285.1 70.2 287.55 68.6Q290 67 291.2 64.5H305Q303.6 69.2 300.3 73Q297 76.8 292.2 79Q287.4 81.2 281.5 81.2ZM341.3 81.2Q334.1 81.2 328.35 77.85Q322.6 74.5 319.25 68.55Q315.9 62.6 315.9 54.9Q315.9 47 319.25 41.05Q322.6 35.1 328.4 31.75Q334.2 28.4 341.4 28.4Q348.7 28.4 354.45 31.75Q360.2 35.1 363.55 41.05Q366.9 47 366.9 54.8Q366.9 62.6 363.55 68.55Q360.2 74.5 354.4 77.85Q348.6 81.2 341.3 81.2ZM341.3 69.5Q344.7 69.5 347.35 67.9Q350 66.3 351.55 63Q353.1 59.7 353.1 54.8Q353.1 49.9 351.55 46.65Q350 43.4 347.35 41.75Q344.7 40.1 341.4 40.1Q338.2 40.1 335.5 41.75Q332.8 43.4 331.25 46.65Q329.7 49.9 329.7 54.8Q329.7 59.7 331.25 63Q332.8 66.3 335.45 67.9Q338.1 69.5 341.3 69.5Z";
+const WORDMARK_SWIPE = "M3 5C25 2.4 60 3.6 96 1.8C99 1.7 100 4.5 99 7C98.2 9.5 96 10.6 92 10.7C62 11.3 30 10 6 11C2 11.2 .5 8 1.5 5.8C2 5 2.5 5.2 3 5Z";
 
-/* FRAME_PATH deleted — zero consumers after board migration (v3 §17.3).
-   Content That Nothing Reads Is Not Shipped. */
-const FRAME_LEN = 2669; // new rounded rect perimeter: 2(740) + 2(500) + 2pi(30)
-const TRAY_LEN = 1383;  // tray perimeter: 2(660) + 2*pi*10 (stadium, v4 §9.3)
-
-const LETTER_PATHS = [
-  /* A */ "M100.70947265625 278.0 130.03564453125 197.970703125H139.05908203125L168.65380859375 278.0H160.59716796875L151.94970703125 254.2060546875H117.30615234375L108.81982421875 278.0ZM119.72314453125 247.4384765625H149.47900390625L141.58349609375 225.685546875Q140.13330078125 221.7109375 138.41455078125 216.5009765625Q136.69580078125 211.291015625 134.49365234375 204.1474609375Q132.34521484375 211.3447265625 130.599609375 216.6083984375Q128.85400390625 221.8720703125 127.51123046875 225.685546875Z",
-  /* S */ "M224.35888671875 279.3427734375Q212.05908203125 279.3427734375 204.70068359375 273.380859375Q197.34228515625 267.4189453125 196.69775390625 257.7509765625H204.48583984375Q205.07666015625 264.89453125 210.7431640625 268.654296875Q216.40966796875 272.4140625 224.35888671875 272.4140625Q230.32080078125 272.4140625 234.9130859375 270.4267578125Q239.50537109375 268.439453125 242.13720703125 264.89453125Q244.76904296875 261.349609375 244.76904296875 256.5693359375Q244.76904296875 250.5537109375 240.20361328125 247.384765625Q235.63818359375 244.2158203125 228.11865234375 241.9599609375L218.66552734375 239.220703125Q209.10498046875 236.427734375 203.94873046875 231.40576171875Q198.79248046875 226.3837890625 198.79248046875 218.7568359375Q198.79248046875 212.2578125 202.2568359375 207.31640625Q205.72119140625 202.375 211.68310546875 199.60888671875Q217.64501953125 196.8427734375 225.05712890625 196.8427734375Q232.63037109375 196.8427734375 238.404296875 199.6357421875Q244.17822265625 202.4287109375 247.53515625 207.208984375Q250.89208984375 211.9892578125 251.16064453125 218.1123046875H243.69482421875Q242.99658203125 211.4521484375 237.84033203125 207.5849609375Q232.68408203125 203.7177734375 224.84228515625 203.7177734375Q216.62451171875 203.7177734375 211.44140625 207.88037109375Q206.25830078125 212.04296875 206.25830078125 218.4345703125Q206.25830078125 222.5703125 208.5947265625 225.33642578125Q210.93115234375 228.1025390625 214.556640625 229.875Q218.18212890625 231.6474609375 222.04931640625 232.775390625L230.42822265625 235.1923828125Q235.58447265625 236.642578125 240.6064453125 239.1669921875Q245.62841796875 241.69140625 248.931640625 245.880859375Q252.23486328125 250.0703125 252.23486328125 256.6767578125Q252.23486328125 263.17578125 248.90478515625 268.2783203125Q245.57470703125 273.380859375 239.3173828125 276.36181640625Q233.06005859375 279.3427734375 224.35888671875 279.3427734375Z",
-  /* K */ "M287.79833984375 278.0V197.970703125H295.42529296875V225.7392578125L295.37158203125 242.013671875Q299.02392578125 237.501953125 302.6494140625 233.3125Q306.27490234375 229.123046875 310.24951171875 224.826171875L335.11767578125 197.970703125H345.16162109375L312.82763671875 232.66796875L345.16162109375 278.0H336.08447265625L307.56396484375 237.8779296875L295.42529296875 250.7685546875V278.0Z",
-  /* L */ "M425.90283203125 278.0V197.970703125H433.58349609375V271.1787109375H471.61083984375V278.0Z",
-  /* E */ "M505.99267578125 278.0V197.970703125H552.72119140625V204.7919921875H513.61962890625V234.3330078125H550.25048828125V241.154296875H513.61962890625V271.1787109375H553.47314453125V278.0Z",
-  /* O */ "M620.67236328125 279.07421875Q610.52099609375 279.07421875 602.67919921875 274.025390625Q594.83740234375 268.9765625 590.37939453125 259.76513671875Q585.92138671875 250.5537109375 585.92138671875 238.0390625Q585.92138671875 225.470703125 590.37939453125 216.232421875Q594.83740234375 206.994140625 602.67919921875 201.9453125Q610.52099609375 196.896484375 620.67236328125 196.896484375Q630.77001953125 196.896484375 638.61181640625 201.9453125Q646.45361328125 206.994140625 650.884765625 216.232421875Q655.31591796875 225.470703125 655.31591796875 238.0390625Q655.31591796875 250.5537109375 650.884765625 259.76513671875Q646.45361328125 268.9765625 638.61181640625 274.025390625Q630.77001953125 279.07421875 620.67236328125 279.07421875ZM620.67236328125 271.9306640625Q628.46044921875 271.9306640625 634.6103515625 267.90234375Q640.76025390625 263.8740234375 644.33203125 256.27392578125Q647.90380859375 248.673828125 647.90380859375 238.0390625Q647.90380859375 227.3505859375 644.33203125 219.7236328125Q640.76025390625 212.0966796875 634.6103515625 208.068359375Q628.46044921875 204.0400390625 620.67236328125 204.0400390625Q612.83056640625 204.0400390625 606.65380859375 208.068359375Q600.47705078125 212.0966796875 596.9052734375 219.7236328125Q593.33349609375 227.3505859375 593.33349609375 238.0390625Q593.33349609375 248.6201171875 596.9052734375 256.22021484375Q600.47705078125 263.8203125 606.65380859375 267.87548828125Q612.83056640625 271.9306640625 620.67236328125 271.9306640625Z",
-];
-
-function WhiteboardLogo({ width = 280, animate = false, onDone }) {
+function WhiteboardLogo({ width = 280, animate = false, reversed = false, onDone }) {
   const fired = React.useRef(false);
   const onDoneRef = React.useRef(onDone);
   onDoneRef.current = onDone;
@@ -13397,62 +13393,60 @@ function WhiteboardLogo({ width = 280, animate = false, onDone }) {
   React.useEffect(() => {
     if (!onDoneRef.current || fired.current) return;
     fired.current = true;
-    // Addendum §4.1: frame 800ms + tray/wordmark 300ms (overlapping at 500ms) + hold 200ms + fade 200ms = 1200ms.
-    // Addendum §4.4: reduced motion = hold 600ms + fade 200ms = 800ms.
+    // Splash length: 1000ms shown + 200ms fade-out = 1200ms.
+    // Reduced motion: hold 600ms + fade 200ms = 800ms.
     const delay = (animate && !reducedMotion) ? 1200 : (animate ? 800 : 0);
     const t = setTimeout(() => { if (onDoneRef.current) onDoneRef.current(); }, delay);
     return () => clearTimeout(t);
   }, []); // eslint-disable-line -- runs once on mount, callback accessed via ref
 
-  // Minimum viable logo size — addendum §3.5
+  // Below 24px nothing renders.
   if (width < 24) return null;
 
-  // Tier 3: <48px — monogram. Green rounded rect with reversed-out "L".
-  if (width < 48) {
-    const rx3 = Math.max(4, Math.round(width * 0.15));
+  // Square tile form: reversed at any size, or green tile below 40px (L only).
+  const small = width < 40;
+  if (reversed || small) {
     return (
-      <svg viewBox="0 0 40 40" width={width} height={width} className="wb-logo-svg" aria-label="Ask Leo" role="img">
-        <rect x="0" y="0" width="40" height="40" rx={rx3} fill="var(--leo-green)" />
-        <text x="20" y="21" textAnchor="middle" dominantBaseline="central" className="wb-mono">L</text>
+      <svg viewBox="0 0 100 100" width={width} height={width} className="wb-logo-svg" aria-label="Ask Leo" role="img">
+        <rect width="100" height="100" rx="22" className={reversed ? "wb-fill-white" : "wb-fill-green"} aria-hidden="true" />
+        <path d={small ? LOGO_L_SMALL : LOGO_L} className={reversed ? "wb-fill-green" : "wb-fill-white"} aria-hidden="true" />
+        {small ? null : <path d={LOGO_SWIPE} className="wb-fill-orange" aria-hidden="true" />}
       </svg>
     );
   }
 
-  // Tier 2: 48–119px — filled mark. No stroke, no wordmark. The shape reads as a silhouette.
+  // 40-119px: the mark on its own.
   if (width < 120) {
-    const h2 = Math.round(width * 602 / 810);
     return (
-      <svg viewBox="-5 -5 810 602" width={width} height={h2} className="wb-logo-svg" aria-label="Ask Leo" role="img">
-        <rect x="0" y="0" width="800" height="560" rx="30" fill="var(--leo-green)" />
-        <rect x="60" y="572" width="680" height="20" rx="10" fill="var(--leo-green)" />
+      <svg viewBox="0 0 100 100" width={width} height={width} className="wb-logo-svg" aria-label="Ask Leo" role="img">
+        <path d={LOGO_L} className="wb-fill-green" aria-hidden="true" />
+        <path d={LOGO_SWIPE} className="wb-fill-orange" aria-hidden="true" />
       </svg>
     );
   }
 
-  // Tier 1: >=120px — full mark. Stroked frame + tray, wordmark.
-  const h = Math.round(width * 602 / 810);
-  const doAnim = animate && !reducedMotion;
-
+  // 120px and up: the lockup. The mark is 1.75 em tall with a 0.375 em gap, centred on
+  // the wordmark's line box, as in the approved prototype. The "Leo" swipe runs from
+  // -3% to 103% of the width of "Leo", 0.2 em tall, tilted -1.5 degrees.
   return (
-    <svg viewBox="-5 -5 810 602" width={width} height={h} className="wb-logo-svg" aria-label="Ask Leo" role="img">
-      {/* Frame — stroked, not filled. The logo is line art, not a panel.
-           Beat 1 (v3 §9.1): starts bottom-centre (400,560), travels leftward first —
-           bottom edge to bottom-left, up left side, across top, down right side,
-           back to start. One continuous counter-clockwise stroke, never lifts. */}
-      <path d="M 400,560 H 30 A 30,30 0 0,1 0,530 V 30 A 30,30 0 0,1 30,0 H 770 A 30,30 0 0,1 800,30 V 530 A 30,30 0 0,1 770,560 Z"
-        className={doAnim ? "wb-frame wb-frame-draw" : "wb-frame"}
-        vectorEffect="non-scaling-stroke" />
-      {/* Tray — stroked, same treatment as frame. Drawn after frame (addendum §4.1 phase 2a). */}
-      {/* v4 §2.1: tray below the frame with 12-unit gap. fill:none — line art at logo scale. */}
-      <path d="M 70,572 H 730 A 10,10 0 0,1 740,582 A 10,10 0 0,1 730,592 H 70 A 10,10 0 0,1 60,582 A 10,10 0 0,1 70,572 Z"
-        className={doAnim ? "wb-tray wb-tray-draw" : "wb-tray"}
-        vectorEffect="non-scaling-stroke" />
-      {/* Wordmark — LETTER_PATHS, filled. Fade in as one unit, no per-letter stagger (addendum §4.2). */}
-      {LETTER_PATHS.map((d, i) => (
-        <path key={i} d={d}
-          className={doAnim ? "wb-letter-anim" : "wb-letter-static"}
-        />
-      ))}
+    <svg viewBox="56 -8 535 133" width={width} height={Math.round(width * 133 / 535)} className="wb-logo-svg" aria-label="Ask Leo" role="img">
+      <g aria-hidden="true">
+        <g transform="translate(0 -41.6) scale(1.75)">
+          <path d={LOGO_L} className="wb-fill-green" />
+        </g>
+        <g transform="translate(212.5 0)">
+          <path d={WORDMARK_ASK} className="wb-fill-green" />
+          <path d={WORDMARK_LEO} className="wb-fill-green" />
+        </g>
+      </g>
+      <g transform="translate(0 -41.6) scale(1.75)" aria-hidden="true">
+        <path d={LOGO_SWIPE} className="wb-fill-orange" />
+      </g>
+      <g transform="translate(212.5 0)" aria-hidden="true">
+        <g transform="rotate(-1.5 284.55 110.9) translate(191.959 100.9) scale(1.85182 1.666667)">
+          <path d={WORDMARK_SWIPE} className="wb-fill-orange" />
+        </g>
+      </g>
     </svg>
   );
 }
@@ -14953,14 +14947,9 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .leo-identity{position:absolute; top:50%; left:50%; transform:translate(-50%,-60%); display:flex; flex-direction:column; align-items:center; gap:var(--space-2); opacity:0; transition:opacity .25s ease;}
 .leo-identity.on{opacity:1;}
 .leo-identity.off{opacity:0;}
-/* Confirmed this session: Tier 3 WhiteboardLogo (<48px) fills with
-   var(--leo-green) directly on the SVG shape — a hardcoded presentational
-   attribute, not currentColor. Neither of Design's two proposed fixes
-   (stroke override, or opacity on inherited currentColor) works against
-   the real implementation — there is no stroke and no currentColor here.
-   This filter forces genuine white rendering regardless of the shape's
-   own fill, working around the limitation directly. */
-.leo-identity-mark{filter:brightness(0) invert(1); opacity:.65;}
+/* The mark is the reversed tile (white tile, green L, orange swipe), which reads on the
+   green flood without any filter. */
+.leo-identity-mark{opacity:.65;}
 .leo-identity-name{font-size:11px; font-weight:700; letter-spacing:.22em; color:rgba(255,255,255,.45);}
 
 /* ---- Lesson recedes behind the flood ---- */
@@ -15176,7 +15165,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .home-skyline .sky-img{width:100%; max-width:none;}
 /* Whiteboard logo */
 .wb-splash{display:flex; align-items:center; justify-content:center; min-height:100dvh; background:var(--bg-warm);}
-/* Addendum §4.1: hold 200ms after 800ms completion = 1000ms, then fade 200ms. Total 1200ms. */
+/* Splash: shown for 1000ms, then fades out over 200ms (1200ms in all). */
 .wb-logo-phase{animation:wbFadeOut 200ms ease 1000ms forwards;}
 .wb-logo-svg{display:block;}
 .brand-mark{display:flex; justify-content:center; margin:0 auto var(--space-4);}
@@ -15185,26 +15174,15 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
    (shared with SignUp/SignIn/CheckEmail, which correctly stay centred at
    132px) -- the redesign's left-aligned, smaller mark applies only here. */
 .home-brand-mark{display:flex; justify-content:flex-start; margin-bottom:var(--space-4);}
-/* Logo frame — Tier 1 only. 2px stroke (addendum §3.3), thinner than the board's 2.5px. */
-.wb-frame{fill:none; stroke:var(--leo-green); stroke-width:2;}
-.wb-frame-draw{stroke-dasharray:2669; stroke-dashoffset:2669; animation:wbStroke 800ms ease-out forwards;}
-/* Logo tray — same stroke treatment as the frame. Starts at 500ms (addendum §4.1 phase 2a). */
-.wb-tray{fill:none; stroke:var(--leo-green); stroke-width:2;}
-.wb-tray-draw{stroke-dasharray:1383; stroke-dashoffset:1383; animation:wbStroke 300ms ease-out 500ms forwards;}
-.wb-letter-static{fill:var(--leo-green);}
-/* Wordmark fades in as one unit at 500ms, concurrent with tray (addendum §4.1 phase 2b). No per-letter stagger. */
-.wb-letter-anim{fill:var(--leo-green); fill-opacity:0; animation:wbFill 300ms ease-out 500ms forwards;}
-.wb-mono{font-family:'Inter',sans-serif; font-weight:700; font-size:24px; fill:var(--bg-warm, #FFFFFF);}
-@keyframes wbStroke{to{stroke-dashoffset:0;}}
-@keyframes wbFill{to{fill-opacity:1;}}
+/* Logo fills: flat, existing tokens only. */
+.wb-fill-green{fill:var(--leo-green);}
+.wb-fill-orange{fill:var(--marker-orange);}
+.wb-fill-white{fill:#FFFFFF;}
 @keyframes wbFadeOut{to{opacity:0;}}
 @media (prefers-reduced-motion: reduce){
   /* §4.4 — the fade is retained. An opacity transition on a still image is
      not what a reduced-motion user asks to be spared; removing it cuts hard. */
   .wb-logo-phase{animation:wbFadeOut 200ms ease 600ms forwards;}
-  .wb-frame-draw{animation:none; stroke-dashoffset:0;}
-  .wb-tray-draw{animation:none; stroke-dashoffset:0;}
-  .wb-letter-anim{animation:none; fill-opacity:1;}
 }
 
 /* P2 Motion */

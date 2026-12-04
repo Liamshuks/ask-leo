@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Ask Leo</title>
+  <!-- Small-size mark: L only, no swipe. The fill is the Leo green token (--leo-green, #2A7C6F);
+       a standalone file cannot read CSS variables, so the value is repeated here. -->
+  <rect width="100" height="100" rx="22" fill="#2A7C6F"/>
+  <path d="M32 20H50V54H72V74H32Z" fill="#FFFFFF"/>
+</svg>
