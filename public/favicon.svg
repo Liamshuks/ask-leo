@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Ask Leo</title>
+  <!-- Small-size mark: green L with an orange marker line on a white square. The colours are the Leo green and marker orange token values, repeated here because a standalone file cannot read CSS variables. -->
+  <rect width="100" height="100" rx="22" fill="#FFFFFF"/>
+  <path d="M33 16H45V56H69V68H33Z" fill="#2A7C6F"/>
+  <path d="M29 83Q50 78 72 81" fill="none" stroke="#A8600D" stroke-width="6" stroke-linecap="round"/>
+</svg>

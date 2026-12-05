@@ -354,3 +354,20 @@ Status: FIXED; live-AI runtime verification pending.
 - NOT DEPLOYED: production still has the old template. NOT TESTED: very short or non-country answers after the change.
 - Closes the one-letter name observation for this screen. The one-letter names on earlier placement runs are not otherwise explained.
 - No push, merge or deployment was performed.
+
+### F-012 - Authored warm-up steps: unconditional Yes, no validation, onboarding country not reused (OPEN, not fixed)
+- Status: OPEN SUSPECTED DEFECTS / DESIGN QUESTIONS. No code changed. Dated entry, 2 December 2026. Awaiting owner teaching ruling.
+- Deploy context: main moved 7d2bc98 -> 7f394e39f69df8d2acc7ce87c8265ccb8f9913d1 (merge of split-files 88c571e; merged tree 01720034971756a42d028912f9052c751730137d equalled the split-files tree). The Production deployment from 7f394e3 was seen Ready and Current in a screenshot; ask-leo-puce.vercel.app answered an Ask Leo own-question without claiming a country.
+- Evidence 1: in the authored Unit 1 step What country is this? (App.jsx ~1115-1123) the reply is the fixed leoConfirm Yes! Australia. You are in Australia. shown whatever is typed (owner typed W). By design per the authored note (no correction, no penalty), but it can read as a false Yes.
+- Evidence 2: WarmUpOpen (App.jsx ~6347-6394) substitutes the typed text into leoConfirmTemplate; no country lookup, validation or link to the onboarding profile. Owner gave China in onboarding and the lesson step later showed Great! You are from France. Owner has not confirmed what was typed there (typed vs autofill/mic).
+- Open questions for owner ruling: (1) keep unconditional Yes or confirm only on a match; (2) reuse or skip the question when the onboarding country is known (continuity); (3) any sanity check for junk answers. All are authored content or learner-facing wording (protected).
+- No push, merge or deployment was performed by this entry.
+
+### F-013 - Ask Leo chat prompt stated They live in Australia as fact
+- Status: FIXED (wording); not yet tested after the change; not deployed. Dated entry, 2 December 2026.
+- Finding: on production the Ask Leo tab replied you live here in Australia (owner screenshots); source (App.jsx ~12911, QuestionsPage SYSTEM prompt) hard-coded They live in Australia. Country China and learning English came from the owner profile (supplied facts). A CNAU tag also appeared in one reply; not investigated.
+- Owner approval: explicit approval to change the sentence to They are learning English for life in Australia with no other change to prompts, request body, headers or scoring.
+- Source commit: 7cad3e0. App.jsx only; 1 insertion, 1 deletion; CRLF unchanged. Build: Vite 5.4.21, 1544 modules, 3.39s.
+- Related: the lesson-panel guard (F-010) says it has no country information because buildContext does not receive it, while the chat tab is given the profile; the two surfaces differ by design.
+- NOT DEPLOYED: production still says They live in Australia. NOT TESTED: the new wording in the chat.
+- No push, merge or deployment was performed by this entry.
