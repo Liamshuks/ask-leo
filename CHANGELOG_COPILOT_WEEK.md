@@ -371,3 +371,15 @@ Status: FIXED; live-AI runtime verification pending.
 - Related: the lesson-panel guard (F-010) says it has no country information because buildContext does not receive it, while the chat tab is given the profile; the two surfaces differ by design.
 - NOT DEPLOYED: production still says They live in Australia. NOT TESTED: the new wording in the chat.
 - No push, merge or deployment was performed by this entry.
+
+### M-001 - AI proxy moved from Vercel to a Cloudflare Worker (source change committed, not deployed)
+- Status: SOURCE CHANGE COMMITTED on branch cloudflare-proxy-address (bc5fd0a); runtime-verified on localhost; NOT pushed; NOT merged; NOT deployed. Dated entry, 5 December 2026.
+- Reason: the Vercel account showed an Overdue badge and a payment-failed warning (owner screenshot, 5 December 2026). Owner decided to move hosting.
+- Evidence, proxy source: the ask-leo-proxy GitHub repo (public) holds api/claude.js, which matches the handler the owner pasted from the Vercel Source tab. The Worker port (worker.js, wrangler.jsonc) is in that repo on branch cloudflare-worker (f5ec25f, plus empty trigger commit 40b10ca); behaviour ported unchanged; not merged to that repo main.
+- Evidence, host choice: Netlify documentation and forum posts give a 10 s default for synchronous functions (26 s on request for Pro teams), against a recorded lesson generation of about 103 s, so Netlify Functions were not used for the proxy (not measured on Netlify). Cloudflare documents no hard duration limit for HTTP Workers while the client stays connected.
+- Worker: live at ask-leo-proxy.liamshuker.workers.dev; ANTHROPIC_API_KEY stored as a Cloudflare Secret. A first key was exposed in a screenshot and deleted in the Anthropic Console; the replacement key is in use. The Vercel proxy and its key (askleo-proxy1) remain untouched as a fallback.
+- Test 1: a POST with a one-line prompt returned 200 with reply text ok (input 16, output 4 tokens), from the owner PowerShell.
+- App change: commit bc5fd0a, App.jsx line 360 only (liveAskClaude address); 1 insertion, 1 deletion; CRLF unchanged; Vite 5.4.21, 1544 modules, 8.00 s.
+- Test 2, runtime (owner DevTools, localhost, 5 December 2026): a claude fetch from App.jsx:360 returned 200 (3.21 s) with a 200 CORS preflight; a full lesson generation completed with a claude fetch of 1.4 min (20.7 kB) returning 200 and the lesson text appearing. The request host was not read from the Network row; it is inferred from the initiator line and the file contents.
+- Open: Netlify site is still Private and not yet on the Supabase redirect list; sign-in and persistence on the new web address untested (local storage is per origin); the proxy remains open to any origin with no abuse protection (pre-existing); the second Netlify project lambent-gnome-249c05 is an unused duplicate.
+- No push, merge or deployment was performed by this entry.
