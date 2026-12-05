@@ -445,3 +445,9 @@ Status: FIXED; live-AI runtime verification pending.
 - Known effects: a learner finishing Unit 88 now moves to Unit 89 (previously stopped at 88); Units 109 and 110 have empty word lists, so the loading screen would read "0 new words to learn" and the lesson prompt would list an empty core set (read from source, not run); placement is unchanged (main still enters at Units 1, 5, 9 or 15; PLACEMENT-001 on branch placement-entry caps at Unit 67); end-of-course behaviour at Unit 110 is unverified.
 - Verified: the patched file parsed as 110 records, units 1-110 in order, every recycle points to an earlier unit and every feed to a later one (checked outside the app); build output shown to owner. NOT runtime-verified; NOT pushed; NOT merged; NOT deployed.
 - Open: placement entry for B2 and C1; end-of-course behaviour at the last unit; runtime check of a B2 lesson on a Preview; "0 new words" wording for review units; duplicate "process" in B1+ Unit 82; C1 records (Units 111-132).
+
+## B2-001 merge into local main - addendum (5 December 2026)
+
+- b2-records (edb9f9c) merged into local main (c57f151) as merge commit d363dbd. App.jsx merged without conflict; the only conflict was this file, resolved by deleting the three marker lines (PLACEMENT-001 entries, then B2-001, unchanged).
+- Build passed before the merge commit. Not runtime-verified. Not pushed: origin/main (0d50ab0) and origin/main-candidate (c57f151) are unchanged.
+- With LAST_UNIT now 110 on local main, B2 units become reachable by sequence; runtime check on a Preview is still needed.
