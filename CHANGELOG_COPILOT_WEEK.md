@@ -383,3 +383,12 @@ Status: FIXED; live-AI runtime verification pending.
 - Test 2, runtime (owner DevTools, localhost, 5 December 2026): a claude fetch from App.jsx:360 returned 200 (3.21 s) with a 200 CORS preflight; a full lesson generation completed with a claude fetch of 1.4 min (20.7 kB) returning 200 and the lesson text appearing. The request host was not read from the Network row; it is inferred from the initiator line and the file contents.
 - Open: Netlify site is still Private and not yet on the Supabase redirect list; sign-in and persistence on the new web address untested (local storage is per origin); the proxy remains open to any origin with no abuse protection (pre-existing); the second Netlify project lambent-gnome-249c05 is an unused duplicate.
 - No push, merge or deployment was performed by this entry.
+
+### A1-001 - A1 UNIT_RECORDS updated to the saved Ask-Leo-A1-Syllabus-v5.docx, Units 6, 9, 12, 13, 14 (source change committed, not deployed)
+- Status: SOURCE CHANGE COMMITTED on branch a1-records-v5 (01a9724); build passes (output shown to owner); NOT runtime-verified; NOT pushed; NOT merged; NOT deployed. Dated entry, 5 December 2026.
+- Reason: owner statement on 5 December 2026 that the records in the app are a beta and the saved syllabi are the later design. Evidence: the code comment at App.jsx line 4360 cites a v5 file with MD5 75154a96; the saved Ask-Leo-A1-Syllabus-v5.docx has MD5 a17cbc67; a field-by-field comparison found differences in Units 6, 9, 12, 13 and 14 (and Unit 1, left unchanged by owner decision).
+- Change: App.jsx lines 4370, 4374, 4377, 4378, 4379 only (14 field literals). The resulting file hash equals the file checked before the change. Field list: project doc a1-unit-records-v5-proposal-2026-12-05.md.
+- Not changed: Unit 1 core slot (an instruction, not a word); pronunciation focus and detail wording except Unit 9; recyclesFrom and feedsForward (no difference found).
+- Known effects: can-do text stored for a learner mid-unit in Units 6, 12, 13 or 14 no longer matches the new wording; the 75 percent vocabulary threshold changes for Units 12, 13 and 14; vocabulary marked assumed by placement changes for those units.
+- Open: runtime check of a Unit 12 to 14 lesson on a Preview; overview-versus-map title differences (A1 Units 16, 18, 19, 21); numbering, the 22 cap and A2 to C1 not started.
+- No push, merge or deployment was performed by this entry.
