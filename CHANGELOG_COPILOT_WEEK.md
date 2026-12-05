@@ -392,3 +392,10 @@ Status: FIXED; live-AI runtime verification pending.
 - Known effects: can-do text stored for a learner mid-unit in Units 6, 12, 13 or 14 no longer matches the new wording; the 75 percent vocabulary threshold changes for Units 12, 13 and 14; vocabulary marked assumed by placement changes for those units.
 - Open: runtime check of a Unit 12 to 14 lesson on a Preview; overview-versus-map title differences (A1 Units 16, 18, 19, 21); numbering, the 22 cap and A2 to C1 not started.
 - No push, merge or deployment was performed by this entry.
+
+### A1-001 addendum - runtime check and merge (dated 5 December 2026)
+- Merged into main as 0ca73f0 (normal merge commit of a1-records-v5, source 01a9724 and entry 6e31ab1). Build output shown to owner after the merge: passed.
+- Runtime evidence: a Vercel Preview of a1-records-v5 (6e31ab1) booted, a new test learner signed in by magic link, and a lesson was generated and opened (stage 1 of 7). It looked like Unit 1, which this change did not touch; the screen did not name the unit.
+- Not exercised at runtime: Units 6, 9, 12, 13 and 14. Units 6, 12, 13 and 14 cannot be reached by placement and were not reached by editing saved data (Supabase memory overwrites local data on sign-in).
+- Open item: Unit 9 check - place a test learner at B1 grammar level (entry Unit 9) and confirm the Unit 9 lesson uses the new functional language and pronunciation wording.
+- A test learner with a +test1 email address now exists in Supabase from this check.
