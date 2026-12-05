@@ -4588,16 +4588,16 @@ function buildUnitContext(unitRecord, lessonInUnit, store) {
 // Genesis will confirm finals once placement scoring defect is resolved.
 function placementToEntryUnit(grammarScore, vocabScore) {
   // grammarScore and vocabScore are normalised 0–1 or band strings.
-  // Use grammar as primary signal, vocab as tiebreaker.
+  // The caller passes the LOWER of the grammar and vocabulary band scores as the first argument.
   const g = typeof grammarScore === "number" ? grammarScore : 0;
   // A1-low: cannot produce "be" reliably → Unit 1
   if (g < 0.3) return 1;
-  // Early A1: can handle be, possessives, simple nouns → Unit 5
-  if (g < 0.5) return 5;
-  // Mid A1: present simple productive, daily vocabulary → Unit 9
-  if (g < 0.7) return 9;
-  // Late A1: present simple, can, basic past → Unit 15
-  return 15;
+  // A2 band → Unit 23, the first A2 unit (continuous numbering across levels)
+  if (g < 0.5) return 23;
+  // B1 band → Unit 45, the first B1 unit
+  if (g < 0.7) return 45;
+  // B2 band and above → Unit 67, the first B1+ unit (there are no B2 or C1 units yet)
+  return 67;
 }
 
 // Mark skipped units and their vocabulary as "assumed known" (§E.3).
@@ -14680,13 +14680,13 @@ export default function App() {
             // ═══ PLACEMENT → ENTRY UNIT (Phase 3, Part B) ═══
             // Map the placement score to an entry unit and set the sequencer state.
             /* F-008: computeResults returns CEFR band strings, not a sections object.
-               Map the grammar band to a score inside placementToEntryUnit's brackets:
-               A1 -> Unit 1, A2 -> Unit 5, B1 -> Unit 9, B2 and above -> Unit 15.
-               Vocabulary does not influence the entry unit. */
+               Map each band to a score inside placementToEntryUnit's brackets and enter
+               by the LOWER of the grammar and vocabulary bands:
+               A1 -> Unit 1, A2 -> Unit 23, B1 -> Unit 45, B2 and above -> Unit 67. */
             const GRAMMAR_BAND_SCORE = { A1: 0, A2: 0.4, B1: 0.6, B2: 0.8, C1: 0.8 };
             const grammarScore = (r && GRAMMAR_BAND_SCORE[r.grammar] !== undefined) ? GRAMMAR_BAND_SCORE[r.grammar] : 0;
-            const vocabScore = 0;
-            const entryUnit = placementToEntryUnit(grammarScore, vocabScore);
+            const vocabScore = (r && GRAMMAR_BAND_SCORE[r.vocab] !== undefined) ? GRAMMAR_BAND_SCORE[r.vocab] : 0;
+            const entryUnit = placementToEntryUnit(Math.min(grammarScore, vocabScore), vocabScore);
             console.log(`[Placement] grammar=${grammarScore}, vocab=${vocabScore} → entry Unit ${entryUnit}`);
             setMemoryStore((prev) => {
               const updated = applyPlacementEntry(prev, entryUnit);
