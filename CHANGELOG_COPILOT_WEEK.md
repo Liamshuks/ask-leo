@@ -453,3 +453,11 @@ Status: FIXED; live-AI runtime verification pending.
 - Not changed: the in-lesson question prompt, other prompts, the "Alejandro" name issue and the streak wording (both open for GENESIS), storage, code logic.
 - Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-DYuS5Gnw.js, built in 3.67s (only the usual chunk-size warning). NOT runtime-verified; NOT pushed (origin/l1a-tap-gloss is still 0ba4d17); NOT merged; NOT deployed.
 - Open: Preview check on a clean chat ("hello" several times; "what does permanently mean?"); a prompt line does not guarantee the model obeys it.
+
+## L1-B-001 - Add Turkish (tr) and Filipino (Tagalog) (fil) to the language list (source commit ad7290a on branch l1b-new-languages, based on l1a-tap-gloss 2f67903; not pushed, not merged, not deployed)
+- Authority: DECISION L1-2 (picker labels "Turkce" and "Filipino (Tagalog)", owner, 6 December 2026) and PROPOSAL L1-B; diff and read-only checks in project record claude/l1b-intended-diff-2026-12-06.md; apply approved by the owner in chat.
+- Change (App.jsx only, 2 lines): two new LANGS entries after Korean: tr (native Turkce with the dotted letters as ruled, english Turkish) and fil (native and english both "Filipino (Tagalog)", as ruled). The hello field is set (Merhaba, Kumusta) but is not read anywhere in the app (read-only check).
+- Not changed: PHRASES, PRON_TIPS, HELLO_L1, prompts, spoken-variety question, storage, any other table. No per-language lookup needed a new entry (checks a, b, c in the diff record).
+- Known consequence (open for GENESIS): the picker prints native then english, so the Filipino row reads "Filipino (Tagalog) Filipino (Tagalog)".
+- Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-DdM9HBz3.js, built in 3.43s (only the usual chunk-size warning). NOT runtime-verified; NOT pushed; NOT merged; NOT deployed.
+- Open: Preview checks in the diff record; native-speaker review of labels and glosses; Supabase handling of the new lang values NOT KNOWN (no schema in the repo).
