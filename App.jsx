@@ -5377,6 +5377,7 @@ function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
   const saveProfile = (patch) => {
     const next = { ...p, ...patch };
     saveKey("esl-profile", next);
+    if (currentStudentId) scheduleMemoryPush(currentStudentId);
     onProfileChange(next);
   };
 
