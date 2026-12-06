@@ -14573,6 +14573,12 @@ export default function App() {
   // local data first — Defect 2's protection, generalised past sign-up).
   const handleSessionEstablished = useCallback(async (session) => {
     const studentId = session.user.id;
+    // F1: read BEFORE any await and before currentStudentId is assigned below.
+    // True only when this same student is already established in THIS page
+    // load (for example supabase-js re-announcing the session when the tab
+    // becomes visible again). A reload, a magic-link tap in a new page load,
+    // a different student and a sign-out/sign-in all see false and behave as before.
+    const alreadyEstablished = currentStudentId === studentId;
     const cachedId = await loadKey("esl-active-student-id", null);
     const isDifferentStudent = cachedId && cachedId !== studentId;
 
@@ -14642,8 +14648,12 @@ export default function App() {
     // return to home on (re)establishment. This does NOT touch placementDone
     // or profile: if either is genuinely incomplete, that gate is correct
     // behaviour, not a navigation bug, and must still show.
-    setPage(null);
-    setTab("today");
+    // F1: a repeat event for the student already established in this page load
+    // is a refresh, not a new session: stay where the learner is.
+    if (!alreadyEstablished) {
+      setPage(null);
+      setTab("today");
+    }
 
     setAuthUser(session.user);
   }, []);
