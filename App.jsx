@@ -38,6 +38,8 @@ const LANGS = {
   sv: { native: "Svenska", english: "Swedish", hello: "Hej" },
   ja: { native: "日本語", english: "Japanese", hello: "こんにちは" },
   ko: { native: "한국어", english: "Korean", hello: "안녕하세요" },
+  tr: { native: "Türkçe", english: "Turkish", hello: "Merhaba" },
+  fil: { native: "Filipino (Tagalog)", english: "Filipino (Tagalog)", hello: "Kumusta" },
 };
 
 const LEVELS = [
