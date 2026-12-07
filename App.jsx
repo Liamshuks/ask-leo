@@ -17,6 +17,7 @@ import {
   User, UserCheck, Users, Box, Volume2,
   ChefHat, ShoppingBag, Navigation, DoorOpen, Wallet, BookCheck, Car, Smartphone,
   Trophy, Dumbbell, Music, Clapperboard, Palette, Coffee, TreePine, PawPrint, Image, Pencil,
+  Settings as SettingsIcon,
 } from "lucide-react";
 
 /* ============================================================
@@ -5297,7 +5298,7 @@ function formatShortDate(dateStr) {
   return `${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}`;
 }
 
-function ProgressPage({ stats, noticed, lessonLog, onOpenSettings, onGoToPlacement }) {
+function ProgressPage({ stats, noticed, lessonLog, onGoToPlacement }) {
   const hasData = stats.entries > 0 || stats.words > 0 || stats.tasks > 0;
   // §13 item 5 — exact definition, no other form.
   const isNewStudent = !noticed && (!lessonLog || lessonLog.length === 0);
@@ -5306,11 +5307,6 @@ function ProgressPage({ stats, noticed, lessonLog, onOpenSettings, onGoToPlaceme
 
   return (
     <div className="progress-page">
-
-      {/* Settings entry — confirmed present from SETTINGS_SCREEN_SPECIFICATION_v1 */}
-      <div className="progress-header">
-        <button className="settings-entry-link" onClick={onOpenSettings}>Settings</button>
-      </div>
 
       {/* 1. Leo's observation — or opening card for new students */}
       {(noticed || isNewStudent) && (
@@ -14608,6 +14604,8 @@ export default function App() {
   // first time, and any hook underneath would run on that render but not the
   // previous one (React error #310).
   const [tab, setTab] = useState("today");
+  // S2-c: where Settings was opened from, so Back returns there. In memory only.
+  const [settingsFrom, setSettingsFrom] = useState(null);
   const [tabPages, setTabPages] = useState({ today: null, ask: "questions", words: "dictionary", progress: "progress" });
   const [ausQuery, setAusQuery] = useState("");   // carried across by the refusal doorway
   const [memoryStore, setMemoryStore] = useState(DEFAULT_MEMORY_STORE);      // Leo's learning memory: Phase 4/5/6
@@ -14978,6 +14976,13 @@ export default function App() {
   };
 
   const openApp = goTo;
+  // S2-c: Settings gear. Shown on every screen except the lesson and Settings itself.
+  const openSettings = () => { setSettingsFrom({ page }); goTo("settings"); };
+  const gearButton = (
+    <button type="button" className="gear-btn" aria-label="Settings" onClick={openSettings}>
+      <SettingsIcon size={22} aria-hidden="true" />
+    </button>
+  );
   const askLeo = (q) => { setPendingAsk(q); openApp("questions"); };
 
   // Leo's memory actions, grouped into one object (Phase 4/5/6/8) so pages that
@@ -15050,6 +15055,7 @@ export default function App() {
       <style>{CSS}</style>
       <SignedInContext profile={profile} />
       <div className="app-body">
+      {(page === null || isSection) && <div className="app-topbar">{gearButton}</div>}
       {page === null ? (
         <HomeScreen profile={profile} onOpen={goTo} animate={!skylineSeen} todayInfo={todayInfo}
           continuity={continuityLine(memoryStore.lessonLog)} noticed={noticedLine(stats)}
@@ -15058,8 +15064,11 @@ export default function App() {
         <>
           {!isSection && (
             <header className="app-header">
-              <button className="back-btn" onClick={() => goTo(defaultPageOfTab(tab))}><ChevronLeft size={20} /> Back</button>
-              <span className="app-header-title">{page === "diary" ? "Diary" : page === "task" ? "Leo's Lesson" : ""}</span>
+              <button className="back-btn" onClick={() => goTo(page === "settings" && settingsFrom ? settingsFrom.page : defaultPageOfTab(tab))}><ChevronLeft size={20} /> Back</button>
+              <span className="app-header-end">
+                <span className="app-header-title">{page === "diary" ? "Diary" : page === "task" ? "Leo's Lesson" : ""}</span>
+                {page !== "task" && page !== "settings" && gearButton}
+              </span>
             </header>
           )}
           <main className="main">
@@ -15071,7 +15080,6 @@ export default function App() {
                 stats={stats}
                 noticed={noticedLine(stats)}
                 lessonLog={memoryStore.lessonLog || []}
-                onOpenSettings={() => goTo("settings")}
                 onGoToPlacement={() => { selectTab("progress"); goTo("placement"); }}
               />
             )}
@@ -16072,6 +16080,11 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .back-btn{display:inline-flex; align-items:center; gap:2px; background:none; border:none; color:var(--accent); font-family:'Inter'; font-weight:500; font-size:14px; cursor:pointer; padding:4px 6px 4px 0;}
 .back-btn:focus-visible{outline:2px solid var(--color-warning); outline-offset:2px; border-radius:6px;}
 .app-header-title{font-family:'Inter',-apple-system,sans-serif; font-size:17px; font-weight:600; letter-spacing:-0.01em; color:var(--accent);}
+.app-header-end{display:flex; align-items:center; gap:8px;}
+.app-topbar{display:flex; justify-content:flex-end; max-width:760px; margin:0 auto; padding:6px 7px 0;}
+.gear-btn{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; background:none; border:none; border-radius:8px; color:var(--text-secondary); cursor:pointer;}
+.gear-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.app-header .gear-btn{margin-right:-11px;}
 @media (prefers-reduced-motion: reduce){
   .sky-anim{animation:none;}
 }
