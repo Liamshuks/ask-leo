@@ -6654,7 +6654,7 @@ function WarmUpOpen({ activity, vocab, onVocabTap, onDone }) {
           {/* The reveal arrives into a frame that was NOT previously on
               screen — the arrival is the event. Only when it exists. */}
           {isReveal && revealSrc && <LessonImage src={revealSrc} alt={said} caption={said} />}
-          {confirm && <div className="bubble bubble-bot stage-enter">{confirm}</div>}
+          {confirm && <div className="bubble-row bubble-row-top"><span className="bot-avatar" role="img" aria-label="Leo">L</span><div className="bubble bubble-bot stage-enter">{confirm}</div></div>}
           <button className="primary-btn wide" onClick={() => onDone(true)}>Next →</button>
         </>
       )}
@@ -6875,7 +6875,10 @@ function AimsMoment({ aims }) {
   return (
     <>
       {aims.spoken && (
-        <div className="bubble bubble-bot stage-enter">{aims.spoken}</div>
+        <div className="bubble-row bubble-row-top">
+          <span className="bot-avatar" role="img" aria-label="Leo">L</span>
+          <div className="bubble bubble-bot stage-enter">{aims.spoken}</div>
+        </div>
       )}
       {list.length > 0 && (
         <div className="aims-card stage-enter-delayed">
@@ -7881,9 +7884,12 @@ function AuthoredSpeaking({ bp, onSkip, onDone, header }) {
     <SectionShell header={header} title="Speaking practice" onSkip={onSkip}>
       <ExerciseChrome index={idx} total={turns.length} label="Turn" />
       {bp.speakingScenario && idx === 0 && <p className="ex-instruction">{bp.speakingScenario}</p>}
-      <div className="bubble bubble-bot">
-        {prompt}
-        <SpeakButton text={prompt} />
+      <div className="bubble-row bubble-row-top">
+        <span className="bot-avatar" role="img" aria-label="Leo">L</span>
+        <div className="bubble bubble-bot">
+          {prompt}
+          <SpeakButton text={prompt} />
+        </div>
       </div>
       {/* Repeat-after-me: the model comes BEFORE the student's turn. */}
       {turn.repeatAfterMe && !replied && (
@@ -8975,7 +8981,10 @@ function OwnWordExercise({ exercise, onDone }) {
         </>
       )}
       {reply && !reply.fallback && (
-        <div className="bubble bubble-bot stage-enter">{reply.text}</div>
+        <div className="bubble-row bubble-row-top">
+          <span className="bot-avatar" role="img" aria-label="Leo">L</span>
+          <div className="bubble bubble-bot stage-enter">{reply.text}</div>
+        </div>
       )}
       {reply && reply.fallback && (
         <p className="ex-reveal text-leo">
@@ -9317,9 +9326,12 @@ function AskLeoExercise({ exercise, bp, onDone }) {
           shown as an instruction, not as a Leo bubble he already said. */}
       {studentAsks
         ? <p className="ex-instruction">Ask Leo: <strong className="ex-answer">{item.stem}</strong></p>
-        : <div className="bubble bubble-bot">
-            {item.stem}
-            <SpeakButton text={item.stem} />
+        : <div className="bubble-row bubble-row-top">
+            <span className="bot-avatar" role="img" aria-label="Leo">L</span>
+            <div className="bubble bubble-bot">
+              {item.stem}
+              <SpeakButton text={item.stem} />
+            </div>
           </div>}
 
       <div className="speak-thread">
@@ -9351,7 +9363,7 @@ function AskLeoExercise({ exercise, bp, onDone }) {
           )}
         </>
       )}
-      {example && <div className="bubble bubble-bot stage-enter">For example: {example}</div>}
+      {example && <div className="bubble-row bubble-row-top"><span className="bot-avatar" role="img" aria-label="Leo">L</span><div className="bubble bubble-bot stage-enter">For example: {example}</div></div>}
       {turns.some((t) => t.role === "leo") && (
         <button className="primary-btn" onClick={next}>
           {idx + 1 >= items.length ? "Finish practice" : "Next \u2192"}
@@ -16238,6 +16250,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chat-empty-emoji{font-size:40px;}
 .chat-empty-title{font-family:'Inter',sans-serif; font-size:17px; font-weight:600; color:var(--text-primary); margin:6px 0 14px;}
 .bubble-row{display:flex; gap:8px; align-items:flex-end;}
+.bubble-row-top{align-items:flex-start;}
 .row-user{justify-content:flex-end;}
 .row-bot{justify-content:flex-start;}
 .bot-avatar{width:28px; height:28px; border-radius:8px; background:var(--leo-green); color:var(--bg-warm); font-family:'Inter',sans-serif; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0;}
