@@ -15343,7 +15343,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .settings-entry-link{background:none; border:none; padding:0; cursor:pointer; font-family:'Inter',sans-serif; font-size:14px; font-weight:400; color:var(--text-secondary);}
 .settings-page{max-width:520px; margin:0 auto; padding:var(--space-4) var(--space-3) var(--space-7); animation:scRise .4s ease-out both;}
 @media (prefers-reduced-motion: reduce){.settings-page{animation:none;}}
-.settings-card{background:var(--bg-card); border-radius:12px; padding:20px; margin-bottom:var(--space-5);}
+.settings-card{background:var(--bg-card); border-radius:18px; padding:20px; margin-bottom:var(--space-5);}
 .settings-label{font-size:14px; font-weight:400; color:var(--text-secondary); line-height:1.5; margin-bottom:var(--space-2); display:block;}
 .settings-divider{height:1px; background:var(--divider); margin:0 0 var(--space-3); border:none;}
 .settings-name-input{width:100%; font-family:'Inter',-apple-system,sans-serif; font-size:17px; font-weight:400; color:var(--text-primary); background:transparent; border:none; outline:none; padding:0; line-height:1.5;}
@@ -15448,7 +15448,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .greet-date{font-size:14px; font-weight:400; color:var(--text-tertiary); margin-top:var(--space-1);}
 .greet-clock{margin-left:var(--space-2); color:var(--text-tertiary);}
 .greet-cont{font-size:16px; font-weight:500; line-height:1.6; color:var(--accent); border-left:3px solid var(--accent-light); padding-left:var(--space-3); margin-top:var(--space-3); display:block;}
-.today-card{background:var(--bg-card); border-radius:12px; padding:20px; display:flex; flex-direction:column; /* no gap — dividers handle spacing */}
+.today-card{background:var(--bg-card); border-radius:18px; padding:20px; display:flex; flex-direction:column; /* no gap — dividers handle spacing */}
 .today-card-done{background:var(--accent-light); border-left:3px solid var(--accent); border-radius:0 12px 12px 0; padding:20px 20px 20px calc(20px - 3px);}
 .tc-row{display:flex; align-items:center; gap:var(--space-3); width:100%; min-height:52px;
   background:none; border:none; border-bottom:1px solid var(--divider); padding:var(--space-2) 0; text-align:left; cursor:pointer;
@@ -16109,7 +16109,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 }
 .main{max-width:760px; margin:0 auto; padding:10px 18px 60px;}
 .section-title{margin:8px 0 14px;}
-.card{background:var(--bg-card); padding:20px; border-radius:12px; border:none; margin-bottom:12px;}
+.card{background:var(--bg-card); padding:20px; border-radius:18px; border:none; margin-bottom:12px;}
 /* P2 Leo's Visual Presence */
 .leo-accent{position:relative; padding-left:var(--space-3);}
 /* Leo's rule is drawn down, not printed. Same gesture as the tick: one mark,
@@ -16120,7 +16120,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
   background:var(--accent); transform:scaleY(0); transform-origin:top;
   animation:drawAccent 450ms ease-out forwards;}
 @keyframes drawAccent{to{transform:scaleY(1);}}
-.leo-card{background:var(--accent-light); padding:20px; border-radius:12px; border:none; border-left:3px solid var(--accent);}
+.leo-card{background:var(--accent-light); padding:20px; border-radius:18px; border:none; border-left:3px solid var(--accent);}
 
 .muted{color:var(--text-primary); opacity:.62;} .small{font-size:13.5px;} .center{text-align:center; margin-top:20px;}
 /* ---- Progress tab (redesigned — stat-grid, skills/error bar charts, and
@@ -16164,7 +16164,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .diary-label{font-family:'Inter',sans-serif; font-weight:400; font-size:12px; color:var(--text-primary); margin-bottom:2px;}
 .diary-help{font-size:13.5px; color:var(--text-primary); opacity:.6; margin-bottom:12px;}
 .input-label{display:block; font-size:13.5px; font-weight:700; color:var(--text-primary); margin:12px 0 6px;}
-.big-input{width:100%; border:1.5px solid #C6D2C5; border-radius:12px; padding:12px 14px; font-family:'Inter'; font-size:16px; font-weight:400; color:var(--text-primary); background:#fff; resize:vertical;}
+.big-input{width:100%; border:1.5px solid #C6D2C5; border-radius:16px; padding:12px 14px; font-family:'Inter'; font-size:16px; font-weight:400; color:var(--text-primary); background:#fff; resize:vertical;}
 .big-input::placeholder{color:#8A968D;}
 .big-input:focus{outline:3px solid rgba(var(--accent-rgb-old),.3); border-color:var(--accent);}
 .ruled-input{background:#fff; line-height:28px; padding-top:5px; padding-bottom:8px; min-height:130px;}
@@ -16191,10 +16191,10 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chip{background:#fff; border-radius:999px; padding:5px 13px; font-size:14px; font-weight:500; font-family:'Inter'; cursor:pointer; color:var(--text-primary);}
 .chip-on{background:var(--accent); color:#fff; border-color:var(--accent);}
 .chip:focus-visible,.primary-btn:focus-visible,.ghost-btn:focus-visible{outline:2px solid var(--color-warning); outline-offset:2px;}
-.primary-btn{display:inline-flex; align-items:center; gap:7px; background:var(--accent); color:#fff; border:none; border-radius:10px; padding:12px 20px; font-weight:600; font-size:15px; cursor:pointer; min-height:48px;}
+.primary-btn{display:inline-flex; align-items:center; gap:7px; background:var(--accent); color:#fff; border:none; border-radius:16px; padding:12px 20px; font-weight:600; font-size:16px; cursor:pointer; min-height:56px;}
 .primary-btn:disabled{opacity:.45; cursor:default;}
 .primary-btn.wide{width:100%; justify-content:center; margin-top:18px; padding:12px;}
-.ghost-btn{display:inline-flex; align-items:center; gap:6px; background:transparent; color:var(--accent); border-radius:10px; padding:10px 16px; font-weight:500; font-size:14px; cursor:pointer; min-height:48px;}
+.ghost-btn{display:inline-flex; align-items:center; gap:6px; background:transparent; color:var(--accent); border-radius:16px; padding:10px 16px; font-weight:500; font-size:14px; cursor:pointer; min-height:48px;}
 .link-btn{background:none; border:none; color:var(--accent); font-weight:500; cursor:pointer; font-family:'Inter'; font-size:14px; text-decoration:underline;}
 .link-btn:focus-visible{outline:2px solid var(--color-warning); outline-offset:2px; border-radius:4px;}
 .icon-btn{background:none; border:none; color:var(--text-primary); opacity:.4; cursor:pointer; margin-left:auto;}
