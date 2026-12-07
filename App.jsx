@@ -14122,7 +14122,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
   // ── PAGE 1: THE LANGUAGE ── (no Back)
   if (obStep === "language") return (
     <div className="onboard">
-      <div className="ob-card fade-in" style={{ textAlign: "left" }}>
+      <div className="ob-card ob-wizard fade-in" style={{ textAlign: "left" }}>
         {obDots}
         <p className="text-leo" style={{ marginBottom: "var(--space-4)" }}>What is your first language?</p>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
@@ -14143,7 +14143,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
   // ── PAGE 2: MEET LEO ── (Back → Page 1)
   if (obStep === "welcome") return (
     <div className="onboard">
-      <div className="ob-card fade-in" style={{ textAlign: "left" }}>
+      <div className="ob-card ob-wizard fade-in" style={{ textAlign: "left" }}>
         <div className="leo-accent" style={{ marginBottom: "var(--space-5)" }}>
           <p className="text-leo" style={{ fontSize: 20, lineHeight: 1.4, marginBottom: "var(--space-2)" }}>
             Hi. I'm Leo.
@@ -14171,7 +14171,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
     const countryMatches = COUNTRIES.filter(([k, n]) => k !== "prefer-not-to-say" && countryMatch(k, n, countrySearch)).slice(0, 50);
     return (
     <div className="onboard">
-      <div className="ob-card fade-in" style={{ textAlign: "left" }}>
+      <div className="ob-card ob-wizard fade-in" style={{ textAlign: "left" }}>
         {obDots}
         <p className="text-leo" style={{ marginBottom: "var(--space-4)" }}>I'd like to get to know you a little.</p>
 
@@ -14273,7 +14273,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
   // ── PAGE 3b: INTERESTS ── (Back → about-you, Continue → level). Split from about-you per §13.2 step (b).
   if (obStep === "interests") return (
     <div className="onboard">
-      <div className="ob-card fade-in" style={{ textAlign: "left" }}>
+      <div className="ob-card ob-wizard fade-in" style={{ textAlign: "left" }}>
         {obDots}
         <p className="leo-accent int-intro">Tell me what you like. I'll build your lessons around it.</p>
         <div className="int-clusters">
@@ -14348,7 +14348,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
   // ── PAGE 3c: NOTIFICATIONS ── (Back → interests, Continue → level)
   if (obStep === "notifications") return (
     <div className="onboard">
-      <div className="ob-card fade-in" style={{ textAlign: "left" }}>
+      <div className="ob-card ob-wizard fade-in" style={{ textAlign: "left" }}>
         {obDots}
         <p className="leo-accent">I can remind you when it's time to study — at whatever time works for you.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", marginTop: "var(--space-4)" }}>
@@ -14380,7 +14380,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
   // ── PAGE 4: LEVEL PICKER sub-view ── (Back → Page 4 main)
   if (obStep === "level" && showLevelPicker) return (
     <div className="onboard">
-      <div className="ob-card fade-in" style={{ textAlign: "left" }}>
+      <div className="ob-card ob-wizard fade-in" style={{ textAlign: "left" }}>
         {obDots}
         <h1 className="text-leo level-heading" style={{ marginBottom: "var(--space-3)" }}>Select your English level</h1>
         <div className="level-grid">
@@ -14402,7 +14402,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
   // ── PAGE 4: CEFR LEVEL CHOICE ── (Back → Page 3)
   if (obStep === "level") return (
     <div className="onboard">
-      <div className="ob-card fade-in" style={{ textAlign: "left" }}>
+      <div className="ob-card ob-wizard fade-in" style={{ textAlign: "left" }}>
         {obDots}
         <p className="text-leo" style={{ marginBottom: "var(--space-4)" }}>One last thing, {name.trim() || "there"} — what is your English level?</p>
 
@@ -16316,6 +16316,12 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .auth-card .ob-nav{gap:12px;}
 .auth-card .ob-nav .primary-btn{flex:1; min-height:56px; border-radius:16px; justify-content:center; font-size:16px;}
 .auth-card .ob-nav .ghost-btn{min-height:56px; border-radius:16px; padding:0 20px; border:1.5px solid var(--accent);}
+.ob-wizard{padding:28px 24px 24px;}
+.ob-wizard .primary-btn{min-height:56px; border-radius:16px;}
+.ob-wizard .ghost-btn{border-radius:16px;}
+.ob-wizard button.card{min-height:60px; border-radius:16px;}
+.ob-wizard .chip{display:inline-flex; align-items:center; min-height:46px; padding:0 18px; font-size:16px; border-radius:23px;}
+.ob-wizard .big-input{min-height:56px; border-radius:16px;}
 
 /* ---- Interests screen v5 (§3-§9) ---- */
 .int-intro{font-size:16px; font-weight:500; margin:var(--space-5) 0;}
