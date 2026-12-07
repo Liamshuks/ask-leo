@@ -15385,7 +15385,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .settings-sheet-title{font-size:17px; font-weight:600; color:var(--text-primary); margin-bottom:var(--space-1);}
 .settings-sheet-body{font-size:16px; font-weight:400; line-height:1.6; color:var(--text-primary);}
 .seg-control{display:flex; gap:var(--space-2); margin:0 0 var(--space-4);}
-.seg-item{flex:1; min-height:44px; border:none; background:transparent; border-radius:10px;
+.seg-item{flex:1; min-height:48px; border:none; background:transparent; border-radius:16px;
   font-family:'Inter',-apple-system,sans-serif; font-size:15px; font-weight:400;
   color:var(--text-secondary); cursor:pointer; transition:color 200ms ease, background-color 200ms ease;}
 .seg-item-on{background:var(--accent-light); color:var(--accent); font-weight:500;}
@@ -15574,15 +15574,15 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .vocab-ipa{font-family:'Inter',sans-serif; font-size:15px; color:var(--text-primary); opacity:.7; font-style:italic;}
 .vocab-chip{font-size:12px; font-weight:700; background:var(--accent-light); color:var(--text-primary); border-radius:20px; padding:3px 10px; text-transform:uppercase; letter-spacing:.5px;}
 .vocab-chip-cefr{background:var(--color-warning); color:#fff;}
-.vocab-def{font-size:16px; line-height:1.55; color:var(--text-primary); margin:0 0 18px; font-family:'Inter',sans-serif;}
+.vocab-def{font-size:17px; line-height:1.55; color:var(--text-primary); margin:0 0 18px; font-family:'Inter',sans-serif;}
 .vocab-section{margin-bottom:18px;}
 .vocab-section-title{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin:0 0 8px;}
-.vocab-example{font-size:15px; line-height:1.5; color:var(--text-primary); margin:0 0 6px; padding-left:10px;}
+.vocab-example{font-size:17px; line-height:1.5; color:var(--text-primary); margin:0 0 6px; padding-left:10px;}
 .vocab-example-today{border-left-color:var(--accent); background:rgba(var(--accent-rgb-old),.06); border-radius:0 6px 6px 0; padding:6px 10px;}
 .vocab-today-tag{display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--accent); margin-bottom:2px;}
 .vocab-related{display:flex; flex-wrap:wrap; gap:8px;}
 .vocab-related-chip{font-size:14px; font-weight:500; background:#fff; border:1px solid var(--divider); border-radius:20px; padding:5px 12px; color:var(--text-primary); font-family:'Inter',sans-serif;}
-.vocab-save-btn{width:100%; padding:14px; background:var(--accent); color:#fff; border:none; border-radius:12px; font-family:'Inter',sans-serif; font-size:14px; font-weight:500; cursor:pointer; margin-top:10px;}
+.vocab-save-btn{width:100%; padding:16px; background:var(--accent); color:#fff; border:none; border-radius:16px; font-family:'Inter',sans-serif; font-size:16px; font-weight:500; cursor:pointer; margin-top:10px;}
 .vocab-save-btn-saved{background:var(--accent-light); color:var(--accent); cursor:default;}
 .stage-head{display:flex; align-items:center; justify-content:space-between; gap:10px;}
 .skip-btn{background:none; border:none; color:var(--text-primary); opacity:.55; font-family:'Inter'; font-size:13px; cursor:pointer; padding:6px 8px;}
@@ -15709,7 +15709,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .gb-subject-word{font-size:17px; font-weight:600; color:var(--text-primary); min-width:3ch;}
 .gb-subject-gloss{font-size:15px; color:var(--text-secondary);}
 /* §2a.3 the paradigm table — the artefact. Screenshot-clean. */
-.gb-paradigm{background:var(--accent-light); border-radius:10px; padding:16px 20px;}
+.gb-paradigm{background:var(--accent-light); border-radius:18px; padding:16px 20px;}
 .gb-para-heads,.gb-para-row{display:grid; grid-template-columns:1fr 1fr 44px; align-items:center; gap:8px;}
 .gb-para-head{font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--text-tertiary); line-height:1.35;}
 .gb-para-row{min-height:48px; border-top:1px solid var(--divider);}
@@ -15721,7 +15721,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .gb-para-sound{display:flex; justify-content:flex-end;}
 /* §2a.4 patterns — orange chips point AT the language; green IS it. */
 .gb-pattern-row{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:var(--space-3);}
-.gb-pattern-sentence{font-size:16px; color:var(--text-primary);}
+.gb-pattern-sentence{font-size:17px; color:var(--text-primary);}
 .gb-pattern-target{color:var(--accent); font-weight:600;}
 .gb-pattern-chip{font-size:12px; font-weight:600; color:var(--marker-orange); background:rgba(168,96,13,0.08); border-radius:6px; padding:2px 8px; white-space:nowrap;}
 /* supporting blocks */
@@ -15729,7 +15729,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .gb-wc-term{font-size:15px; font-weight:600; color:var(--text-primary); min-width:9ch;}
 .gb-wc-def{font-size:15px; color:var(--text-secondary);}
 .gb-wc-eg{color:var(--text-primary); font-style:italic;}
-.gb-keypoint-text{margin:0; font-size:15px; color:var(--text-primary); line-height:1.6;}
+.gb-keypoint-text{margin:0; font-size:17px; color:var(--text-primary); line-height:1.6;}
 .gb-keypoint-pairs{display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;}
 .gb-keypoint-pair{font-size:15px; color:var(--text-secondary);}
 .gb-rule-line{font-size:15px; color:var(--text-secondary); margin:0 0 var(--space-3);}
@@ -15895,7 +15895,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* sort_into_groups */
 .sig-pool{display:flex; flex-wrap:wrap; gap:8px; margin:var(--space-4) 0;}
 .sig-pool-item{position:relative;}
-.sig-word{font-size:15px; font-weight:500; color:var(--text-primary); background:var(--accent-light); border:none; border-radius:8px; padding:8px 14px; min-height:44px; cursor:pointer; font-family:inherit;}
+.sig-word{font-size:15px; font-weight:500; color:var(--text-primary); background:var(--accent-light); border:none; border-radius:16px; padding:8px 14px; min-height:44px; cursor:pointer; font-family:inherit;}
 .sig-word-open{background:var(--accent); color:#fff;}
 .sig-picker{position:absolute; top:100%; left:0; z-index:10; display:flex; flex-direction:column; gap:4px; background:var(--bg-card); border:1.5px solid var(--accent); border-radius:8px; padding:6px; min-width:max-content; margin-top:4px;}
 .sig-group-btn{font-size:13px; font-weight:600; color:var(--accent); background:none; border:none; cursor:pointer; padding:6px 10px; border-radius:6px; text-align:left;}
@@ -16136,7 +16136,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .prog-noticed-text{font-size:18px; font-weight:500; line-height:1.65; color:var(--text-primary); margin:0;}
 /* Supporting facts — no card container, sit directly on --bg-warm */
 .prog-facts{margin-bottom:var(--space-5);}
-.prog-fact{font-size:15px; font-weight:400; line-height:1.6; color:var(--text-secondary); margin:0 0 var(--space-1);}
+.prog-fact{font-size:16px; font-weight:400; line-height:1.6; color:var(--text-secondary); margin:0 0 var(--space-1);}
 .prog-fact:last-child{margin-bottom:0;}
 /* Journey timeline — no card container */
 .prog-timeline{margin-bottom:var(--space-5);}
@@ -16144,7 +16144,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .prog-tl-row:first-child{border-top:1px solid var(--divider);}
 .prog-tl-date{font-size:14px; font-weight:400; color:var(--text-tertiary); flex-shrink:0; min-width:44px;}
 .prog-tl-sep{font-size:14px; color:var(--text-tertiary); flex-shrink:0; user-select:none;}
-.prog-tl-title{font-size:16px; font-weight:400; color:var(--text-primary); flex:1; line-height:1.4;}
+.prog-tl-title{font-size:17px; font-weight:400; color:var(--text-primary); flex:1; line-height:1.4;}
 .prog-tl-more{font-size:14px; font-weight:400; color:var(--text-tertiary); padding:var(--space-2) 0 0; line-height:1.5;}
 /* Level Check action */
 .prog-level-check-btn{margin-top:var(--space-4); margin-bottom:var(--space-2); color:var(--text-secondary);}
@@ -16159,11 +16159,11 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .page-arrow{background:#fff; border:1px solid var(--divider); border-radius:12px; width:46px; height:46px; display:flex; align-items:center; justify-content:center; color:var(--accent); cursor:pointer; flex-shrink:0;}
 .page-arrow:disabled{opacity:.3; cursor:default;}
 .page-arrow:focus-visible{outline:3px solid var(--color-warning); outline-offset:2px;}
-.diary-page2{background:#fff; border-radius:16px; margin-bottom:14px; overflow:hidden;}
+.diary-page2{background:#fff; border-radius:18px; margin-bottom:14px; overflow:hidden;}
 .diary-section{padding:16px 18px 18px; border-bottom:1.5px dashed var(--divider);}
 .diary-section:last-child{border-bottom:none;}
-.diary-label{font-family:'Inter',sans-serif; font-weight:400; font-size:12px; color:var(--text-primary); margin-bottom:2px;}
-.diary-help{font-size:13.5px; color:var(--text-primary); opacity:.6; margin-bottom:12px;}
+.diary-label{font-family:'Inter',sans-serif; font-weight:700; font-size:15px; color:var(--text-primary); margin-bottom:2px;}
+.diary-help{font-size:15px; color:var(--text-primary); opacity:.6; margin-bottom:12px;}
 .input-label{display:block; font-size:13.5px; font-weight:700; color:var(--text-primary); margin:12px 0 6px;}
 .big-input{width:100%; border:1.5px solid #C6D2C5; border-radius:16px; padding:12px 14px; font-family:'Inter'; font-size:16px; font-weight:400; color:var(--text-primary); background:#fff; resize:vertical;}
 .big-input::placeholder{color:#8A968D;}
@@ -16233,7 +16233,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .ex-showme{display:block; margin:var(--space-3) auto 0; background:none; border:none; font-size:13px; color:var(--text-secondary); text-decoration:underline; cursor:pointer; padding:12px 16px; min-height:44px;}
 .ex-showme:hover{color:var(--accent);}
 .word-pool{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;}
-.word-tile{background:#fff; border:1.5px solid var(--accent); color:var(--text-primary); border-radius:10px; padding:8px 14px; font-family:'Inter'; font-weight:700; font-size:15px; cursor:pointer;}
+.word-tile{background:#fff; border:1.5px solid var(--accent); color:var(--text-primary); border-radius:16px; padding:12px 16px; font-family:'Inter'; font-weight:700; font-size:15px; cursor:pointer;}
 .word-tile:focus-visible{outline:3px solid var(--color-warning); outline-offset:2px;}
 .built-line{min-height:44px; background:var(--accent-light); border-radius:10px; padding:10px 14px; font-size:16px; font-weight:500;}
 .btn-row{display:flex; gap:10px; margin-top:6px;}
