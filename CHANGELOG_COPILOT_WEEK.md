@@ -461,3 +461,10 @@ Status: FIXED; live-AI runtime verification pending.
 - Not changed: --leo-green and --leo-green-light definitions, .ask-leo-btn rules, the logo fill, the Leo avatar tiles, success green, error red, --marker-orange, sign-in and onboarding screens (no profile there; a stored device theme is a separate step), the language picker arrow (inline image, stays green).
 - Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-Cf2sjsrz.js, built in 3.69s (only the usual chunk-size warning); git diff --stat 1 file changed, 190 insertions, 188 deletions. Not runtime-verified.
 - Open: Preview checks (Classic identical; Lavender, Pink, Stone; Ask Leo panel; learner chat bubble; reference boxes); non-colour signals proposal; stored device theme for sign-in and onboarding.
+
+## S1C1C-001 - 7 Dec 2026 - missed greens and the green Ask Leo tab (branch green-themes-c1c)
+- Owner requests 7 Dec 2026: the bottom Ask Leo tab is green like the in-lesson Ask Leo button including its dot symbol, in every theme including Classic; green-family colours missed by S1C1B-001 follow the theme.
+- Changed (App.jsx only): the tab with id ask gets class tab-item-leo and a 16 px green dot (tab-leo-mark) instead of the speech-bubble icon, label and dot in fixed Leo green, and a bold label when it is the current tab (non-colour cue); themed-only rules: diary and chat box borders use the theme strip tint, placeholder text uses --text-secondary, the Ask Leo panel header uses --accent-light.
+- Not changed: Classic apart from the Ask Leo tab, the :root tokens, success greens, the Ask Leo button animation colours, the logo, the Leo avatar tiles, the language-picker arrow.
+- Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-CdLDietx.js, built in 3.64s (only the usual chunk-size warning); git diff --stat App.jsx 1 file changed, 9 insertions, 2 deletions. Not runtime-verified.
+- Open: Preview checks (Classic tab, Lavender and Slate, panel header, diary border, focus border); non-colour signals proposal; stored device theme for sign-in and onboarding.
