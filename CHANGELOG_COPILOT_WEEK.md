@@ -489,3 +489,10 @@ Status: FIXED; live-AI runtime verification pending.
 - Not changed: the logo component and geometry, the tab bar, colours, tokens, animation, states, wording.
 - Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-BrSKBJOV.js, built in 3.65s (only the usual chunk-size warning); git diff --stat App.jsx 1 file changed, 1 insertion. Not runtime-verified.
 - Open: Preview check that the words look centred top to bottom, the underline is not clipped or touching the border, the button stays white during the Ask Leo moment, and the spent state looks right.
+
+## S1C1G-001 - 7 Dec 2026 - wordmark without its underline on the Ask Leo button and tab (branch green-themes-logo-plain)
+- Owner request and ruling 7 Dec 2026: the Ask Leo wordmark may appear without its orange underline on the lesson button and the bottom tab only (option A). Approved diff: claude/green-themes-logo-plain-intended-diff-2026-12-07.md.
+- Changed (App.jsx only, 3 CSS lines): .ask-leo-btn .wb-fill-orange and .tab-item-leo .wb-fill-orange are display:none; .tab-item-leo .wb-logo-svg moves down 6 px so the words sit at the middle of the tab card (the button keeps its 3 px nudge from S1C1F-001).
+- Not changed: the WhiteboardLogo component and path data, the logo elsewhere (splash, Home, sign-in, LEO identity moment), tokens, colours, animation, wording, the accessible name.
+- Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-3Wj5-lLD.js, built in 3.54s (only the usual chunk-size warning); git diff --stat App.jsx 1 file changed, 3 insertions. Not runtime-verified.
+- Open: Preview checks (words centred in button and tab, no underline on either, green bar under the wordmark when Ask Leo is the current tab with no jump, button white during the moment, logo elsewhere keeps its underline); whether Design or GENESIS accept the wordmark without the swipe.
