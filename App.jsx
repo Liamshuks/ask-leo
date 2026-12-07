@@ -14382,7 +14382,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
     <div className="onboard">
       <div className="ob-card fade-in" style={{ textAlign: "left" }}>
         {obDots}
-        <p className="text-leo" style={{ marginBottom: "var(--space-3)" }}>Select your English level</p>
+        <h1 className="text-leo level-heading" style={{ marginBottom: "var(--space-3)" }}>Select your English level</h1>
         <div className="level-grid">
           {LEVELS.map(([code, label]) => (
             <button key={code} className={"level-card " + (level === code ? "level-on" : "")} onClick={() => setLevel(code)}>
@@ -16356,12 +16356,14 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .ob-input{text-align:center; font-size:18px;}
 .ob-nav{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:22px;}
 .ob-nav-right{display:flex; gap:8px;}
-.level-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px;}
-.level-card{background:#fff; border-radius:12px; padding:12px 4px; cursor:pointer; display:flex; flex-direction:column; gap:3px; font-family:'Inter';}
+.level-grid{display:flex; flex-direction:column; gap:12px;}
+.level-card{background:#fff; border-radius:18px; padding:0 16px; min-height:72px; cursor:pointer; display:flex; flex-direction:row; align-items:center; gap:16px; text-align:left; font-family:'Inter';}
 .level-card:focus-visible{outline:3px solid var(--color-warning); outline-offset:2px;}
 .level-on{border-color:var(--accent); background:var(--accent-light);}
-.level-code{font-family:'Inter',sans-serif; font-size:20px; font-weight:700; color:var(--text-primary);}
-.level-label{font-size:11px; opacity:.65; line-height:1.15;}
+.level-on .level-code{background:var(--accent); color:#fff;}
+.level-code{font-family:'Inter',sans-serif; font-size:19px; font-weight:700; color:var(--accent); background:var(--accent-light); width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.level-label{font-size:18px; font-weight:500; color:var(--text-primary); line-height:1.3;}
+.level-heading{font-size:28px; font-weight:700; line-height:1.2; letter-spacing:-.02em; margin-top:0;}
 @keyframes fadeUp{from{opacity:0; transform:translateY(8px);} to{opacity:.8; transform:translateY(0);}}
 .fade-in{animation:fadeUp .5s ease forwards;}
 @media (prefers-reduced-motion: reduce){.welcome-l1s,.fade-in{animation:none; opacity:.8;}}
