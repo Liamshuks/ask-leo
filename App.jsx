@@ -15097,6 +15097,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .ask-leo-btn-wrap{position:fixed; bottom:0; left:0; right:0; padding:var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); background:var(--bg-card); border-top:1px solid var(--divider); z-index:30; display:flex; justify-content:center;}
 .ask-leo-btn{display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); background:none; border:1.5px solid var(--leo-green); border-radius:999px; padding:10px 24px; font-family:'Inter',-apple-system,sans-serif; font-size:15px; font-weight:500; color:var(--leo-green); cursor:pointer; position:relative; overflow:visible; min-height:44px; min-width:140px; transform:scale(1); box-shadow:none; transition:transform .3s ease, box-shadow .3s ease, background-color .3s ease, border-color .3s ease, color .3s ease; letter-spacing:-.01em;}
 .ask-leo-btn:focus-visible{outline:2px solid var(--leo-green); outline-offset:3px; border-radius:999px;}
+.ask-leo-btn .wb-logo-svg{transform:translateY(3px);}
 /* WhiteboardLogo returns null below 24px (verified this session) —
    Genesis's authorised fallback. background:currentColor so the mark
    fades to --text-tertiary with the rest of the button when .spent
