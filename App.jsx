@@ -2968,7 +2968,7 @@ function SignUpPage({ onBack, onLinkSent }) {
 
   return (
     <div className="onboard">
-      <div className="ob-card fade-in">
+      <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
         <h2 className="ob-question">Create your account</h2>
         <p className="muted small" style={{ textAlign: "center", marginBottom: 14 }}>Enter your email and we'll send you a link to get started — no password to remember.</p>
@@ -3009,7 +3009,7 @@ function SignInPage({ onBack, onLinkSent }) {
 
   return (
     <div className="onboard">
-      <div className="ob-card fade-in">
+      <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
         <h2 className="ob-question">Welcome back!</h2>
         <p className="muted small" style={{ textAlign: "center", marginBottom: 14 }}>Enter your email and we'll send you a link to sign in — no password needed.</p>
@@ -3038,7 +3038,7 @@ function SignInPage({ onBack, onLinkSent }) {
 function CheckEmailPage({ email, onBack }) {
   return (
     <div className="onboard">
-      <div className="ob-card fade-in">
+      <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
         <h2 className="ob-question">Check your email</h2>
         <p className="muted small" style={{ textAlign: "center", marginBottom: 14 }}>
@@ -16308,6 +16308,13 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .welcome-l1s{font-family:'Inter'; font-size:16px; color:var(--accent); opacity:0; margin-top:12px; animation:fadeUp .8s ease 3.9s forwards;}
 /* ---- Onboarding wizard ---- */
 .ob-card{max-width:440px; width:100%; background:#fff; border-radius:20px; padding:26px 24px 22px; text-align:center;}
+.auth-card{text-align:left; padding:28px 24px 24px;}
+.auth-card .ob-question{font-size:28px; font-weight:700; line-height:1.2; letter-spacing:-.02em; margin-bottom:12px;}
+.auth-card .brand-mark-sm{margin-bottom:var(--space-4);}
+.auth-card .big-input{min-height:56px; border-radius:16px;}
+.auth-card .ob-nav{gap:12px;}
+.auth-card .ob-nav .primary-btn{flex:1; min-height:56px; border-radius:16px; justify-content:center; font-size:16px;}
+.auth-card .ob-nav .ghost-btn{min-height:56px; border-radius:16px; padding:0 20px; border:1.5px solid var(--accent);}
 
 /* ---- Interests screen v5 (§3-§9) ---- */
 .int-intro{font-size:16px; font-weight:500; margin:var(--space-5) 0;}
