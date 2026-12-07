@@ -5162,8 +5162,8 @@ function TabBar({ tab, onSelect }) {
       {TABS.map(({ id, label, icon: Icon }) => (
         <button key={id} className={"tab-item" + (id === "ask" ? " tab-item-leo" : "") + (tab === id ? " tab-item-on" : "")}
           aria-current={tab === id ? "page" : undefined} onClick={() => onSelect(id)}>
-          {id === "ask" ? <span className="tab-leo-mark" aria-hidden="true" /> : <Icon size={22} />}
-          <span className="tab-item-label">{label}</span>
+          {id === "ask" ? <WhiteboardLogo width={64} /> : <Icon size={22} />}
+          {id !== "ask" && <span className="tab-item-label">{label}</span>}
         </button>
       ))}
     </nav>
@@ -11843,10 +11843,7 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
         <button type="button"
           className={"ask-leo-btn" + (buttonState === "lit" ? " lit" : "") + (buttonState === "settled" ? " settled" : "") + (isSpent ? " spent" : "")}
           onClick={handleTap}>
-          {/* WhiteboardLogo returns null below 24px (verified this session) —
-              Genesis's authorised fallback: a plain Leo Green circle. */}
-          <span className="ask-leo-mark" aria-hidden="true" />
-          Ask Leo
+          <WhiteboardLogo width={76} />
         </button>
       </div>
       {momentMounted && <canvas ref={canvasRef} className="leo-portal-canvas" aria-hidden="true" />}
@@ -15084,10 +15081,8 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .tab-item-label{font-size:12px; font-weight:500; line-height:1;}
 .tab-item-on{color:var(--accent);}
 .tab-item:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:4px;}
-.tab-item-leo{color:var(--leo-green);}
-.tab-item-leo.tab-item-on .tab-item-label{font-weight:700;}
-.tab-leo-mark{width:22px; height:22px; display:flex; align-items:center; justify-content:center;}
-.tab-leo-mark::before{content:""; width:16px; height:16px; border-radius:50%; background:currentColor;}
+.tab-item-leo::after{content:""; width:28px; height:3px; border-radius:2px; background:transparent;}
+.tab-item-leo.tab-item-on::after{background:var(--leo-green);}
 /* ---- Personal colour (class "themed" is only present for a non-Classic theme) ---- */
 .themed .tab-bar{background:var(--theme-bar); border-top-color:var(--theme-strip); box-shadow:0 -5px 0 var(--theme-strip);}
 .themed .tab-item{margin:5px 4px; min-height:44px; background:var(--bg-card); border-radius:12px;}
@@ -15109,9 +15104,9 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .ask-leo-mark{width:16px; height:16px; border-radius:50%; background:currentColor; flex-shrink:0; display:inline-block;}
 .ask-leo-btn.spent{border-color:var(--divider); color:var(--text-tertiary);}
 /* 0ms — fills instantly, scales up, double shadow bloom announces the moment */
-.ask-leo-btn.lit{background:#2A7C6F; color:white; border-color:#2A7C6F; box-shadow:0 0 0 10px rgba(42,124,111,.12), 0 0 0 20px rgba(42,124,111,.04);}
+.ask-leo-btn.lit{box-shadow:0 0 0 10px rgba(42,124,111,.12), 0 0 0 20px rgba(42,124,111,.04);}
 /* 320ms — settles: fill stays, scale and shadow release */
-.ask-leo-btn.settled{background-color:var(--leo-green); color:#ffffff; border-color:var(--leo-green); transform:scale(1); box-shadow:none;}
+.ask-leo-btn.settled{transform:scale(1); box-shadow:none;}
 
 /* ---- The green flood — full-screen, deep gradient, not a flat colour.
    position:absolute per spec (not fixed) — verify on device that the
