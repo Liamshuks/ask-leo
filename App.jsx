@@ -2879,7 +2879,7 @@ function WelcomeLanding({ slide, setSlide, onSignUp, onSignIn }) {
   );
   if (slide === 1) return (
     <div className="onboard">
-      <div className="intro-page">
+      <div className="intro-page intro-left">
 <h2 className="intro-heading pop-in pop-d2">Learn English for your life in Australia.</h2>
         <p className="intro-body pop-in pop-d3">Leo is an English teacher who adapts to you — your level, your goals, and what you find difficult.</p>
         <button className="primary-btn wide pop-in pop-d7" onClick={() => setSlide(2)}>Next</button>
@@ -2888,7 +2888,7 @@ function WelcomeLanding({ slide, setSlide, onSignUp, onSignIn }) {
   );
   if (slide === 2) return (
     <div className="onboard" key="page3">
-      <div className="intro-page">
+      <div className="intro-page intro-left">
 <h2 className="intro-heading pop-in pop-d2">I'll remember what you learn.</h2>
         {/* G-10(5). The previous line promised a shared history to a student who
             has none yet — false at the exact moment it rendered, on the first
@@ -2903,7 +2903,7 @@ function WelcomeLanding({ slide, setSlide, onSignUp, onSignIn }) {
   );
   return (
     <div className="onboard" key="slide-3">
-      <div className="intro-page">
+      <div className="intro-page intro-left">
 <h2 className="intro-heading pop-in pop-d2">Ready to begin?</h2>
         <button className="primary-btn wide auth-btn pop-in pop-d7" onClick={onSignUp}>Create Account</button>
         <button className="ghost-btn wide auth-btn pop-in pop-d8" onClick={onSignIn}>I already have an account</button>
@@ -16406,6 +16406,12 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .splash-arrow{opacity:0 !important; animation:fadeUp .7s ease 1.2s forwards !important;}
 .intro-heading{font-family:'Inter',sans-serif; font-size:28px; font-weight:700; color:var(--accent); margin:14px 0 8px; line-height:1.25;}
 .intro-body{font-size:15.5px; color:var(--text-primary); opacity:.75; margin-bottom:18px; max-width:380px; line-height:1.55;}
+.intro-left{align-items:flex-start; text-align:left;}
+.intro-left .intro-heading{font-size:36px; line-height:1.14; letter-spacing:-.02em; margin:0 0 16px;}
+.intro-left .intro-heading::before{content:""; display:block; width:44px; height:5px; border-radius:3px; background:var(--accent); margin-bottom:28px;}
+.intro-left .intro-body{font-size:19px; line-height:1.55; max-width:none;}
+.intro-left .primary-btn.wide,.intro-left .ghost-btn.wide{min-height:56px; border-radius:16px; justify-content:center; font-size:16px;}
+.intro-left .ghost-btn.wide{border:1.5px solid var(--accent);}
 .intro-features{display:flex; flex-direction:column; gap:10px; margin-bottom:22px; text-align:left; width:100%;}
 .intro-feat{display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-primary); font-weight:500; background:var(--accent-light); border-radius:12px; padding:12px 14px;}
 /* ---- Staggered pop-in animation ---- */
