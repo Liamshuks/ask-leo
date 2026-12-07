@@ -475,3 +475,10 @@ Status: FIXED; live-AI runtime verification pending.
 - Not changed: the logo component and geometry, the flood, star canvas and LEO identity moment, the panel, the themes, tokens and every other tab. The .ask-leo-mark CSS is left in place, now unused.
 - Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-15eKZ2zN.js, built in 3.59s (only the usual chunk-size warning); git diff --stat 1 file changed, 7 insertions, 12 deletions. Not runtime-verified.
 - Open: Preview checks (wordmark legibility at 64 and 76 px, tab bar with no vertical shift, button white during the moment, accessible name); non-colour signals proposal; stored device theme for sign-in and onboarding.
+
+## S1C1E-001 - 7 Dec 2026 - centre the wordmark in the lesson Ask Leo button (branch green-themes-logo-centre)
+- Owner request 7 Dec 2026: the Ask Leo wordmark in the lesson button sits left of centre; centre it. Approved diff: claude/green-themes-logo-centre-intended-diff-2026-12-07.md.
+- Changed (App.jsx only): .ask-leo-btn gains justify-content:center (one CSS declaration). The button is 140 px minimum width and its content is about 124 px, so the content previously started at the left.
+- Not changed: colours, tokens, animation, states, wording, JSX, the tab bar, the logo.
+- Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-Efa21A1H.js, built in 3.57s (only the usual chunk-size warning); git diff --stat App.jsx 1 file changed, 1 insertion, 1 deletion. Not runtime-verified.
+- Open: Preview check that the wordmark is centred, the button stays white during the Ask Leo moment, and the spent state looks right.
