@@ -14606,6 +14606,8 @@ export default function App() {
   const [tab, setTab] = useState("today");
   // S2-c: where Settings was opened from, so Back returns there. In memory only.
   const [settingsFrom, setSettingsFrom] = useState(null);
+  // S3: the learner's colour, held in memory while "Set up Leo again" re-runs onboarding.
+  const [keptTheme, setKeptTheme] = useState(null);
   const [tabPages, setTabPages] = useState({ today: null, ask: "questions", words: "dictionary", progress: "progress" });
   const [ausQuery, setAusQuery] = useState("");   // carried across by the refusal doorway
   const [memoryStore, setMemoryStore] = useState(DEFAULT_MEMORY_STORE);      // Leo's learning memory: Phase 4/5/6
@@ -14804,7 +14806,7 @@ export default function App() {
 
   if (authUser === null)
     return (
-      <div className="app">
+      <div {...themedAppProps(profile)}>
         <style>{CSS}</style>
         {magicLinkEmail
           ? <CheckEmailPage email={magicLinkEmail} onBack={() => { setMagicLinkEmail(null); setAuthView("landing"); }} />
@@ -14829,7 +14831,7 @@ export default function App() {
 
   if (profile === null)
     return (
-      <div className="app">
+      <div {...themedAppProps({ theme: (obResume && obResume.profile && obResume.profile.theme) || keptTheme })}>
         <style>{CSS}</style>
         <Onboarding initialStep={obResume ? obResume.step : undefined} initialProfile={obResume ? obResume.profile : undefined} onDone={async (p, wantsPlacement) => {
           setObResume(null);
@@ -14843,11 +14845,14 @@ export default function App() {
              set BEFORE profile: the profile===null branch above renders
              onboarding regardless of placementDone, so this order is safe
              whether or not React batches the two updates together. */
+          // S3: put the learner's colour back if "Set up Leo again" erased it.
+          const finalP = (keptTheme && !p.theme) ? { ...p, theme: keptTheme } : p;
+          setKeptTheme(null);
           if (!wantsPlacement) await saveKey("esl-placement", { skipped: true, selfReported: p.level });
-          await saveKey("esl-profile", p);
+          await saveKey("esl-profile", finalP);
           if (currentStudentId) scheduleMemoryPush(currentStudentId);
           setPlacementDone(!wantsPlacement);
-          setProfile(p);
+          setProfile(finalP);
         }} />
       </div>
     );
@@ -15097,6 +15102,7 @@ export default function App() {
                 // the student landed back on Settings instead of Today home.
                 setPage(null);
                 setTab("today");
+                setKeptTheme(profile && profile.theme ? profile.theme : null);
                 setProfile(null);
               }} />}
             {page === "diary" && <DiaryPage profile={profile} memory={memory} leoMemory={leoMemory} pages={diaryPages} setPages={setDiaryPages} markActivity={markActivity} addErrors={addErrors} />}
