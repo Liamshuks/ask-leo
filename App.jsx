@@ -11,7 +11,7 @@ import {
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen, Book, MessageCircle, Sparkles, Mic, Gamepad2,
-  Check, X, Search, Send, Plus, Trash2, ChevronLeft, ChevronRight, ExternalLink, Repeat,
+  Check, X, Search, Send, Plus, Trash2, ChevronLeft, ChevronRight, ChevronDown, ExternalLink, Repeat,
   Home, TrendingUp, PenLine, GraduationCap, RotateCcw,
   AlertTriangle, Waves, Sun, CreditCard, Stethoscope, Briefcase,
   User, UserCheck, Users, Box, Volume2,
@@ -5388,6 +5388,83 @@ const THEMES = [
 const themeOf = (id) => THEMES.find((t) => t.id === id && t.strip) || null;
 const themedAppProps = (profile) => { const t = themeOf(profile && profile.theme); return t ? { className: "app themed", style: { "--theme-strip": t.strip, "--theme-bar": t.bar, "--theme-accent": t.accent, "--theme-rgb": t.rgb } } : { className: "app" }; };
 
+/* S2-a: the colour choice as a dropdown (listbox pattern). The button shows the
+   current dot and name; each option shows its dot and name, and the selected one
+   also has a tick and a bolder name (never colour alone). Arrow keys, Home, End,
+   Enter or Space choose, Escape closes and returns focus to the button. */
+function ThemeSelect({ value, onChange, labelledBy }) {
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const rootRef = React.useRef(null);
+  const btnRef = React.useRef(null);
+  const listRef = React.useRef(null);
+  const idx = Math.max(0, THEMES.findIndex((t) => t.id === value));
+  const cur = THEMES[idx];
+  const dotStyle = (t) => (t.strip ? { background: t.strip, borderColor: t.accent } : undefined);
+  const openList = () => { setHi(idx); setOpen(true); };
+  const close = (refocus) => { setOpen(false); if (refocus && btnRef.current) btnRef.current.focus(); };
+  const choose = (t) => { onChange(t.id); close(true); };
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e) => { if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("touchstart", onDoc);
+    return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("touchstart", onDoc); };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !listRef.current) return;
+    listRef.current.focus({ preventScroll: true });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !listRef.current) return;
+    const el = listRef.current.children[hi];
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+  }, [open, hi]);
+
+  const onListKey = (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(THEMES.length - 1, h + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(0, h - 1)); }
+    else if (e.key === "Home") { e.preventDefault(); setHi(0); }
+    else if (e.key === "End") { e.preventDefault(); setHi(THEMES.length - 1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(THEMES[hi]); }
+    else if (e.key === "Escape") { e.preventDefault(); close(true); }
+    else if (e.key === "Tab") { setOpen(false); }
+  };
+
+  return (
+    <div className="theme-select" ref={rootRef}>
+      <button type="button" ref={btnRef} className="theme-select-btn"
+        aria-haspopup="listbox" aria-expanded={open} aria-labelledby={labelledBy}
+        onClick={() => (open ? close(false) : openList())}
+        onKeyDown={(e) => { if (e.key === "ArrowDown" && !open) { e.preventDefault(); openList(); } }}>
+        <span className="theme-select-dot" style={dotStyle(cur)} aria-hidden="true" />
+        <span className="theme-select-name">{cur.name}</span>
+        <ChevronDown size={20} aria-hidden="true" />
+      </button>
+      {open && (
+        <ul className="theme-select-list" role="listbox" tabIndex={-1} ref={listRef}
+          aria-labelledby={labelledBy} aria-activedescendant={"theme-opt-" + THEMES[hi].id} onKeyDown={onListKey}>
+          {THEMES.map((t, i) => {
+            const on = t.id === cur.id;
+            return (
+              <li key={t.id} id={"theme-opt-" + t.id} role="option" aria-selected={on}
+                className={"theme-select-opt" + (i === hi ? " theme-select-opt-hi" : "") + (on ? " theme-select-opt-on" : "")}
+                onClick={() => choose(t)} onMouseMove={() => { if (hi !== i) setHi(i); }}>
+                <span className="theme-select-dot" style={dotStyle(t)} aria-hidden="true" />
+                <span className="theme-select-name">{t.name}</span>
+                {on && <Check size={18} aria-hidden="true" />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
   const p = profile || {};
   const [nameDraft, setNameDraft] = useState(p.name || "");
@@ -5487,25 +5564,12 @@ function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
         <p className="settings-supporting">Changes take effect next time Leo plans a lesson.</p>
       </div>
 
-      {/* Colour: 13 swatches, Classic first. Selected = tick plus a heavier
-          border (never colour alone). Applies at once, no animation. */}
+      {/* Colour: a dropdown, Classic first. Selected = tick plus a bolder name
+          (never colour alone). Applies at once, no animation. */}
       <div className="settings-card">
         <label className="settings-label" id="settings-colour-label">Colour</label>
         <hr className="settings-divider" />
-        <div className="theme-swatches" role="group" aria-labelledby="settings-colour-label">
-          {THEMES.map((t) => {
-            const on = activeTheme === t.id;
-            return (
-              <button key={t.id} type="button" className={"theme-swatch" + (on ? " theme-swatch-on" : "")}
-                aria-pressed={on} onClick={() => saveProfile({ theme: t.id })}>
-                <span className="theme-dot" style={t.strip ? { background: t.bar, borderColor: t.strip } : undefined}>
-                  {on && <Check size={18} aria-hidden="true" />}
-                </span>
-                <span className="theme-name">{t.name}</span>
-              </button>
-            );
-          })}
-        </div>
+        <ThemeSelect value={activeTheme} onChange={(id) => saveProfile({ theme: id })} labelledBy="settings-colour-label" />
       </div>
 
       <div className="settings-actions">
@@ -15253,6 +15317,15 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .theme-swatch-on .theme-dot{border-width:3px; border-color:var(--text-primary);}
 .theme-name{font-size:12px; line-height:1.2; color:var(--text-primary); text-align:center;}
 .theme-swatch:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px;}
+.theme-select{position:relative;}
+.theme-select-btn{display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:8px 12px; background:var(--bg-card); border:1.5px solid var(--text-secondary); border-radius:12px; cursor:pointer; font-family:'Inter',-apple-system,sans-serif; color:var(--text-primary);}
+.theme-select-btn:focus-visible, .theme-select-list:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.theme-select-dot{width:28px; height:28px; border-radius:50%; flex:none; background:var(--leo-green-light); border:2px solid var(--leo-green);}
+.theme-select-name{flex:1; text-align:left; font-size:16px; line-height:1.3; color:var(--text-primary);}
+.theme-select-list{position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20; max-height:min(320px, 50vh); overflow-y:auto; margin:0; padding:4px; list-style:none; background:var(--bg-card); border:1.5px solid var(--text-secondary); border-radius:12px; font-family:'Inter',-apple-system,sans-serif;}
+.theme-select-opt{display:flex; align-items:center; gap:12px; min-height:48px; padding:8px; border-radius:8px; cursor:pointer; color:var(--text-primary);}
+.theme-select-opt-hi{background:var(--accent-light);}
+.theme-select-opt-on .theme-select-name{font-weight:600;}
 .settings-supporting{font-size:14px; font-weight:400; color:var(--text-tertiary); margin-top:var(--space-3); line-height:1.5;}
 .settings-actions{margin-top:var(--space-5); display:flex; flex-direction:column; gap:var(--space-3);}
 /* Spec text says "same as every ghost button" for Sign out's colour, but
