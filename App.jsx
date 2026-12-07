@@ -15083,6 +15083,8 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .tab-item:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:4px;}
 .tab-item-leo::after{content:""; width:28px; height:3px; border-radius:2px; background:transparent;}
 .tab-item-leo.tab-item-on::after{background:var(--leo-green);}
+.tab-item-leo .wb-logo-svg{transform:translateY(6px);}
+.tab-item-leo .wb-fill-orange{display:none;}
 /* ---- Personal colour (class "themed" is only present for a non-Classic theme) ---- */
 .themed .tab-bar{background:var(--theme-bar); border-top-color:var(--theme-strip); box-shadow:0 -5px 0 var(--theme-strip);}
 .themed .tab-item{margin:5px 4px; min-height:44px; background:var(--bg-card); border-radius:12px;}
@@ -15098,6 +15100,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .ask-leo-btn{display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); background:none; border:1.5px solid var(--leo-green); border-radius:999px; padding:10px 24px; font-family:'Inter',-apple-system,sans-serif; font-size:15px; font-weight:500; color:var(--leo-green); cursor:pointer; position:relative; overflow:visible; min-height:44px; min-width:140px; transform:scale(1); box-shadow:none; transition:transform .3s ease, box-shadow .3s ease, background-color .3s ease, border-color .3s ease, color .3s ease; letter-spacing:-.01em;}
 .ask-leo-btn:focus-visible{outline:2px solid var(--leo-green); outline-offset:3px; border-radius:999px;}
 .ask-leo-btn .wb-logo-svg{transform:translateY(3px);}
+.ask-leo-btn .wb-fill-orange{display:none;}
 /* WhiteboardLogo returns null below 24px (verified this session) —
    Genesis's authorised fallback. background:currentColor so the mark
    fades to --text-tertiary with the rest of the button when .spent
