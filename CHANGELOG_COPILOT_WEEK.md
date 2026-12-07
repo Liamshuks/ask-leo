@@ -482,3 +482,10 @@ Status: FIXED; live-AI runtime verification pending.
 - Not changed: colours, tokens, animation, states, wording, JSX, the tab bar, the logo.
 - Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-Efa21A1H.js, built in 3.57s (only the usual chunk-size warning); git diff --stat App.jsx 1 file changed, 1 insertion, 1 deletion. Not runtime-verified.
 - Open: Preview check that the wordmark is centred, the button stays white during the Ask Leo moment, and the spent state looks right.
+
+## S1C1F-001 - 7 Dec 2026 - centre the words in the lesson Ask Leo button, up and down (branch green-themes-logo-centre2)
+- Owner request 7 Dec 2026: make the words in the centre. Read as vertical centring, because side to side the words already measured centred (about 47 px left, 48 px right on the Preview). The words sit about 3 px above the middle of the logo box (words y 10 to 81 of 125 units). Approved diff: claude/green-themes-logo-centre-words-intended-diff-2026-12-07.md.
+- Changed (App.jsx only): new rule .ask-leo-btn .wb-logo-svg{transform:translateY(3px);} moves the drawn logo down 3 px inside the lesson button. Layout and tap target unchanged.
+- Not changed: the logo component and geometry, the tab bar, colours, tokens, animation, states, wording.
+- Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-BrSKBJOV.js, built in 3.65s (only the usual chunk-size warning); git diff --stat App.jsx 1 file changed, 1 insertion. Not runtime-verified.
+- Open: Preview check that the words look centred top to bottom, the underline is not clipped or touching the border, the button stays white during the Ask Leo moment, and the spent state looks right.
