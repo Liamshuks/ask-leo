@@ -3463,7 +3463,7 @@ function PlacementTestPage({ profile, onComplete }) {
         <div className="mcq-opts">
           {opts.map((opt, i) => (
             <button key={i} disabled={!!chosen} onClick={() => onPick(opt)}
-              className={"mcq-opt" + (chosen ? (opt === q.answer ? " mcq-right" : opt === chosen ? " mcq-chosen" : " mcq-muted") : "")}>{opt}</button>
+              className={"mcq-opt" + (chosen ? (opt === q.answer ? " mcq-right" : opt === chosen ? " mcq-chosen" : " mcq-muted") : "")}>{chosen && opt === q.answer && <Check size={16} className="opt-tick" aria-hidden="true" />}{opt}</button>
           ))}
         </div>
         {chosen && <div className="feedback"><LeoFeedback ok={chosen === q.answer}>{q.note}</LeoFeedback></div>}
@@ -6511,7 +6511,7 @@ function McqQuiz({ questions, vocab, onVocabTap, onDone, onAdvance }) {
         {optsFor(q).map((opt, i) => (
           <button key={i}
             className={"mcq-opt" + (settled ? (opt === q.answer ? " mcq-right" : opt === chosen ? " mcq-chosen" : " mcq-muted") : "")}
-            onClick={() => pick(opt)} disabled={settled}>{opt}</button>
+            onClick={() => pick(opt)} disabled={settled}>{settled && opt === q.answer && <Check size={16} className="opt-tick" aria-hidden="true" />}{opt}</button>
         ))}
       </div>
       {!settled && <ShowMeLink onShow={showMe} shown={shown} />}
@@ -6766,7 +6766,7 @@ function WarmUpChoice({ activity, vocab, onVocabTap, onDone }) {
       <div className="mcq-opts">
         {opts.map((o, i) => (
           <button key={i} disabled={!!chosen} onClick={() => setChosen(o)}
-            className={"mcq-opt" + (chosen ? (o === activity.answer ? " mcq-right" : o === chosen ? " mcq-chosen" : " mcq-muted") : "")}>{o}</button>
+            className={"mcq-opt" + (chosen ? (o === activity.answer ? " mcq-right" : o === chosen ? " mcq-chosen" : " mcq-muted") : "")}>{chosen && o === activity.answer && <Check size={16} className="opt-tick" aria-hidden="true" />}{o}</button>
         ))}
       </div>
       {chosen && (
@@ -6879,7 +6879,10 @@ function AimsMoment({ aims }) {
       )}
       {list.length > 0 && (
         <div className="aims-card stage-enter-delayed">
-          {list.map((a, i) => <p key={i} className="aims-row">· {a}</p>)}
+          <span className="bot-avatar" role="img" aria-label="Leo">L</span>
+          <div>
+            {list.map((a, i) => <p key={i} className="aims-row">· {a}</p>)}
+          </div>
         </div>
       )}
     </>
@@ -7901,6 +7904,7 @@ function AuthoredSpeaking({ bp, onSkip, onDone, header }) {
       <div className="speak-thread">
         {thread.map((t, i) => (
           <div key={i} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
+            {t.role === "leo" && <span className="bot-avatar" role="img" aria-label="Leo">L</span>}
             <p>{t.text}</p>
             {t.role === "leo" && !t._failed && <SpeakButton text={t.text} />}
           </div>
@@ -8022,7 +8026,7 @@ function SpeakingSection({ bp, memory, vocab, onVocabTap, onSkip, onDone, header
           <div className="speak-thread" style={{ marginTop: 8 }}>
             {turns.filter((_, i) => i > 0 || phase === "critical").map((t, i) => (
               <div key={i} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
-                
+                {t.role === "leo" && <span className="bot-avatar" role="img" aria-label="Leo">L</span>}
                 <p><VocabText text={t.text} vocab={vocab} onTap={onVocabTap} /></p>
               </div>
             ))}
@@ -8047,7 +8051,7 @@ function SpeakingSection({ bp, memory, vocab, onVocabTap, onSkip, onDone, header
       <div className="speak-thread">
         {turns.map((t, i) => (
           <div key={i} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
-            
+            {t.role === "leo" && <span className="bot-avatar" role="img" aria-label="Leo">L</span>}
             <p><VocabText text={t.text} vocab={vocab} onTap={onVocabTap} /></p>
             {t.role === "leo" && <SpeakButton text={t.text} />}
           </div>
@@ -9321,6 +9325,7 @@ function AskLeoExercise({ exercise, bp, onDone }) {
       <div className="speak-thread">
         {turns.map((t, i) => (
           <div key={i} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
+            {t.role === "leo" && <span className="bot-avatar" role="img" aria-label="Leo">L</span>}
             <p>{t.text}</p>
             {t.role === "leo" && !t._failed && TTS_OK && (
               <SpeakButton text={t.text} />
@@ -9466,6 +9471,7 @@ function MatchQuestionAnswerExercise({ exercise, onDone }) {
               className={"mqa-opt" + (settled ? (isAnswer ? " mqa-correct" : isChosen ? " mqa-chosen" : " mqa-muted") : "")}
               onClick={() => pickRight(r.text)}
               disabled={!!settled || shown}>
+              {settled && isAnswer && <Check size={16} className="opt-tick" aria-hidden="true" />}
               {r.text}
             </button>
           );
@@ -9606,7 +9612,7 @@ function SortIntoGroupsExercise({ exercise, onDone }) {
             <div key={g} className="sig-bucket">
               <p className="gram-section-label">{g}</p>
               {buckets[g].map((it, i) => (
-                <span key={i} className={"sig-word " + (it.group === g ? "sig-correct" : "sig-wrong")}>{it.word}</span>
+                <span key={i} className={"sig-word " + (it.group === g ? "sig-correct" : "sig-wrong")}>{it.group === g && <Check size={15} className="opt-tick" aria-hidden="true" />}{it.word}</span>
               ))}
             </div>
           ))}
@@ -15656,6 +15662,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
    de-emphasises; unchosen options fade. Nothing is struck through and
    nothing is marked wrong in red. */
 .mcq-right{border-color:var(--accent); background:var(--accent-light); font-weight:700; color:var(--accent);}
+.opt-tick{flex-shrink:0; margin-right:8px; vertical-align:-3px;}
 .mcq-chosen{opacity:.4;}
 .mcq-muted{opacity:.4;}
 .speak-thread{display:flex; flex-direction:column; gap:10px; margin-bottom:12px; max-height:44vh; overflow-y:auto;}
@@ -15811,7 +15818,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .li-img-in{opacity:1;}
 @media(prefers-reduced-motion:reduce){.li-img{transition:none;} .li-img-in{opacity:1;}}
 /* §3a — the quiet list beside Leo's voice. */
-.aims-card{background:var(--accent-light); border-radius:10px; padding:14px 16px; margin-top:var(--space-3);}
+.aims-card{background:var(--accent-light); border-radius:10px; padding:14px 16px; margin-top:var(--space-3); display:flex; gap:10px; align-items:flex-start;}
 .aims-row{font-size:15px; font-weight:400; color:var(--text-primary); margin:0 0 var(--space-2); line-height:1.5;}
 .aims-row:last-child{margin-bottom:0;}
 
