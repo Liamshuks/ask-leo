@@ -5366,6 +5366,27 @@ function ProgressPage({ stats, noticed, lessonLog, onOpenSettings, onGoToPlaceme
 
 const REMINDER_TIMES = [["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"], ["no-reminders", "No reminders"]];
 
+/* Personal colour: tints the frame only (the strip under the header, the tab
+   bar, a 6 px edge on the unit card). Never a teaching surface, Leo green,
+   teacher orange or the logo. Classic (no entry) leaves the app exactly as it
+   was. An unknown id falls back to Classic. */
+const THEMES = [
+  { id: "classic", name: "Classic" },
+  { id: "sky", name: "Sky", strip: "#BED9EF", bar: "#E7F1F9" },
+  { id: "cornflower", name: "Cornflower", strip: "#BECEEF", bar: "#E7EDF9" },
+  { id: "periwinkle", name: "Periwinkle", strip: "#BEC0EF", bar: "#E7E8F9" },
+  { id: "lavender", name: "Lavender", strip: "#C6BEEF", bar: "#EAE7F9" },
+  { id: "iris", name: "Iris", strip: "#D1BEEF", bar: "#EEE7F9" },
+  { id: "purple", name: "Purple", strip: "#DEBEEF", bar: "#F3E7F9" },
+  { id: "lilac", name: "Lilac", strip: "#E9BEEF", bar: "#F7E7F9" },
+  { id: "orchid", name: "Orchid", strip: "#EFBEE7", bar: "#F9E7F6" },
+  { id: "magenta", name: "Magenta", strip: "#EFBEDC", bar: "#F9E7F2" },
+  { id: "pink", name: "Pink", strip: "#EFBED1", bar: "#F9E7EE" },
+  { id: "stone", name: "Stone", strip: "#DED9CF", bar: "#F2F0EC" },
+  { id: "slate", name: "Slate", strip: "#CFD4DE", bar: "#ECEEF2" },
+];
+const themeOf = (id) => THEMES.find((t) => t.id === id && t.strip) || null;
+
 function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
   const p = profile || {};
   const [nameDraft, setNameDraft] = useState(p.name || "");
@@ -5396,6 +5417,7 @@ function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
   // §4.2/§9 — "undecided" is onboarding-only; in Settings it reads as null,
   // and the student cannot set it back to "undecided" from here.
   const reminderTime = p.reminderTime === "undecided" ? null : (p.reminderTime ?? null);
+  const activeTheme = THEMES.some((t) => t.id === p.theme) ? p.theme : "classic";
 
   const toggleSettingsInterest = (item) => {
     const current = p.interests || [];
@@ -5462,6 +5484,27 @@ function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
           ))}
         </div>
         <p className="settings-supporting">Changes take effect next time Leo plans a lesson.</p>
+      </div>
+
+      {/* Colour: 13 swatches, Classic first. Selected = tick plus a heavier
+          border (never colour alone). Applies at once, no animation. */}
+      <div className="settings-card">
+        <label className="settings-label" id="settings-colour-label">Colour</label>
+        <hr className="settings-divider" />
+        <div className="theme-swatches" role="group" aria-labelledby="settings-colour-label">
+          {THEMES.map((t) => {
+            const on = activeTheme === t.id;
+            return (
+              <button key={t.id} type="button" className={"theme-swatch" + (on ? " theme-swatch-on" : "")}
+                aria-pressed={on} onClick={() => saveProfile({ theme: t.id })}>
+                <span className="theme-dot" style={t.strip ? { background: t.bar, borderColor: t.strip } : undefined}>
+                  {on && <Check size={18} aria-hidden="true" />}
+                </span>
+                <span className="theme-name">{t.name}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="settings-actions">
@@ -12882,7 +12925,7 @@ function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, acti
           </div>
           <h3 className="summary-heading" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.5s", opacity: 0 }}>Lesson complete</h3>
           {unitRec && store ? (
-            <div className="card" style={{ textAlign: "left", margin: "var(--space-4) 0", animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>
+            <div className="card unit-card" style={{ textAlign: "left", margin: "var(--space-4) 0", animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>
               {justCompleted && completedUnit ? (
                 <>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -14925,7 +14968,8 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className={"app" + (themeOf(profile && profile.theme) ? " themed" : "")}
+      style={themeOf(profile && profile.theme) ? { "--theme-strip": themeOf(profile.theme).strip, "--theme-bar": themeOf(profile.theme).bar } : undefined}>
       <style>{CSS}</style>
       <SignedInContext profile={profile} />
       <div className="app-body">
@@ -15039,6 +15083,11 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .tab-item-label{font-size:12px; font-weight:500; line-height:1;}
 .tab-item-on{color:var(--leo-green);}
 .tab-item:focus-visible{outline:2px solid var(--leo-green); outline-offset:-2px; border-radius:4px;}
+/* ---- Personal colour (class "themed" is only present for a non-Classic theme) ---- */
+.themed .tab-bar{background:var(--theme-bar); border-top-color:var(--theme-strip); box-shadow:0 -5px 0 var(--theme-strip);}
+.themed .tab-item{margin:5px 4px; min-height:44px; background:var(--bg-card); border-radius:12px;}
+.themed .app-header{border-bottom:6px solid var(--theme-strip);}
+.themed .unit-card{box-shadow:inset 6px 0 0 var(--theme-strip);}
 
 /* ---- Ask Leo panel (ASK_LEO_HELP_PANEL_PEDAGOGY_v1, Phase 1) ---- */
 .ask-leo-btn-wrap{position:fixed; bottom:0; left:0; right:0; padding:var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); background:var(--bg-card); border-top:1px solid var(--divider); z-index:30; display:flex; justify-content:center;}
@@ -15190,6 +15239,12 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .settings-name-ack{font-size:14px; font-weight:400; color:var(--text-secondary); margin-top:var(--space-2); animation:scRise .4s ease-out both;}
 @media (prefers-reduced-motion: reduce){.settings-name-ack{animation:none;}}
 .settings-chips{display:flex; flex-wrap:wrap; gap:var(--space-2);}
+.theme-swatches{display:flex; flex-wrap:wrap; gap:var(--space-3) var(--space-2);}
+.theme-swatch{display:flex; flex-direction:column; align-items:center; gap:var(--space-1); width:64px; background:none; border:none; padding:0; cursor:pointer; font-family:'Inter',-apple-system,sans-serif;}
+.theme-dot{display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; background:var(--bg-card); border:2px solid var(--divider); color:var(--text-primary);}
+.theme-swatch-on .theme-dot{border-width:3px; border-color:var(--text-primary);}
+.theme-name{font-size:12px; line-height:1.2; color:var(--text-primary); text-align:center;}
+.theme-swatch:focus-visible{outline:2px solid var(--leo-green); outline-offset:2px; border-radius:8px;}
 .settings-supporting{font-size:14px; font-weight:400; color:var(--text-tertiary); margin-top:var(--space-3); line-height:1.5;}
 .settings-actions{margin-top:var(--space-5); display:flex; flex-direction:column; gap:var(--space-3);}
 /* Spec text says "same as every ghost button" for Sign out's colour, but
