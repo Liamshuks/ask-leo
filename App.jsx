@@ -15668,7 +15668,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .quiz-progress span{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .4s cubic-bezier(.4,0,.2,1);}
 
 .mcq-opts{display:flex; flex-direction:column; gap:8px; margin:10px 0;}
-.mcq-opt{text-align:left; background:var(--bg-card); border:1px solid var(--divider); border-radius:10px; padding:14px 16px; font-size:15px; cursor:pointer; color:var(--text-primary); min-height:56px; display:flex; align-items:center; transition:background .3s ease, border-color .3s ease;}
+.mcq-opt{text-align:left; background:var(--bg-card); border:1px solid var(--divider); border-radius:16px; padding:14px 16px; font-size:17px; cursor:pointer; color:var(--text-primary); min-height:56px; display:flex; align-items:center; transition:background .3s ease, border-color .3s ease;}
 /* §2c.2 — no error-red in exercise space. The correct option greens
    (the teacher's colour, teaching); the student's wrong choice simply
    de-emphasises; unchosen options fade. Nothing is struck through and
@@ -15749,7 +15749,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .ex-gap{display:inline-block; width:8ch; border-bottom:2px solid var(--text-tertiary); vertical-align:baseline;}
 /* Chips: the tap IS the decision — no confirm step. */
 .ex-chips{display:flex; flex-wrap:wrap; gap:var(--space-3); justify-content:center; margin-top:var(--space-4);}
-.ex-chip{min-height:44px; font-size:16px; font-weight:500; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--divider); border-radius:10px; padding:10px 20px; cursor:pointer;}
+.ex-chip{min-height:52px; font-size:16px; font-weight:500; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--divider); border-radius:16px; padding:10px 20px; cursor:pointer;}
 .ex-chip:hover{border-color:var(--accent);}
 /* §2c.2 — the student's wrong choice de-emphasises. No red, no strike. */
 .ex-chip-muted{opacity:.4; cursor:default;}
@@ -15886,7 +15886,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* ===== Phase 10 + structural fix CSS ===== */
 /* match_question_answer */
 .mqa-rights{display:flex; flex-direction:column; gap:var(--space-3); margin-top:var(--space-4);}
-.mqa-opt{min-height:44px; font-size:15px; font-weight:400; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--divider); border-radius:10px; padding:10px 16px; cursor:pointer; text-align:left; font-family:inherit;}
+.mqa-opt{min-height:56px; font-size:17px; font-weight:400; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--divider); border-radius:16px; padding:12px 16px; cursor:pointer; text-align:left; font-family:inherit;}
 .mqa-opt:hover{border-color:var(--accent);}
 .mqa-correct{border-color:var(--accent); background:var(--accent-light); font-weight:600; color:var(--accent);}
 .mqa-chosen{opacity:.4;}
