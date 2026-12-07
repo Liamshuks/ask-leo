@@ -2971,7 +2971,7 @@ function SignUpPage({ onBack, onLinkSent }) {
       <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
         <h2 className="ob-question">Create your account</h2>
-        <p className="muted small" style={{ textAlign: "center", marginBottom: 14 }}>Enter your email and we'll send you a link to get started — no password to remember.</p>
+        <p className="muted small" style={{ marginBottom: 14 }}>Enter your email and we'll send you a link to get started — no password to remember.</p>
         <div style={{ textAlign: "left" }}>
           <label className="input-label">Email</label>
           <input className="big-input" type="email" placeholder="your@email.com" value={email}
@@ -3012,7 +3012,7 @@ function SignInPage({ onBack, onLinkSent }) {
       <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
         <h2 className="ob-question">Welcome back!</h2>
-        <p className="muted small" style={{ textAlign: "center", marginBottom: 14 }}>Enter your email and we'll send you a link to sign in — no password needed.</p>
+        <p className="muted small" style={{ marginBottom: 14 }}>Enter your email and we'll send you a link to sign in — no password needed.</p>
         <div style={{ textAlign: "left" }}>
           <label className="input-label">Email</label>
           <input className="big-input" type="email" placeholder="your@email.com" value={email}
@@ -3041,7 +3041,7 @@ function CheckEmailPage({ email, onBack }) {
       <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
         <h2 className="ob-question">Check your email</h2>
-        <p className="muted small" style={{ textAlign: "center", marginBottom: 14 }}>
+        <p className="muted small" style={{ marginBottom: 14 }}>
           We've sent a link to <strong>{email}</strong>. Tap it to continue — you can close this tab.
         </p>
         <div className="ob-nav" style={{ marginTop: 16, justifyContent: "center" }}>
@@ -16311,6 +16311,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .auth-card{text-align:left; padding:28px 24px 24px;}
 .auth-card .ob-question{font-size:28px; font-weight:700; line-height:1.2; letter-spacing:-.02em; margin-bottom:12px;}
 .auth-card .brand-mark-sm{margin-bottom:var(--space-4);}
+.auth-card .brand-mark-sm{justify-content:flex-start; margin-left:0;}
 .auth-card .big-input{min-height:56px; border-radius:16px;}
 .auth-card .ob-nav{gap:12px;}
 .auth-card .ob-nav .primary-btn{flex:1; min-height:56px; border-radius:16px; justify-content:center; font-size:16px;}
