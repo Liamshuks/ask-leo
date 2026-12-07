@@ -524,3 +524,10 @@ Status: FIXED; live-AI runtime verification pending.
 - Not changed: storage keys, Supabase fields, the saved profile shape (theme is an existing field), the esl-placement line, save ordering, placement logic, the logo splash and loaders (still unthemed).
 - Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-C7uc_XFb.js, built in 7.90s (only the usual chunk-size warning); git diff --stat App.jsx 1 file changed, 10 insertions, 4 deletions. Not runtime-verified.
 - Open: Preview checks (landing, sign-up, sign-in and check-email screens in Midnight and Clay; a different learner sees no theme; Set up Leo again keeps the colour through onboarding and after; brand-new account sees Classic; reload mid re-onboarding loses the colour, known limit; nothing else in onboarding or placement changes).
+
+## S3B-001 - 7 Dec 2026 - Set up Leo again starts plain (branch green-themes-s3)
+- Owner decision 7 Dec 2026 after seeing the Preview: onboarding after Set up Leo again goes back to plain Classic. This reverses part B of S3-001 (keep the colour through the reset); part A (colour on sign-in screens) is unchanged. Approved diff: claude/s3b-onboarding-plain-intended-diff-2026-12-07.md. Source commit bc89ed7. S3 commits 1d4c700 and 85a0d05 stay in history.
+- Changed (App.jsx only): removed the keptTheme state, the line in onStartOver that set it, and the restore in onboarding onDone; the onboarding wrapper is plain className app again; esl-profile is saved and set from p as before S3.
+- Not changed: storage keys, schema, the esl-placement line, save order, sign-in screen theming.
+- Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-BCvXGITL.js, built in 7.63s (only the usual chunk-size warning); commit stat 1 file changed, 3 insertions, 9 deletions. Not runtime-verified.
+- Open: Preview checks (Set up Leo again shows plain onboarding and the app is Classic afterwards; choosing a colour again in Settings works; sign-in screens still show the saved colour; a brand-new account sees Classic).
