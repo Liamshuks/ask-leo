@@ -5160,9 +5160,9 @@ function TabBar({ tab, onSelect }) {
   return (
     <nav className="tab-bar" role="navigation" aria-label="Main">
       {TABS.map(({ id, label, icon: Icon }) => (
-        <button key={id} className={"tab-item" + (tab === id ? " tab-item-on" : "")}
+        <button key={id} className={"tab-item" + (id === "ask" ? " tab-item-leo" : "") + (tab === id ? " tab-item-on" : "")}
           aria-current={tab === id ? "page" : undefined} onClick={() => onSelect(id)}>
-          <Icon size={22} />
+          {id === "ask" ? <span className="tab-leo-mark" aria-hidden="true" /> : <Icon size={22} />}
           <span className="tab-item-label">{label}</span>
         </button>
       ))}
@@ -15084,12 +15084,19 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .tab-item-label{font-size:12px; font-weight:500; line-height:1;}
 .tab-item-on{color:var(--accent);}
 .tab-item:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:4px;}
+.tab-item-leo{color:var(--leo-green);}
+.tab-item-leo.tab-item-on .tab-item-label{font-weight:700;}
+.tab-leo-mark{width:22px; height:22px; display:flex; align-items:center; justify-content:center;}
+.tab-leo-mark::before{content:""; width:16px; height:16px; border-radius:50%; background:currentColor;}
 /* ---- Personal colour (class "themed" is only present for a non-Classic theme) ---- */
 .themed .tab-bar{background:var(--theme-bar); border-top-color:var(--theme-strip); box-shadow:0 -5px 0 var(--theme-strip);}
 .themed .tab-item{margin:5px 4px; min-height:44px; background:var(--bg-card); border-radius:12px;}
 .themed .app-header{border-bottom:6px solid var(--theme-strip);}
 .themed .unit-card{box-shadow:inset 6px 0 0 var(--theme-strip);}
 .themed{--accent:var(--theme-accent); --accent-light:var(--theme-bar); --accent-rgb:var(--theme-rgb); --accent-rgb-old:var(--theme-rgb); --marker-green:var(--theme-accent);}
+.themed .big-input, .themed .chat-input{border-color:var(--theme-strip);}
+.themed .big-input::placeholder{color:var(--text-secondary);}
+.themed .al-panel-top{background:var(--accent-light);}
 
 /* ---- Ask Leo panel (ASK_LEO_HELP_PANEL_PEDAGOGY_v1, Phase 1) ---- */
 .ask-leo-btn-wrap{position:fixed; bottom:0; left:0; right:0; padding:var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); background:var(--bg-card); border-top:1px solid var(--divider); z-index:30; display:flex; justify-content:center;}
