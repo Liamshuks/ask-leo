@@ -468,3 +468,10 @@ Status: FIXED; live-AI runtime verification pending.
 - Not changed: Classic apart from the Ask Leo tab, the :root tokens, success greens, the Ask Leo button animation colours, the logo, the Leo avatar tiles, the language-picker arrow.
 - Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-CdLDietx.js, built in 3.64s (only the usual chunk-size warning); git diff --stat App.jsx 1 file changed, 9 insertions, 2 deletions. Not runtime-verified.
 - Open: Preview checks (Classic tab, Lavender and Slate, panel header, diary border, focus border); non-colour signals proposal; stored device theme for sign-in and onboarding.
+
+## S1C1D-001 - 7 Dec 2026 - logo wordmark on the Ask Leo tab and lesson button (branch green-themes-logo)
+- Owner requests 7 Dec 2026: the Ask Leo tab at the bottom and the Ask Leo button in the lesson use the logo wordmark in place of the dot and the words; the button stays white when it would turn green; current-tab cue left to CODE.
+- Changed (App.jsx only): WhiteboardLogo (wordmark form) at width 64 in the Ask Leo tab and width 76 in the lesson button; the tab's current-state cue is a 3 px Leo green bar under the wordmark (space always reserved), replacing the bold label from S1C1C-001; .ask-leo-btn.lit keeps only the glow rings and .ask-leo-btn.settled keeps only scale and no shadow, so the green fill during the Ask Leo moment is removed (owner-approved change to the animation).
+- Not changed: the logo component and geometry, the flood, star canvas and LEO identity moment, the panel, the themes, tokens and every other tab. The .ask-leo-mark CSS is left in place, now unused.
+- Verified: npm.cmd run build output shown to owner: vite v5.4.21, 1544 modules transformed, bundle index-15eKZ2zN.js, built in 3.59s (only the usual chunk-size warning); git diff --stat 1 file changed, 7 insertions, 12 deletions. Not runtime-verified.
+- Open: Preview checks (wordmark legibility at 64 and 76 px, tab bar with no vertical shift, button white during the moment, accessible name); non-colour signals proposal; stored device theme for sign-in and onboarding.
