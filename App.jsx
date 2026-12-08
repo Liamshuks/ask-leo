@@ -6532,7 +6532,7 @@ function McqQuiz({ questions, vocab, onVocabTap, onDone, onAdvance }) {
       {/* §4.2: dots and N of M. The old width-percentage bar is retired —
           a percentage over unequal items is a number doing a feeling's job. */}
       <ExerciseChrome index={q0.index} total={q0.total} />
-      <p className="q-sentence"><VocabText text={q.stem} vocab={vocab} onTap={onVocabTap} /></p>
+      <p className="q-sentence" data-leo-focus=""><VocabText text={q.stem} vocab={vocab} onTap={onVocabTap} /></p>
       <div className="mcq-opts">
         {optsFor(q).map((opt, i) => (
           <button key={i}
@@ -7011,8 +7011,8 @@ function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun }) 
   return (
     <div className="gapfill-item">
       {settled && filledParts && filledParts.length > 1
-        ? <p className="q-sentence">{filledParts[0]}<strong className="ex-answer">{validAnswers[0]}</strong>{filledParts.slice(1).join("______")}</p>
-        : <p className="q-sentence">{displayStem}</p>}
+        ? <p className="q-sentence" data-leo-focus="">{filledParts[0]}<strong className="ex-answer">{validAnswers[0]}</strong>{filledParts.slice(1).join("______")}</p>
+        : <p className="q-sentence" data-leo-focus="">{displayStem}</p>}
       <div className="input-row">
         <input className="text-input" placeholder={placeholder || "Type the missing word\u2026"} value={input}
           disabled={settled} onChange={(e) => setInput(e.target.value)}
@@ -8493,10 +8493,10 @@ function GrammarPresentation({ blocks, alreadySeen, onDone }) {
 function GapSentence({ stem, filled }) {
   const parts = String(stem || "").split(/_{2,}|\(\s*[^)]*\/[^)]*\s*\)/);
   if (parts.length < 2) {
-    return <p className="ex-sentence">{stem}{filled ? <> <strong className="ex-answer">{filled}</strong></> : null}</p>;
+    return <p className="ex-sentence" data-leo-focus="">{stem}{filled ? <> <strong className="ex-answer">{filled}</strong></> : null}</p>;
   }
   return (
-    <p className="ex-sentence">
+    <p className="ex-sentence" data-leo-focus="">
       {parts[0]}
       {filled
         ? <strong className="ex-answer">{filled}</strong>
