@@ -5375,6 +5375,11 @@ const REMINDER_TIMES = [["morning", "Morning"], ["afternoon", "Afternoon"], ["ev
    7 Dec 2026). Classic (no entry) leaves the app exactly as it was. An unknown id falls back to Classic. */
 const THEMES = [
   { id: "classic", name: "Classic" },
+  { id: "lime", name: "Lime", strip: "#E1F0CC", bar: "#F2F8EA", accent: "#4F741B", rgb: "79,116,27" },
+  { id: "green", name: "Green", strip: "#CCF0D2", bar: "#EAF8EC", accent: "#20652B", rgb: "32,101,43" },
+  { id: "forest", name: "Forest", strip: "#CCF0DB", bar: "#EAF8F0", accent: "#194D2F", rgb: "25,77,47" },
+  { id: "emerald", name: "Emerald", strip: "#CCF0E1", bar: "#EAF8F2", accent: "#186243", rgb: "24,98,67" },
+  { id: "teal", name: "Teal", strip: "#CCF0EF", bar: "#EAF8F8", accent: "#18625F", rgb: "24,98,95" },
   { id: "lagoon", name: "Lagoon", strip: "#C6DDE7", bar: "#EAF2F6", accent: "#225D77", rgb: "34,93,119" },
   { id: "sky", name: "Sky", strip: "#BED9EF", bar: "#E7F1F9", accent: "#3B719C", rgb: "59,113,156" },
   { id: "dusty-blue", name: "Dusty Blue", strip: "#CBDBE6", bar: "#EAF1F5", accent: "#44667E", rgb: "68,102,126" },
@@ -5395,6 +5400,14 @@ const THEMES = [
   { id: "magenta", name: "Magenta", strip: "#EFBEDC", bar: "#F9E7F2", accent: "#A63F84", rgb: "166,63,132" },
   { id: "mulberry", name: "Mulberry", strip: "#EACDDB", bar: "#F7EDF2", accent: "#762D52", rgb: "118,45,82" },
   { id: "pink", name: "Pink", strip: "#EFBED1", bar: "#F9E7EE", accent: "#A63F6F", rgb: "166,63,111" },
+  { id: "rose", name: "Rose", strip: "#F0CCD9", bar: "#F8EAEF", accent: "#9B2751", rgb: "155,39,81" },
+  { id: "crimson", name: "Crimson", strip: "#F0CCD5", bar: "#F8EAED", accent: "#901D3A", rgb: "144,29,58" },
+  { id: "red", name: "Red", strip: "#F0CDCC", bar: "#F8EAEA", accent: "#9D2925", rgb: "157,41,37" },
+  { id: "coral", name: "Coral", strip: "#F0D3CC", bar: "#F8EDEA", accent: "#A34129", rgb: "163,65,41" },
+  { id: "orange", name: "Orange", strip: "#F0DACC", bar: "#F8F0EA", accent: "#A14E17", rgb: "161,78,23" },
+  { id: "amber", name: "Amber", strip: "#F0E3CC", bar: "#F8F3EA", accent: "#8E6010", rgb: "142,96,16" },
+  { id: "yellow", name: "Yellow", strip: "#F0E9CC", bar: "#F8F5EA", accent: "#846C0B", rgb: "132,108,11" },
+  { id: "olive", name: "Olive", strip: "#ECF0CC", bar: "#F7F8EA", accent: "#636B19", rgb: "99,107,25" },
   { id: "clay", name: "Clay", strip: "#E4D4CD", bar: "#F4EEEB", accent: "#83533F", rgb: "131,83,63" },
   { id: "cocoa", name: "Cocoa", strip: "#E0D4CC", bar: "#F4EFEC", accent: "#563F2E", rgb: "86,63,46" },
   { id: "ochre", name: "Ochre", strip: "#E7DDC6", bar: "#F6F2EA", accent: "#6B5624", rgb: "107,86,36" },
@@ -5408,8 +5421,8 @@ const themeOf = (id) => THEMES.find((t) => t.id === id && t.strip) || null;
 const themedAppProps = (profile) => { const t = themeOf(profile && profile.theme); return t ? { className: "app themed", style: { "--theme-strip": t.strip, "--theme-bar": t.bar, "--theme-accent": t.accent, "--theme-rgb": t.rgb } } : { className: "app" }; };
 
 /* S2-a: the colour choice as a dropdown (listbox pattern). The button shows the
-   current dot and name; each option shows its dot and name, and the selected one
-   also has a tick and a bolder name (never colour alone). Arrow keys, Home, End,
+   current dot only (no visible names; each name is kept for screen readers); each option is a dot, and the selected one
+   also has a tick and a ring (never colour alone). Arrow keys, Home, End,
    Enter or Space choose, Escape closes and returns focus to the button. */
 function ThemeSelect({ value, onChange, labelledBy }) {
   const [open, setOpen] = useState(false);
@@ -5419,7 +5432,8 @@ function ThemeSelect({ value, onChange, labelledBy }) {
   const listRef = React.useRef(null);
   const idx = Math.max(0, THEMES.findIndex((t) => t.id === value));
   const cur = THEMES[idx];
-  const dotStyle = (t) => (t.strip ? { background: t.strip, borderColor: t.accent } : undefined);
+  // Half light, half dark, split on the diagonal. Classic uses Leo green's light and dark.
+  const dotStyle = (t) => ({ background: "linear-gradient(135deg, " + (t.strip || "var(--leo-green-light)") + " 50%, " + (t.accent || "var(--leo-green)") + " 50%)" });
   const openList = () => { setHi(idx); setOpen(true); };
   const close = (refocus) => { setOpen(false); if (refocus && btnRef.current) btnRef.current.focus(); };
   const choose = (t) => { onChange(t.id); close(true); };
@@ -5444,8 +5458,10 @@ function ThemeSelect({ value, onChange, labelledBy }) {
   }, [open, hi]);
 
   const onListKey = (e) => {
-    if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(THEMES.length - 1, h + 1)); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(0, h - 1)); }
+    if (e.key === "ArrowRight") { e.preventDefault(); setHi((h) => Math.min(THEMES.length - 1, h + 1)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); setHi((h) => Math.max(0, h - 1)); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); setHi((h) => Math.min(THEMES.length - 1, h + 6)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setHi((h) => Math.max(0, h - 6)); }
     else if (e.key === "Home") { e.preventDefault(); setHi(0); }
     else if (e.key === "End") { e.preventDefault(); setHi(THEMES.length - 1); }
     else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(THEMES[hi]); }
@@ -5456,11 +5472,11 @@ function ThemeSelect({ value, onChange, labelledBy }) {
   return (
     <div className="theme-select" ref={rootRef}>
       <button type="button" ref={btnRef} className="theme-select-btn"
-        aria-haspopup="listbox" aria-expanded={open} aria-labelledby={labelledBy}
+        aria-haspopup="listbox" aria-expanded={open} aria-labelledby={labelledBy + " theme-select-cur"}
         onClick={() => (open ? close(false) : openList())}
         onKeyDown={(e) => { if (e.key === "ArrowDown" && !open) { e.preventDefault(); openList(); } }}>
         <span className="theme-select-dot" style={dotStyle(cur)} aria-hidden="true" />
-        <span className="theme-select-name">{cur.name}</span>
+        <span className="theme-sr" id="theme-select-cur">{cur.name}</span>
         <ChevronDown size={20} aria-hidden="true" />
       </button>
       {open && (
@@ -5473,8 +5489,8 @@ function ThemeSelect({ value, onChange, labelledBy }) {
                 className={"theme-select-opt" + (i === hi ? " theme-select-opt-hi" : "") + (on ? " theme-select-opt-on" : "")}
                 onClick={() => choose(t)} onMouseMove={() => { if (hi !== i) setHi(i); }}>
                 <span className="theme-select-dot" style={dotStyle(t)} aria-hidden="true" />
-                <span className="theme-select-name">{t.name}</span>
-                {on && <Check size={18} aria-hidden="true" />}
+                <span className="theme-sr">{t.name}</span>
+                {on && <span className="theme-tick" aria-hidden="true"><Check size={12} /></span>}
               </li>
             );
           })}
@@ -5583,7 +5599,7 @@ function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
         <p className="settings-supporting">Changes take effect next time Leo plans a lesson.</p>
       </div>
 
-      {/* Colour: a dropdown, Classic first. Selected = tick plus a bolder name
+      {/* Colour: a dropdown, Classic first. Selected = tick plus a ring
           (never colour alone). Applies at once, no animation. */}
       <div className="settings-card">
         <label className="settings-label" id="settings-colour-label">Colour</label>
@@ -15376,14 +15392,17 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .theme-name{font-size:12px; line-height:1.2; color:var(--text-primary); text-align:center;}
 .theme-swatch:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:8px;}
 .theme-select{position:relative;}
-.theme-select-btn{display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:8px 12px; background:var(--bg-card); border:1.5px solid var(--text-secondary); border-radius:16px; cursor:pointer; font-family:'Inter',-apple-system,sans-serif; color:var(--text-primary);}
+.theme-select-btn{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:48px; padding:8px 12px; background:var(--bg-card); border:1.5px solid var(--text-secondary); border-radius:16px; cursor:pointer; font-family:'Inter',-apple-system,sans-serif; color:var(--text-primary);}
 .theme-select-btn:focus-visible, .theme-select-list:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
-.theme-select-dot{width:28px; height:28px; border-radius:50%; flex:none; background:var(--leo-green-light); border:2px solid var(--leo-green);}
+.theme-select-dot{width:30px; height:30px; border-radius:50%; flex:none; position:relative; box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);}
+.theme-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
 .theme-select-name{flex:1; text-align:left; font-size:16px; line-height:1.3; color:var(--text-primary);}
-.theme-select-list{position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20; max-height:min(320px, 50vh); overflow-y:auto; margin:0; padding:4px; list-style:none; background:var(--bg-card); border:1.5px solid var(--text-secondary); border-radius:16px; font-family:'Inter',-apple-system,sans-serif;}
-.theme-select-opt{display:flex; align-items:center; gap:12px; min-height:48px; padding:8px; border-radius:8px; cursor:pointer; color:var(--text-primary);}
-.theme-select-opt-hi{background:var(--accent-light);}
-.theme-select-opt-on .theme-select-name{font-weight:600;}
+.theme-select-list{position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20; max-height:min(460px, 65vh); overflow-y:auto; margin:0; padding:16px 12px; list-style:none; display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:10px 4px; justify-items:center; background:var(--bg-card); border:1.5px solid var(--text-secondary); border-radius:16px; font-family:'Inter',-apple-system,sans-serif;}
+.theme-select-opt{position:relative; display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; cursor:pointer;}
+.theme-select-opt .theme-select-dot{width:40px; height:40px;}
+.theme-select-opt-hi .theme-select-dot{outline:2px solid var(--accent); outline-offset:3px;}
+.theme-select-opt-on .theme-select-dot{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18), 0 0 0 3px var(--bg-card), 0 0 0 5px var(--text-primary);}
+.theme-tick{position:absolute; right:-1px; bottom:-1px; width:18px; height:18px; border-radius:50%; background:var(--text-primary); color:var(--bg-card); display:flex; align-items:center; justify-content:center;}
 .settings-supporting{font-size:14px; font-weight:400; color:var(--text-tertiary); margin-top:var(--space-3); line-height:1.5;}
 .settings-actions{margin-top:var(--space-5); display:flex; flex-direction:column; gap:var(--space-3);}
 /* Spec text says "same as every ghost button" for Sign out's colour, but
