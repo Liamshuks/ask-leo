@@ -2869,6 +2869,13 @@ function prepareAuthoredBlueprint(lesson) {
    remount at slide 0 and send the student four screens backwards rather than
    one. The parent owns it so it survives the switch. */
 function WelcomeLanding({ slide, setSlide, onSignUp, onSignIn }) {
+  // Slide 0 moves on by itself after 1500ms; a tap or the arrow still works at once.
+  // The timer is cleared if the learner taps first (slide changes) or leaves.
+  React.useEffect(() => {
+    if (slide !== 0) return undefined;
+    const t = setTimeout(() => setSlide(1), 1500);
+    return () => clearTimeout(t);
+  }, [slide]); // eslint-disable-line -- setSlide is a state setter and does not change
   if (slide === 0) return (
     <div className="onboard" onClick={() => setSlide(1)}>
       <div className="intro-page">
