@@ -5286,8 +5286,6 @@ function HomeScreen({ profile, onOpen, animate, todayInfo, continuity, noticed, 
       {noticed && (
         <button className="noticed-card" onClick={() => onOpen("progress")} aria-label="View your progress">{noticed}</button>
       )}
-
-      <div className="home-skyline"><SkylineSketch animate={animate} /></div>
     </div>
   );
 }
@@ -15229,7 +15227,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .tab-item-leo .wb-logo-svg{transform:translateY(6px);}
 .tab-item-leo .wb-fill-orange{display:none;}
 /* ---- Personal colour (class "themed" is only present for a non-Classic theme) ---- */
-.themed .tab-bar{background:var(--theme-bar); border-top-color:var(--theme-strip); box-shadow:0 -5px 0 var(--theme-strip);}
+.themed .tab-bar{background:linear-gradient(180deg, var(--bg-card) 0%, var(--theme-bar) 45%, var(--theme-strip) 100%); border-top-color:transparent; box-shadow:none;}
 .themed .tab-item{margin:5px 4px; min-height:44px; background:var(--bg-card); border-radius:12px;}
 .themed .app-header{border-bottom:6px solid var(--theme-strip);}
 .themed .unit-card{box-shadow:inset 6px 0 0 var(--theme-strip);}
@@ -15474,7 +15472,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .doorway-line{font-size:16px; font-weight:500; line-height:1.6; color:var(--text-primary); margin-bottom:var(--space-3);}
 
 /* ---- Home screen (A2) — settled tokens only ---- */
-.home-screen{max-width:520px; margin:0 auto; padding:var(--space-4) var(--space-3) var(--space-5); text-align:left;}
+.home-screen{max-width:520px; margin:0 auto; padding:var(--space-4) var(--space-3) var(--space-3); text-align:left;}
 /* Full-width within home-screen's own 520px content box (negative margins
    cancel home-screen's horizontal padding) — not a viewport-edge breakout.
    Every other screen in this app uses the same 520px max-width pattern;
@@ -15492,17 +15490,17 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .greet-cont{font-size:16px; font-weight:500; line-height:1.6; color:var(--accent); border-left:3px solid var(--accent-light); padding-left:var(--space-3); margin-top:var(--space-3); display:block;}
 /* Today header wash (8 Dec 2026). The strip tint reaches the pale tint by 40%,
    so the grey text (which starts lower down) never sits on the pure strip. */
-.home-wash{background:linear-gradient(180deg, var(--home-wash-top) 0%, var(--accent-light) 40%, var(--bg-warm) 100%); margin:calc(-1 * var(--space-4)) calc(-1 * var(--space-3)) var(--space-4); padding:24px 16px 28px 24px; border-radius:0 0 32px 32px;}
-.home-wash-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+.home-wash{background:linear-gradient(180deg, var(--home-wash-top) 0%, var(--accent-light) 40%, var(--bg-warm) 100%); margin:calc(-1 * var(--space-4)) calc(-1 * var(--space-3)) var(--space-3); padding:16px 16px 16px 24px; border-radius:0 0 32px 32px;}
+.home-wash-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
 .home-wash .gear-btn{background:#FFFFFF; border:1px solid var(--divider); border-radius:50%; color:var(--accent);}
 .home-wash .greet-time{color:var(--home-wash-text);}
 .home-wash .greet-date{display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px; background:#FFFFFF; border:1px solid var(--home-wash-top); border-radius:16px; padding:5px 12px; margin-top:var(--space-2); color:var(--home-wash-text);}
 .home-wash .greet-clock{color:var(--home-wash-text);}
 .greet-date-icon{color:var(--accent); flex-shrink:0;}
-.home-below-wash{margin-bottom:var(--space-5);}
-.today-card{background:var(--bg-card); border-radius:18px; padding:20px; display:flex; flex-direction:column; /* no gap — dividers handle spacing */}
+.home-below-wash{margin-bottom:var(--space-2);}
+.today-card{background:var(--bg-card); border-radius:18px; padding:4px 20px 12px; display:flex; flex-direction:column; /* no gap — dividers handle spacing */}
 .today-card-done{background:var(--accent-light); border-left:3px solid var(--accent); border-radius:0 12px 12px 0; padding:20px 20px 20px calc(20px - 3px);}
-.tc-row{display:flex; align-items:center; gap:var(--space-3); width:100%; min-height:72px;
+.tc-row{display:flex; align-items:center; gap:var(--space-3); width:100%; min-height:56px;
   background:none; border:none; border-bottom:1px solid var(--divider); padding:var(--space-2) 0; text-align:left; cursor:pointer;
   font-family:'Inter',-apple-system,sans-serif; color:var(--text-primary);}
 .tc-row:last-of-type{border-bottom:none;}
