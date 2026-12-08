@@ -13665,8 +13665,12 @@ function AustraliaPage({ profile, memory, initialQuery }) {
 const LOGO_L = "M34 20H47V53H72V66H34Z";
 const LOGO_L_SMALL = "M32 20H50V54H72V74H32Z";
 const LOGO_SWIPE = "M35 74.4C45 72.4 60 73 71 72.2C73.6 72 74.6 74.6 73.7 77C73 79.6 71 80.6 68 80.7C56 81.1 45 80.2 36 81.3C33.4 81.5 32.4 78.5 33.4 76.3C33.9 75.3 34.4 74.7 35 74.4Z";
-const WORDMARK_ASK = "M2.8 80 28.5 10H39.4L65.1 80H54.4L33.9 22L13.3 80ZM14.4 62.7 17.2 54.7H50.1L52.9 62.7ZM94.1 81.2Q87.7 81.2 82.9 79.1Q78.1 77 75.3 73.2Q72.5 69.4 71.9 64.3H82.1Q82.6 66.7 84.05 68.7Q85.5 70.7 88.05 71.9Q90.6 73.1 94.1 73.1Q97.4 73.1 99.55 72.15Q101.7 71.2 102.7 69.55Q103.7 67.9 103.7 66Q103.7 63.2 102.35 61.75Q101 60.3 98.35 59.45Q95.7 58.6 92 57.9Q88.5 57.3 85.25 56.25Q82 55.2 79.45 53.6Q76.9 52 75.4 49.55Q73.9 47.1 73.9 43.5Q73.9 39.2 76.2 35.75Q78.5 32.3 82.75 30.35Q87 28.4 92.8 28.4Q101.2 28.4 106.3 32.4Q111.4 36.4 112.3 43.7H102.6Q102.2 40.3 99.6 38.45Q97 36.6 92.7 36.6Q88.4 36.6 86.1 38.3Q83.8 40 83.8 42.8Q83.8 44.6 85.1 46Q86.4 47.4 88.95 48.35Q91.5 49.3 95.2 50.1Q100.5 51.1 104.7 52.6Q108.9 54.1 111.4 57Q113.9 59.9 113.9 65.3Q114 70 111.55 73.6Q109.1 77.2 104.65 79.2Q100.2 81.2 94.1 81.2ZM157.4 80 134.2 52.4 155.2 29.6H167.3L142.3 56.3V48.8L170 80ZM125.7 80V8H135.7V80Z";
-const WORDMARK_LEO = "M204.5 80V10H214.5V72.1H246.5V80ZM278.3 81.2Q271.1 81.2 265.5 77.9Q259.9 74.6 256.75 68.7Q253.6 62.8 253.6 55Q253.6 47 256.75 41.05Q259.9 35.1 265.5 31.75Q271.1 28.4 278.5 28.4Q285.9 28.4 291.2 31.7Q296.5 35 299.4 40.45Q302.3 45.9 302.3 52.5Q302.3 53.5 302.25 54.65Q302.2 55.8 302.1 57.2H260.9V50.1H292.3Q292 43.8 288.1 40.25Q284.2 36.7 278.4 36.7Q274.3 36.7 270.9 38.55Q267.5 40.4 265.45 43.95Q263.4 47.5 263.4 52.9V55.7Q263.4 61.3 265.45 65.15Q267.5 69 270.9 70.95Q274.3 72.9 278.3 72.9Q283.1 72.9 286.2 70.8Q289.3 68.7 290.8 65.1H300.8Q299.5 69.7 296.4 73.35Q293.3 77 288.75 79.1Q284.2 81.2 278.3 81.2ZM336.4 81.2Q329.3 81.2 323.65 77.9Q318 74.6 314.75 68.65Q311.5 62.7 311.5 54.9Q311.5 46.9 314.8 40.95Q318.1 35 323.8 31.7Q329.5 28.4 336.6 28.4Q343.8 28.4 349.4 31.7Q355 35 358.25 40.9Q361.5 46.8 361.5 54.8Q361.5 62.8 358.25 68.7Q355 74.6 349.3 77.9Q343.6 81.2 336.4 81.2ZM336.4 72.6Q340.5 72.6 343.85 70.6Q347.2 68.6 349.25 64.65Q351.3 60.7 351.3 54.8Q351.3 48.9 349.3 44.95Q347.3 41 343.95 39Q340.6 37 336.6 37Q332.6 37 329.2 39Q325.8 41 323.75 44.95Q321.7 48.9 321.7 54.8Q321.7 60.7 323.75 64.65Q325.8 68.6 329.15 70.6Q332.5 72.6 336.4 72.6Z";
+const WORDMARK_A = "M2.8 80 28.5 10H39.4L65.1 80H54.4L33.9 22L13.3 80ZM14.4 62.7 17.2 54.7H50.1L52.9 62.7Z";
+const WORDMARK_S = "M94.1 81.2Q87.7 81.2 82.9 79.1Q78.1 77 75.3 73.2Q72.5 69.4 71.9 64.3H82.1Q82.6 66.7 84.05 68.7Q85.5 70.7 88.05 71.9Q90.6 73.1 94.1 73.1Q97.4 73.1 99.55 72.15Q101.7 71.2 102.7 69.55Q103.7 67.9 103.7 66Q103.7 63.2 102.35 61.75Q101 60.3 98.35 59.45Q95.7 58.6 92 57.9Q88.5 57.3 85.25 56.25Q82 55.2 79.45 53.6Q76.9 52 75.4 49.55Q73.9 47.1 73.9 43.5Q73.9 39.2 76.2 35.75Q78.5 32.3 82.75 30.35Q87 28.4 92.8 28.4Q101.2 28.4 106.3 32.4Q111.4 36.4 112.3 43.7H102.6Q102.2 40.3 99.6 38.45Q97 36.6 92.7 36.6Q88.4 36.6 86.1 38.3Q83.8 40 83.8 42.8Q83.8 44.6 85.1 46Q86.4 47.4 88.95 48.35Q91.5 49.3 95.2 50.1Q100.5 51.1 104.7 52.6Q108.9 54.1 111.4 57Q113.9 59.9 113.9 65.3Q114 70 111.55 73.6Q109.1 77.2 104.65 79.2Q100.2 81.2 94.1 81.2Z";
+const WORDMARK_K = "M157.4 80 134.2 52.4 155.2 29.6H167.3L142.3 56.3V48.8L170 80ZM125.7 80V8H135.7V80Z";
+const WORDMARK_L = "M204.5 80V10H214.5V72.1H246.5V80Z";
+const WORDMARK_E = "M278.3 81.2Q271.1 81.2 265.5 77.9Q259.9 74.6 256.75 68.7Q253.6 62.8 253.6 55Q253.6 47 256.75 41.05Q259.9 35.1 265.5 31.75Q271.1 28.4 278.5 28.4Q285.9 28.4 291.2 31.7Q296.5 35 299.4 40.45Q302.3 45.9 302.3 52.5Q302.3 53.5 302.25 54.65Q302.2 55.8 302.1 57.2H260.9V50.1H292.3Q292 43.8 288.1 40.25Q284.2 36.7 278.4 36.7Q274.3 36.7 270.9 38.55Q267.5 40.4 265.45 43.95Q263.4 47.5 263.4 52.9V55.7Q263.4 61.3 265.45 65.15Q267.5 69 270.9 70.95Q274.3 72.9 278.3 72.9Q283.1 72.9 286.2 70.8Q289.3 68.7 290.8 65.1H300.8Q299.5 69.7 296.4 73.35Q293.3 77 288.75 79.1Q284.2 81.2 278.3 81.2Z";
+const WORDMARK_O = "M336.4 81.2Q329.3 81.2 323.65 77.9Q318 74.6 314.75 68.65Q311.5 62.7 311.5 54.9Q311.5 46.9 314.8 40.95Q318.1 35 323.8 31.7Q329.5 28.4 336.6 28.4Q343.8 28.4 349.4 31.7Q355 35 358.25 40.9Q361.5 46.8 361.5 54.8Q361.5 62.8 358.25 68.7Q355 74.6 349.3 77.9Q343.6 81.2 336.4 81.2ZM336.4 72.6Q340.5 72.6 343.85 70.6Q347.2 68.6 349.25 64.65Q351.3 60.7 351.3 54.8Q351.3 48.9 349.3 44.95Q347.3 41 343.95 39Q340.6 37 336.6 37Q332.6 37 329.2 39Q325.8 41 323.75 44.95Q321.7 48.9 321.7 54.8Q321.7 60.7 323.75 64.65Q325.8 68.6 329.15 70.6Q332.5 72.6 336.4 72.6Z";
 const WORDMARK_SWIPE = "M3 5C25 2.4 60 3.6 96 1.8C99 1.7 100 4.5 99 7C98.2 9.5 96 10.6 92 10.7C62 11.3 30 10 6 11C2 11.2 .5 8 1.5 5.8C2 5 2.5 5.2 3 5Z";
 
 function WhiteboardLogo({ width = 280, animate = false, reversed = false, onDone }) {
@@ -13679,9 +13683,9 @@ function WhiteboardLogo({ width = 280, animate = false, reversed = false, onDone
   React.useEffect(() => {
     if (!onDoneRef.current || fired.current) return;
     fired.current = true;
-    // Splash length: 300ms appear + 500ms swipe + 500ms hold + 200ms fade-out = 1500ms.
+    // Splash length: 600ms letters + 300ms swipe + 250ms hold + 200ms fade-out = 1350ms.
     // Reduced motion: the finished logo shows at once; hold 600ms + fade 200ms = 800ms.
-    const delay = (animate && !reducedMotion) ? 1500 : (animate ? 800 : 0);
+    const delay = (animate && !reducedMotion) ? 1350 : (animate ? 800 : 0);
     const t = setTimeout(() => { if (onDoneRef.current) onDoneRef.current(); }, delay);
     return () => clearTimeout(t);
   }, []); // eslint-disable-line -- runs once on mount, callback accessed via ref
@@ -13706,9 +13710,13 @@ function WhiteboardLogo({ width = 280, animate = false, reversed = false, onDone
   const doAnim = animate && !reducedMotion;
   return (
     <svg viewBox="0 0 376 125" width={width} height={Math.round(width * 125 / 376)} className="wb-logo-svg" aria-label="Ask Leo" role="img">
-      <g className={doAnim ? "wb-appear" : undefined} aria-hidden="true">
-        <path d={WORDMARK_ASK} className="wb-fill-green" />
-        <path d={WORDMARK_LEO} className="wb-fill-green" />
+      <g aria-hidden="true">
+        <path d={WORDMARK_A} className={"wb-fill-green" + (doAnim ? " wb-letter wb-l1" : "")} />
+        <path d={WORDMARK_S} className={"wb-fill-green" + (doAnim ? " wb-letter wb-l2" : "")} />
+        <path d={WORDMARK_K} className={"wb-fill-green" + (doAnim ? " wb-letter wb-l3" : "")} />
+        <path d={WORDMARK_L} className={"wb-fill-green" + (doAnim ? " wb-letter wb-l4" : "")} />
+        <path d={WORDMARK_E} className={"wb-fill-green" + (doAnim ? " wb-letter wb-l5" : "")} />
+        <path d={WORDMARK_O} className={"wb-fill-green" + (doAnim ? " wb-letter wb-l6" : "")} />
       </g>
       <g transform="rotate(-1.5 281.85 110.9) translate(192.12 100.9) scale(1.79 1.67)" aria-hidden="true">
         <path d={WORDMARK_SWIPE} className={"wb-fill-orange" + (doAnim ? " wb-wipe" : "")} />
@@ -15475,8 +15483,8 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .home-skyline .sky-img{width:100%; max-width:none;}
 /* Whiteboard logo */
 .wb-splash{display:flex; align-items:center; justify-content:center; min-height:100dvh; background:var(--bg-warm);}
-/* Splash: fade-out starts at 1300ms (300 appear + 500 swipe + 500 hold), ends at 1500ms. */
-.wb-logo-phase{animation:wbFadeOut 200ms ease 1300ms forwards;}
+/* Splash: fade-out starts at 1150ms (600 letters + 300 swipe + 250 hold), ends at 1350ms. */
+.wb-logo-phase{animation:wbFadeOut 200ms ease 1150ms forwards;}
 .wb-logo-svg{display:block;}
 .brand-mark{display:flex; justify-content:center; margin:0 auto var(--space-4);}
 .brand-mark-sm{display:flex; justify-content:center; margin:0 auto var(--space-3);}
@@ -15492,8 +15500,18 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
    orange swipe is wiped in left to right over 500ms. The swipe is a filled shape of
    varying thickness, so it is revealed with a clip, never a dash. */
 .wb-appear{opacity:0; animation:wbAppear 300ms ease-out forwards;}
-.wb-wipe{clip-path:inset(0 100% 0 0); animation:wbWipe 500ms ease-in-out 300ms both;}
+.wb-wipe{clip-path:inset(0 100% 0 0); animation:wbWipe 300ms ease-in-out 600ms both;}
+/* Letters: A, s, k, L, e, o appear 90ms apart, each leaning 8deg, then all straighten together at 600ms. */
+.wb-letter{opacity:0; transform:rotate(8deg); transform-box:fill-box; transform-origin:50% 100%; animation:wbLetterIn 200ms ease-out 0ms forwards, wbStraighten 200ms ease-in-out 600ms forwards;}
+.wb-l1{animation-delay:0ms, 600ms;}
+.wb-l2{animation-delay:90ms, 600ms;}
+.wb-l3{animation-delay:180ms, 600ms;}
+.wb-l4{animation-delay:270ms, 600ms;}
+.wb-l5{animation-delay:360ms, 600ms;}
+.wb-l6{animation-delay:450ms, 600ms;}
 @keyframes wbAppear{to{opacity:1;}}
+@keyframes wbLetterIn{to{opacity:1;}}
+@keyframes wbStraighten{to{transform:rotate(0deg);}}
 @keyframes wbWipe{from{clip-path:inset(0 100% 0 0);} to{clip-path:inset(0 0 0 0);}}
 @keyframes wbFadeOut{to{opacity:0;}}
 @media (prefers-reduced-motion: reduce){
@@ -15502,6 +15520,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
   .wb-logo-phase{animation:wbFadeOut 200ms ease 600ms forwards;}
   .wb-appear{animation:none; opacity:1;}
   .wb-wipe{animation:none; clip-path:none;}
+  .wb-letter{animation:none; opacity:1; transform:none;}
 }
 
 /* P2 Motion */
