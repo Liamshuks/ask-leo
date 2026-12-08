@@ -8878,7 +8878,7 @@ function ContractionExercise({ exercise, onDone }) {
     <div className="ex-item" key={q.index}>
       <ExerciseChrome index={q.index} total={q.total} />
       {/* Source: the words that change carry the marker underline. */}
-      <p className="ex-sentence">
+      <p className="ex-sentence" data-leo-focus="">
         {parts.length > 1
           ? <>{parts[0]}<span className="ex-marked">{target}</span>{parts.slice(1).join(target)}</>
           : source}
@@ -9098,7 +9098,7 @@ function WordOrderExercise({ exercise, onDone }) {
       <p className="ex-instruction">Make the sentence:</p>
       {/* The assembly line looks increasingly like a sentence, because
           that is the point. Assembled words are words, not tiles. */}
-      <div className={"wo-line" + (checked === true ? " wo-line-ok" : "")}>
+      <div data-leo-focus="" className={"wo-line" + (checked === true ? " wo-line-ok" : "")}>
         {built.length === 0
           ? <span className="wo-placeholder">Tap the words in order</span>
           : built.map((t) => (
@@ -9212,7 +9212,7 @@ function CorrectMistakeExercise({ exercise, onDone }) {
       <ExerciseChrome index={q.index} total={q.total} />
       <p className="ex-instruction">{noticed ? "What should it be?" : "Find the word that's wrong \u2014 tap it:"}</p>
       {/* A sentence lightly cut apart — not buttons, not tiles. */}
-      <div className="cm-sentence">
+      <div className="cm-sentence" data-leo-focus="">
         {toks.map((t, i) => {
           const marked = noticed && inSpan(i);
           const healed = marked && settled;
@@ -9351,10 +9351,10 @@ function AskLeoExercise({ exercise, bp, onDone }) {
       {/* When the student asks, the prompt IS their line to produce —
           shown as an instruction, not as a Leo bubble he already said. */}
       {studentAsks
-        ? <p className="ex-instruction">Ask Leo: <strong className="ex-answer">{item.stem}</strong></p>
+        ? <p className="ex-instruction" data-leo-focus="">Ask Leo: <strong className="ex-answer">{item.stem}</strong></p>
         : <div className="bubble-row bubble-row-top">
             <span className="bot-avatar" role="img" aria-label="Leo">L</span>
-            <div className="bubble bubble-bot">
+            <div className="bubble bubble-bot" data-leo-focus="">
               {item.stem}
               <SpeakButton text={item.stem} />
             </div>
@@ -9499,7 +9499,7 @@ function MatchQuestionAnswerExercise({ exercise, onDone }) {
       <ExerciseChrome index={q.index} total={q.total} label="Pair" />
       {/* The question is fixed on the left; the student picks from the
           shuffled right-hand column. */}
-      <p className="ex-sentence">{item.left}</p>
+      <p className="ex-sentence" data-leo-focus="">{item.left}</p>
       <div className="mqa-rights">
         {allRights.map((r, i) => {
           const isChosen = settled && settled.chosen === r.text;
@@ -9574,7 +9574,7 @@ function WriteTheQuestionExercise({ exercise, onDone }) {
       {/* The given answer is the prompt — shown clearly so the student
           can work backwards to the question. */}
       <div className="grammar-form-box">
-        <p className="gb-keypoint-text">{item.given}</p>
+        <p className="gb-keypoint-text" data-leo-focus="">{item.given}</p>
       </div>
       {settled
         ? <p className="ex-sentence"><strong className="ex-answer">{answers[0]}</strong></p>
@@ -9666,7 +9666,7 @@ function SortIntoGroupsExercise({ exercise, onDone }) {
       <ExerciseChrome index={pool.length} total={items.length} label="Sorted" />
       <p className="ex-instruction">{exercise.instruction || "Tap a word, then tap the right group."}</p>
       {/* Pool: words waiting to be sorted. */}
-      <div className="sig-pool">
+      <div className="sig-pool" data-leo-focus="">
         {pool.map((it, i) => (
           /* Tapping a pool word opens a picker inline rather than a
              separate UI — the bucket buttons appear below the word
@@ -9757,7 +9757,7 @@ function BuildTheSentenceExercise({ exercise, onDone }) {
       {/* The cue is a bare "subject / noun" pair — shown in the form
           box to distinguish it clearly from a sentence to correct. */}
       <div className="grammar-form-box">
-        <p className="gb-keypoint-text">{item.given}</p>
+        <p className="gb-keypoint-text" data-leo-focus="">{item.given}</p>
       </div>
       {settled
         ? <p className="ex-sentence"><strong className="ex-answer">{answers[0]}</strong></p>
