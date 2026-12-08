@@ -15109,7 +15109,7 @@ export default function App() {
       <style>{CSS}</style>
       <SignedInContext profile={profile} />
       <div className="app-body">
-      {isSection && <div className="app-topbar">{gearButton}</div>}
+      {isSection && page !== null && <div className="app-topbar">{gearButton}</div>}
       {page === null ? (
         <HomeScreen profile={profile} onOpen={goTo} animate={!skylineSeen} todayInfo={todayInfo}
           continuity={continuityLine(memoryStore.lessonLog)} noticed={noticedLine(stats)}
