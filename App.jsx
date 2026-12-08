@@ -17,7 +17,7 @@ import {
   User, UserCheck, Users, Box, Volume2,
   ChefHat, ShoppingBag, Navigation, DoorOpen, Wallet, BookCheck, Car, Smartphone,
   Trophy, Dumbbell, Music, Clapperboard, Palette, Coffee, TreePine, PawPrint, Image, Pencil,
-  Settings as SettingsIcon,
+  Settings as SettingsIcon, Calendar,
 } from "lucide-react";
 
 /* ============================================================
@@ -5076,7 +5076,7 @@ function HomeGreeting({ name }) {
     <>
       <p className="greet-time">{timeGreeting(now)}{name ? "," : "."}</p>
       {name && <p className="greet-name">{name}.</p>}
-      <p className="greet-date">{longDate(now)} <span className="greet-clock">{clockTime(now)}</span></p>
+      <p className="greet-date"><Calendar size={16} aria-hidden="true" className="greet-date-icon" />{longDate(now)} <span className="greet-clock">{clockTime(now)}</span></p>
     </>
   );
 }
@@ -5228,25 +5228,30 @@ function ContinueLessonBanner({ onOpen }) {
   );
 }
 
-function HomeScreen({ profile, onOpen, animate, todayInfo, continuity, noticed, lessonPrepKey }) {
+function HomeScreen({ profile, onOpen, animate, todayInfo, continuity, noticed, lessonPrepKey, gear }) {
   const nextItem = DAILY_JOURNEY.find((item) => !item.isDone(todayInfo) && !(item.isGated && item.isGated(todayInfo)));
   const prepLine = LESSON_PREP_LINES[lessonPrepKey];
   return (
     <div className="home-screen">
-      {/* The mark is unanchored: deleting this one element leaves the layout intact. */}
-      <div className="home-brand-mark"><WhiteboardLogo width={96} /></div>
+      {/* Today header wash (8 Dec 2026): wordmark, gear, greeting and date on a
+          soft themed panel. The wordmark keeps its fixed colours in every theme. */}
+      <div className="home-wash">
+        <div className="home-wash-top">
+          <WhiteboardLogo width={126} />
+          {gear}
+        </div>
+        <div className="home-greet">
+          <HomeGreeting name={profile.name} />
+        </div>
+      </div>
 
       <ContinueLessonBanner onOpen={onOpen} />
 
-      {/* Warm zone — greeting block only. Never a fallback line: absent when
-          no LESSON_PREP_LINES entry exists for lessonPrepKey, the zone still
-          renders with just the greeting inside it. */}
-      <div className="home-warm-zone">
+      {/* Below the wash. Never a fallback line: each line is absent when there
+          is nothing specific to say. */}
+      <div className="home-below-wash">
         {prepLine && <p className="home-prep-line">{prepLine}</p>}
-        <div className="home-greet">
-          <HomeGreeting name={profile.name} />
-          {continuity && <p className="greet-cont">{continuity}</p>}
-        </div>
+        {continuity && <p className="greet-cont">{continuity}</p>}
       </div>
 
       {/* Today card — active state (nextItem exists) */}
@@ -15104,11 +15109,11 @@ export default function App() {
       <style>{CSS}</style>
       <SignedInContext profile={profile} />
       <div className="app-body">
-      {(page === null || isSection) && <div className="app-topbar">{gearButton}</div>}
+      {isSection && <div className="app-topbar">{gearButton}</div>}
       {page === null ? (
         <HomeScreen profile={profile} onOpen={goTo} animate={!skylineSeen} todayInfo={todayInfo}
           continuity={continuityLine(memoryStore.lessonLog)} noticed={noticedLine(stats)}
-          lessonPrepKey={`u${memoryStore.currentUnit || 1}l${memoryStore.lessonInUnit || 1}`} />
+          lessonPrepKey={`u${memoryStore.currentUnit || 1}l${memoryStore.lessonInUnit || 1}`} gear={gearButton} />
       ) : (
         <>
           {!isSection && (
@@ -15180,6 +15185,7 @@ const CSS = `
   --accent:#2A7C6F; --accent-light:#E8F4F2; --accent-rgb:42,124,111; --accent-rgb-old:55,98,75; /* theme accent: equal to Leo green in Classic */
   --bg-warm:#FFFFFF; --bg-card:#FFFFFF;
   --text-primary:#1A1A1A; --text-secondary:#6B7280; --text-tertiary:#9CA3AF;
+  --home-wash-top:#DDEEE8; --home-wash-text:#4A5652; /* Today header wash (8 Dec 2026, owner-approved values) */
   --divider:#EDEDEA; /* Ruling 4 — rows inside a card, and the tab bar's top edge. Never an outer edge. */
   --color-success:#16A34A; --color-error:#DC4A3A; --color-warning:#E5A117;
   --space-1:4px; --space-2:8px; --space-3:16px; --space-4:24px; --space-5:32px; --space-6:48px; --space-7:64px;
@@ -15228,6 +15234,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .themed .app-header{border-bottom:6px solid var(--theme-strip);}
 .themed .unit-card{box-shadow:inset 6px 0 0 var(--theme-strip);}
 .themed{--accent:var(--theme-accent); --accent-light:var(--theme-bar); --accent-rgb:var(--theme-rgb); --accent-rgb-old:var(--theme-rgb); --marker-green:var(--theme-accent);}
+.themed{--home-wash-top:var(--theme-strip);}
 .themed .big-input, .themed .chat-input{border-color:var(--theme-strip);}
 .themed .big-input::placeholder{color:var(--text-secondary);}
 .themed .al-panel-top{background:var(--accent-light);}
@@ -15483,6 +15490,16 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .greet-date{font-size:14px; font-weight:500; color:var(--text-tertiary); margin-top:var(--space-1);}
 .greet-clock{margin-left:var(--space-2); color:var(--text-tertiary);}
 .greet-cont{font-size:16px; font-weight:500; line-height:1.6; color:var(--accent); border-left:3px solid var(--accent-light); padding-left:var(--space-3); margin-top:var(--space-3); display:block;}
+/* Today header wash (8 Dec 2026). The strip tint reaches the pale tint by 40%,
+   so the grey text (which starts lower down) never sits on the pure strip. */
+.home-wash{background:linear-gradient(180deg, var(--home-wash-top) 0%, var(--accent-light) 40%, var(--bg-warm) 100%); margin:calc(-1 * var(--space-4)) calc(-1 * var(--space-3)) var(--space-4); padding:24px 16px 28px 24px; border-radius:0 0 32px 32px;}
+.home-wash-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+.home-wash .gear-btn{background:#FFFFFF; border:1px solid var(--divider); border-radius:50%; color:var(--accent);}
+.home-wash .greet-time{color:var(--home-wash-text);}
+.home-wash .greet-date{display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px; background:#FFFFFF; border:1px solid var(--home-wash-top); border-radius:16px; padding:5px 12px; margin-top:var(--space-2); color:var(--home-wash-text);}
+.home-wash .greet-clock{color:var(--home-wash-text);}
+.greet-date-icon{color:var(--accent); flex-shrink:0;}
+.home-below-wash{margin-bottom:var(--space-5);}
 .today-card{background:var(--bg-card); border-radius:18px; padding:20px; display:flex; flex-direction:column; /* no gap — dividers handle spacing */}
 .today-card-done{background:var(--accent-light); border-left:3px solid var(--accent); border-radius:0 12px 12px 0; padding:20px 20px 20px calc(20px - 3px);}
 .tc-row{display:flex; align-items:center; gap:var(--space-3); width:100%; min-height:72px;
