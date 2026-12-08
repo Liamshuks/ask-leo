@@ -6248,7 +6248,7 @@ function StageHeader({ eyebrow, title, purpose, onSkip, stageIndex, totalStages 
             imply that stage is mandatory and the others optional). */}
         {onSkip && <button className="sh-skip" onClick={onSkip} aria-label={`Skip ${title || eyebrow || "this stage"}`}>Skip</button>}
       </div>
-      {title && <h3 className="sh-title">{title}</h3>}
+      {title && <h3 className="sh-title" data-leo-focus-fallback="">{title}</h3>}
       {/* Absent purpose renders NOTHING — never a placeholder. */}
       {purpose && <p className="sh-purpose">{purpose}</p>}
     </div>
@@ -6314,7 +6314,7 @@ function SectionShell({ title, blurb, onSkip, stageIndex, totalStages, header, c
         </div>
       )}
       {/* §2.9 Bridge line enters first */}
-      {blurb && <p className="muted small stage-enter">{blurb}</p>}
+      {blurb && <p className="muted small stage-enter" data-leo-focus-fallback="">{blurb}</p>}
       {/* §2.9 Content enters 0.2s later */}
       <div className="stage-enter-delayed">{children}</div>
     </Card>
@@ -6656,7 +6656,7 @@ function WarmUpOpen({ activity, vocab, onVocabTap, onDone }) {
     <div>
       {/* Prompt image (e.g. the Australian flag), when authored. */}
       {image && !isReveal && <LessonImage src={image.src} alt={image.alt} caption={image.alt} />}
-      <p className="q-sentence">
+      <p className="q-sentence" data-leo-focus="">
         <VocabText text={activity.prompt} vocab={vocab} onTap={onVocabTap} />
       </p>
       {activity.frame && (
@@ -6751,7 +6751,7 @@ ${narrationGuidance(cefr, "chat")}\n\nRespond ONLY with JSON, no fences: {"categ
 
   return (
     <div>
-      <p className="q-sentence"><VocabText text={activity.prompt} vocab={vocab} onTap={onVocabTap} /></p>
+      <p className="q-sentence" data-leo-focus=""><VocabText text={activity.prompt} vocab={vocab} onTap={onVocabTap} /></p>
       <div className="input-row">
         <input className="text-input" placeholder="Type your answer, or use the mic…" value={answer} disabled={sent}
           onChange={(e) => setAnswer(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} />
@@ -6787,7 +6787,7 @@ function WarmUpChoice({ activity, vocab, onVocabTap, onDone }) {
   const ok = chosen === activity.answer;
   return (
     <div>
-      <p className="q-sentence"><VocabText text={activity.prompt} vocab={vocab} onTap={onVocabTap} /></p>
+      <p className="q-sentence" data-leo-focus=""><VocabText text={activity.prompt} vocab={vocab} onTap={onVocabTap} /></p>
       {activity.text && <p className="wu-text">{activity.text}</p>}
       <div className="mcq-opts">
         {opts.map((o, i) => (
@@ -6824,7 +6824,7 @@ function WarmUpSequence({ activity, onDone }) {
   const reset = () => { setBuilt([]); setChecked(null); };
   return (
     <div>
-      <p className="q-sentence">{activity.prompt}</p>
+      <p className="q-sentence" data-leo-focus="">{activity.prompt}</p>
       <div className={"wu-build" + (isLine ? " wu-build-lines" : "")} aria-live="polite">
         {built.length === 0 && <span className="wu-build-empty">Tap the {isLine ? "lines" : "words"} below in the right order…</span>}
         {built.map((b, i) => (
@@ -6945,7 +6945,7 @@ function IntroductionSection({ bp, vocab, onVocabTap, onSkip, onDone, header }) 
   if (idx === -1) return (
     <SectionShell header={header} title="Today's lesson" onSkip={onSkip}>
       <div className="lesson-head leo-accent" style={{ animation: "scRise .4s ease-out both" }}>
-        <p className="lesson-greeting text-leo"><VocabText text={bp.explanation} vocab={vocab} onTap={onVocabTap} /></p>
+        <p className="lesson-greeting text-leo" data-leo-focus=""><VocabText text={bp.explanation} vocab={vocab} onTap={onVocabTap} /></p>
       </div>
       {/* §3a — the aims moment, when the lesson authored one. */}
       <AimsMoment aims={bp.aims} />
@@ -7156,7 +7156,7 @@ function PronCard({ word, ipa, index, total, pronunciation, stressLabel, onNext,
           <span key={i} className={"wc-dot" + (i < index ? " wc-dot-done" : i === index ? " wc-dot-current" : "")} />
         ))}</span>
       </div>
-      <div className="wc-word"><VocabToken word={word} onTap={onVocabTap} /></div>
+      <div className="wc-word" data-leo-focus=""><VocabToken word={word} onTap={onVocabTap} /></div>
       {ipa && <div className="wc-ipa">{ipa}</div>}
       {parsed && parsed.count > 1 && parsed.stressIdx >= 0 && (
         <div className="pron-stress-row">
@@ -7235,7 +7235,7 @@ function WordCard({ word, ipa, pos, meaning, example, index, total, pronunciatio
         </span>
       </div>
       {/* §3 Typography */}
-      <div className="wc-word"><VocabToken word={word} onTap={onVocabTap} /></div>
+      <div className="wc-word" data-leo-focus=""><VocabToken word={word} onTap={onVocabTap} /></div>
       {ipa && <div className="wc-ipa">{ipa}</div>}
       {pos && <div className="wc-pos">{pos}</div>}
       <div className="wc-meaning">{meaning}</div>
@@ -7509,7 +7509,7 @@ function VocabularySection({ bp, onVocabTap, leoMemory, onSkip, onDone, header }
           (touchAction:none stops the page scrolling mid-drag). Do NOT add parallel
           onTouch* handlers: they double-fire alongside pointer events, and a Touch
           object has no preventDefault, which crashes on mobile. */}
-      <div className="match-grid" ref={gridRef} style={{ position: "relative", touchAction: "none" }}
+      <div className="match-grid" data-leo-focus={selected ? undefined : ""} ref={gridRef} style={{ position: "relative", touchAction: "none" }}
         onPointerMove={moveDrag} onPointerUp={endDrag} onPointerLeave={endDrag}>
         <svg className="match-lines" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 3 }}>
           {svgLines.map((l, i) => (
@@ -7529,7 +7529,7 @@ function VocabularySection({ bp, onVocabTap, leoMemory, onSkip, onDone, header }
           {items.map((it, i) => {
             const isMatched = matched[it.word] !== undefined;
             return (
-              <button key={it.word} type="button" ref={(el) => (wordRefs.current[i] = el)}
+              <button key={it.word} type="button" data-leo-focus={selected === it.word ? "" : undefined} ref={(el) => (wordRefs.current[i] = el)}
                 className={"match-word"
                   + (isMatched ? " match-done" : "")
                   + (justMatched === it.word ? " match-pop" : "")
@@ -7912,7 +7912,7 @@ function AuthoredSpeaking({ bp, onSkip, onDone, header }) {
       {bp.speakingScenario && idx === 0 && <p className="ex-instruction">{bp.speakingScenario}</p>}
       <div className="bubble-row bubble-row-top">
         <span className="bot-avatar" role="img" aria-label="Leo">L</span>
-        <div className="bubble bubble-bot">
+        <div className="bubble bubble-bot" data-leo-focus="">
           {prompt}
           <SpeakButton text={prompt} />
         </div>
@@ -7935,7 +7935,7 @@ function AuthoredSpeaking({ bp, onSkip, onDone, header }) {
       )}
       <div className="speak-thread">
         {thread.map((t, i) => (
-          <div key={i} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
+          <div key={i} data-leo-focus={t.role === "leo" ? "" : undefined} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
             {t.role === "leo" && <span className="bot-avatar" role="img" aria-label="Leo">L</span>}
             <p>{t.text}</p>
             {t.role === "leo" && !t._failed && <SpeakButton text={t.text} />}
@@ -8057,7 +8057,7 @@ function SpeakingSection({ bp, memory, vocab, onVocabTap, onSkip, onDone, header
           </div>
           <div className="speak-thread" style={{ marginTop: 8 }}>
             {turns.filter((_, i) => i > 0 || phase === "critical").map((t, i) => (
-              <div key={i} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
+              <div key={i} data-leo-focus={t.role === "leo" ? "" : undefined} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
                 {t.role === "leo" && <span className="bot-avatar" role="img" aria-label="Leo">L</span>}
                 <p><VocabText text={t.text} vocab={vocab} onTap={onVocabTap} /></p>
               </div>
@@ -8082,7 +8082,7 @@ function SpeakingSection({ bp, memory, vocab, onVocabTap, onSkip, onDone, header
           the frames must simply be there. */}
       <div className="speak-thread">
         {turns.map((t, i) => (
-          <div key={i} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
+          <div key={i} data-leo-focus={t.role === "leo" ? "" : undefined} className={"speak-turn " + (t.role === "leo" ? "speak-leo" : "speak-you")}>
             {t.role === "leo" && <span className="bot-avatar" role="img" aria-label="Leo">L</span>}
             <p><VocabText text={t.text} vocab={vocab} onTap={onVocabTap} /></p>
             {t.role === "leo" && <SpeakButton text={t.text} />}
@@ -8464,7 +8464,7 @@ function GrammarPresentation({ blocks, alreadySeen, onDone }) {
   return (
     <div className="grammar-card">
       <ExerciseChrome index={step} total={list.length} label="Board" />
-      <div key={list[step].key} className="stage-enter">{list[step].node}</div>
+      <div key={list[step].key} className="stage-enter" data-leo-focus="">{list[step].node}</div>
       <button className="primary-btn" onClick={() => (isLast ? onDone() : setStep(step + 1))}>
         {isLast ? "Practise it" : "Next \u2192"}
       </button>
@@ -10118,7 +10118,7 @@ function SummarySection({ bp, section, vocab, onVocabTap, onFinish }) {
       <div className="sc-tick-wrap" style={{ animation: "scRise .4s ease-out both" }}>
         <svg className="sc-tick" viewBox="0 0 52 52"><circle className="sc-tick-ring" cx="26" cy="26" r="22" fill="none" strokeWidth="2.5" /><path className="sc-tick-mark" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" d="M15 27l7 7 15-15" /></svg>
       </div>
-      <h3 className="summary-heading" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.5s", opacity: 0 }}>That's today done</h3>
+      <h3 className="summary-heading" data-leo-focus="" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.5s", opacity: 0 }}>That's today done</h3>
       <p className="text-leo summary-praise" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}><VocabText text={s.praise} vocab={vocab} onTap={onVocabTap} /></p>
       <div className="card summary-built" style={{ animation: "scRise .4s ease-out both", animationDelay: "1.1s", opacity: 0 }}>
         <p className="gram-section-label">What you built today</p>
