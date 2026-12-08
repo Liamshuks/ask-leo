@@ -11667,6 +11667,74 @@ function buildTeacherContext({ profile, memoryStore, words, heard, diaryPages, a
 
 /* ---------------- Ask Leo panel (ASK_LEO_HELP_PANEL_PEDAGOGY_v1, Phase 1) ---------------- */
 
+/* Ask Leo moment (8 Dec 2026, owner-approved; replaces the 23 Aug 2026
+   depth portal). Finds the line the learner is on: the LAST visible
+   [data-leo-focus] inside the lesson body, else the last visible
+   [data-leo-focus-fallback], else null. */
+function findLeoFocus(root) {
+  if (!root || !root.querySelectorAll) return null;
+  const vh = window.innerHeight || 0;
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < vh;
+  };
+  const pick = (sel) => {
+    const list = Array.from(root.querySelectorAll(sel)).filter(visible);
+    return list.length ? list[list.length - 1] : null;
+  };
+  return pick("[data-leo-focus]") || pick("[data-leo-focus-fallback]");
+}
+
+/* The visual half of the moment. Everything here is aria-hidden and
+   pointer-events:none: the quote the learner can read lives in the panel.
+   Full (first tap per lesson): wave, the line lifts as a card, Leo's
+   orange marker rings it, the card leaves as the panel opens.
+   Short (later taps): an orange line travels from the button and
+   underlines the line. Reduced motion: the finished state, no movement. */
+function LeoFocusFx({ fx }) {
+  const [stage, setStage] = useState(fx.reduce ? 3 : 0);
+  const lineRef = React.useRef(null);
+  useEffect(() => {
+    if (fx.reduce) return undefined;
+    const t = [];
+    if (fx.mode === "full") {
+      t.push(setTimeout(() => setStage(1), 320));
+      t.push(setTimeout(() => setStage(2), 620));
+      t.push(setTimeout(() => setStage(4), 1200));
+    } else {
+      t.push(setTimeout(() => setStage(1), 30));
+    }
+    return () => t.forEach(clearTimeout);
+  }, []);
+  const r = fx.rect;
+  if (fx.mode === "full") {
+    return (
+      <>
+        {!fx.reduce && <div className="leo-fx-wave" aria-hidden="true" />}
+        {r && (
+          <div aria-hidden="true"
+            className={"leo-fx-card" + (stage >= 1 ? " lift" : "") + (stage >= 2 ? " ring" : "") + (stage === 4 ? " leave" : "")}
+            style={{ top: r.top, left: Math.max(8, r.left - 12), width: Math.min(window.innerWidth - 16, r.width + 24), minHeight: r.height }}>
+            <span className="leo-fx-text">{fx.text}</span>
+            <svg className="leo-fx-ring" viewBox="0 0 320 80" preserveAspectRatio="none">
+              <path d="M40 12 C 120 -2, 260 0, 306 22 C 330 40, 300 70, 200 76 C 110 80, 20 74, 10 50 C 2 30, 30 14, 90 8" />
+            </svg>
+          </div>
+        )}
+      </>
+    );
+  }
+  if (!r) return null;
+  const from = fx.from;
+  const at = stage >= 1 || fx.reduce;
+  return (
+    <div ref={lineRef} aria-hidden="true" className="leo-fx-line"
+      style={at
+        ? { top: r.bottom + 2, left: r.left, width: r.width }
+        : { top: from ? from.top : r.bottom + 2, left: from ? from.left : r.left, width: from ? from.width : 24 }} />
+  );
+}
+
 function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext, lessonBodyRef }) {
   const [buttonState, setButtonState] = useState("idle"); // "idle" | "lit" | "settled"
   // Mounted (DOM present, unstyled) and "on" (class applied, triggers the CSS
@@ -11685,6 +11753,12 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
   const portalRafRef = React.useRef(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [usedThisLesson, setUsedThisLesson] = useState(false);
+  // Ask Leo moment: full version once per lesson screen, short after.
+  const fullPlayedRef = React.useRef(false);
+  const btnRef = React.useRef(null);
+  const [fx, setFx] = useState(null);
+  const [focusText, setFocusText] = useState(null);
+  const [stampMark, setStampMark] = useState(false);
   const [gated, setGated] = useState(false);
   // TEMPORARILY SUSPENDED — one-per-lesson gate disabled for development testing; reinstate when billing is live
   // const isSpent = !profile.isPaid && usedThisLesson;
@@ -11901,30 +11975,40 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
 
   const handleTap = () => {
     console.log('[AskLeo] Panel open triggered');
-    // 0ms: button lit, canvas portal begins. floodOn/identityOn stay false
-    // here — they only ever get set true by the frame-rate fallback below,
-    // if the canvas can't keep up.
+    // Ask Leo moment (8 Dec 2026): replaces runPortalAnimation (the
+    // depth portal is no longer called; its code is left in place).
+    const reduce = typeof window !== "undefined" && window.matchMedia
+      && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const full = !fullPlayedRef.current;
+    fullPlayedRef.current = true;
+    const target = findLeoFocus(lessonBodyRef?.current);
+    const tr = target ? target.getBoundingClientRect() : null;
+    const text = target ? String(target.innerText || target.textContent || "").replace(/\s+/g, " ").trim() : "";
+    const logo = btnRef.current && btnRef.current.querySelector("svg");
+    const br = logo ? logo.getBoundingClientRect() : null;
+    setFocusText(text || null);
+    setStampMark(full);
+    setFx({
+      id: Date.now(), mode: full ? "full" : "short", reduce, text,
+      rect: tr ? { top: tr.top, left: tr.left, width: tr.width, height: tr.height, bottom: tr.bottom } : null,
+      from: br ? { top: br.bottom - 4, left: br.left + br.width * 0.55, width: br.width * 0.4 } : null,
+    });
     setButtonState("lit");
     setGated(isSpent);
     setMomentMounted(true);
-    runPortalAnimation();
 
-    // 60ms: lesson recedes. .lesson-receding is now a plain CSS class with
-    // its own real transition (scale/opacity/filter) — no FLIP needed. FLIP
-    // existed only because the old effect combined position:fixed centring
-    // with scaling; this effect scales the element in place.
+    // Lesson tilts back: full 120ms (the lifted card covers the line);
+    // short 420ms, after the underline has landed; reduced motion at once.
     setTimeout(() => {
       const el = lessonBodyRef?.current;
       if (el) el.classList.add("lesson-receding");
-    }, 60);
+    }, reduce ? 0 : (full ? 120 : 420));
 
-    // 420ms: panel opens, button settles. Unchanged in spirit from before —
-    // button-state and panel-open timing are independent of which
-    // illumination path (canvas or fallback) is actually showing.
+    // Panel opens, button settles: full 1200ms, short 500ms, reduced motion at once.
     setTimeout(() => {
       setButtonState("settled");
       setPanelOpen(true);
-    }, 420);
+    }, reduce ? 0 : (full ? 1200 : 500));
 
     // 800ms: existing spent-transition timing — untouched by this rework.
     setTimeout(() => {
@@ -11936,6 +12020,7 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
   // finishes later) — dismiss must clear the lesson, the canvas, and (if the
   // fallback was active) the flood/identity, all simultaneously.
   const handleDismissStart = () => {
+    setFx(null);
     setFloodOn(false);
     setIdentityOn(false);
     if (portalRafRef.current) {
@@ -11960,13 +12045,13 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
   return (
     <>
       <div className="ask-leo-btn-wrap">
-        <button type="button"
+        <button type="button" ref={btnRef}
           className={"ask-leo-btn" + (buttonState === "lit" ? " lit" : "") + (buttonState === "settled" ? " settled" : "") + (isSpent ? " spent" : "")}
           onClick={handleTap}>
           <WhiteboardLogo width={76} />
         </button>
       </div>
-      {momentMounted && <canvas ref={canvasRef} className="leo-portal-canvas" aria-hidden="true" />}
+      {momentMounted && fx && <LeoFocusFx key={fx.id} fx={fx} />}
       {momentMounted && (
         <div className="leo-moment">
           <div className={"leo-flood" + (floodOn ? " on" : "")} />
@@ -11982,6 +12067,7 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
         <AskLeoPanel
           stageId={stageId} stageLabel={stageLabel} bp={bp} profile={profile}
           gated={gated} currentExerciseContext={currentExerciseContext}
+          focusText={focusText} stampMark={stampMark}
           onDismissStart={handleDismissStart}
           onDismiss={handleDismissComplete}
         />
@@ -11990,7 +12076,7 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
   );
 }
 
-function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseContext, onDismissStart, onDismiss }) {
+function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseContext, focusText, stampMark, onDismissStart, onDismiss }) {
   const touchStartY = React.useRef(null);
   const panelRef = React.useRef(null);
   const handRaiseRef = React.useRef(null);
@@ -12138,11 +12224,11 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
           {/* At 16px WhiteboardLogo returns null (confirmed this session) —
               plain circle fallback, exactly as ruled. */}
           <div className="al-who">
-            <span className="al-who-mark" aria-hidden="true" />
-            <span className="al-who-name">LEO</span>
+            <WhiteboardLogo width={84} animate={!!stampMark} />
           </div>
         </div>
         <div className="al-scroll">
+          {focusText && <p className="al-focus-quote">{focusText}</p>}
 
           {gated ? (
             <>
@@ -15291,7 +15377,24 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
    instant snap, not a move. z-index 11 sits above .leo-moment's 10, so
    the shrunk content renders on top of the green, with green visible
    around it. */
-.lesson-receding{transform:scale(.82); opacity:.12; filter:blur(2px) brightness(.5); transition:transform .6s cubic-bezier(.4,0,.2,1), opacity .5s ease, filter .5s ease;}
+.lesson-receding{transform:perspective(900px) rotateX(10deg) scale(.88); transform-origin:50% 0; opacity:.45; filter:blur(1.5px); transition:transform .5s cubic-bezier(.3,.7,.2,1), opacity .4s ease, filter .4s ease;}
+/* Ask Leo moment (8 Dec 2026). Marker orange = Leo's marker. */
+.leo-fx-wave{position:fixed; left:50%; bottom:28px; width:40px; height:40px; margin-left:-20px; border-radius:50%; background:radial-gradient(circle, rgba(42,124,111,.30), rgba(42,124,111,0) 70%); z-index:31; pointer-events:none; animation:leoFxWave .7s ease-out forwards;}
+@keyframes leoFxWave{from{transform:scale(0); opacity:1;} to{transform:scale(40); opacity:0;}}
+.leo-fx-card{position:fixed; z-index:35; pointer-events:none; box-sizing:border-box; background:var(--bg-card); border-radius:14px; padding:10px 12px; font-size:18px; font-weight:600; line-height:1.4; color:var(--text-primary); opacity:0; transform-origin:50% 50%; transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .2s ease, box-shadow .4s ease;}
+.leo-fx-card.lift{opacity:1; transform:translateY(-6px) scale(1.06); box-shadow:0 18px 40px rgba(0,0,0,.18);}
+.leo-fx-card.leave{opacity:0; transform:translateY(80px) scale(.9); box-shadow:none; transition:transform .4s ease-in, opacity .35s ease-in, box-shadow .2s;}
+.leo-fx-text{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+.leo-fx-ring{position:absolute; left:-10px; top:-12px; width:calc(100% + 20px); height:calc(100% + 24px); overflow:visible;}
+.leo-fx-ring path{fill:none; stroke:var(--marker-orange); stroke-width:3.5; stroke-linecap:round; stroke-dasharray:900; stroke-dashoffset:900; vector-effect:non-scaling-stroke;}
+.leo-fx-card.ring .leo-fx-ring path{stroke-dashoffset:0; transition:stroke-dashoffset .5s cubic-bezier(.6,0,.3,1);}
+.leo-fx-line{position:fixed; z-index:35; height:4px; border-radius:2px; background:var(--marker-orange); pointer-events:none; transition:left .38s cubic-bezier(.5,0,.2,1), top .38s cubic-bezier(.5,0,.2,1), width .38s ease;}
+.al-focus-quote{margin:0 0 var(--space-3); padding:8px 12px; border-left:4px solid var(--marker-orange); border-radius:0 10px 10px 0; background:var(--accent-light); font-size:15px; line-height:1.5; color:var(--text-primary); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+@media (prefers-reduced-motion: reduce){
+  .lesson-receding{transform:none; filter:none; transition:none;}
+  .leo-fx-card,.leo-fx-card.leave,.leo-fx-line{transition:none;}
+  .leo-fx-card.ring .leo-fx-ring path{transition:none;}
+}
 
 .al-overlay{position:fixed; inset:0; background:rgba(26,26,26,.45); z-index:40; animation:alOverlayIn .35s ease-out forwards;}
 @keyframes alOverlayIn{from{opacity:0;} to{opacity:1;}}
