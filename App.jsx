@@ -16447,15 +16447,15 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .intro-features{display:flex; flex-direction:column; gap:10px; margin-bottom:22px; text-align:left; width:100%;}
 .intro-feat{display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-primary); font-weight:500; background:var(--accent-light); border-radius:12px; padding:12px 14px;}
 /* ---- Staggered pop-in animation ---- */
-.pop-in{opacity:0; transform:translateY(20px); animation:popUp .7s cubic-bezier(.25,1,.5,1) forwards;}
+.pop-in{opacity:0; transform:translateY(20px); animation:popUp .85s cubic-bezier(.25,1,.5,1) forwards;}
 .pop-d1{animation-delay:.3s;}
-.pop-d2{animation-delay:.3s;}
-.pop-d3{animation-delay:.6s;}
+.pop-d2{animation-delay:.5s;}
+.pop-d3{animation-delay:1s;}
 .pop-d4{animation-delay:1.8s;}
 .pop-d5{animation-delay:2.5s;}
 .pop-d6{animation-delay:3.2s;}
-.pop-d7{animation-delay:1.1s;}
-.pop-d8{animation-delay:1.5s;}
+.pop-d7{animation-delay:1.9s;}
+.pop-d8{animation-delay:2.5s;}
 .pop-d9{animation-delay:5.3s;}
 @keyframes popUp{to{opacity:1; transform:none;}}
 @media (prefers-reduced-motion: reduce){.pop-in{animation:none; opacity:1; transform:none;}}
