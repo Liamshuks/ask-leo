@@ -16427,8 +16427,8 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .intro-page{display:flex; flex-direction:column; align-items:center; text-align:center; max-width:440px; width:100%; padding:32px 20px;}
 .intro-dots{display:flex; gap:8px; margin-bottom:20px;}
 .intro-subtitle{font-family:'Inter',sans-serif; font-size:17px; font-weight:600; color:var(--text-primary); opacity:.8; margin-top:10px;}
-.splash-tagline{opacity:0 !important; animation:fadeUp .8s ease .6s forwards !important;}
-.splash-arrow{opacity:0 !important; animation:fadeUp .7s ease 1.2s forwards !important;}
+.splash-tagline{opacity:0 !important; animation:fadeUp .5s ease .1s forwards !important;}
+.splash-arrow{opacity:0 !important; animation:fadeUp .4s ease .25s forwards !important;}
 .intro-heading{font-family:'Inter',sans-serif; font-size:28px; font-weight:700; color:var(--accent); margin:14px 0 8px; line-height:1.25;}
 .intro-body{font-size:15.5px; color:var(--text-primary); opacity:.75; margin-bottom:18px; max-width:380px; line-height:1.55;}
 .intro-left{align-items:flex-start; text-align:left;}
@@ -16440,15 +16440,15 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .intro-features{display:flex; flex-direction:column; gap:10px; margin-bottom:22px; text-align:left; width:100%;}
 .intro-feat{display:flex; align-items:center; gap:10px; font-size:15px; color:var(--text-primary); font-weight:500; background:var(--accent-light); border-radius:12px; padding:12px 14px;}
 /* ---- Staggered pop-in animation ---- */
-.pop-in{opacity:0; transform:translateY(20px); animation:popUp 1s cubic-bezier(.25,1,.5,1) forwards;}
+.pop-in{opacity:0; transform:translateY(20px); animation:popUp .45s cubic-bezier(.25,1,.5,1) forwards;}
 .pop-d1{animation-delay:.3s;}
-.pop-d2{animation-delay:.8s;}
-.pop-d3{animation-delay:1.3s;}
+.pop-d2{animation-delay:.05s;}
+.pop-d3{animation-delay:.2s;}
 .pop-d4{animation-delay:1.8s;}
 .pop-d5{animation-delay:2.5s;}
 .pop-d6{animation-delay:3.2s;}
-.pop-d7{animation-delay:3.9s;}
-.pop-d8{animation-delay:4.8s;}
+.pop-d7{animation-delay:.35s;}
+.pop-d8{animation-delay:.5s;}
 .pop-d9{animation-delay:5.3s;}
 @keyframes popUp{to{opacity:1; transform:none;}}
 @media (prefers-reduced-motion: reduce){.pop-in{animation:none; opacity:1; transform:none;}}
