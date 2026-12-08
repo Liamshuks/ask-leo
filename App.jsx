@@ -13683,9 +13683,9 @@ function WhiteboardLogo({ width = 280, animate = false, reversed = false, onDone
   React.useEffect(() => {
     if (!onDoneRef.current || fired.current) return;
     fired.current = true;
-    // Splash length: 600ms letters + 300ms swipe + 250ms hold + 200ms fade-out = 1350ms.
+    // Splash length: 620ms letters + 350ms swipe + 250ms hold + 200ms fade-out = 1420ms.
     // Reduced motion: the finished logo shows at once; hold 600ms + fade 200ms = 800ms.
-    const delay = (animate && !reducedMotion) ? 1350 : (animate ? 800 : 0);
+    const delay = (animate && !reducedMotion) ? 1420 : (animate ? 800 : 0);
     const t = setTimeout(() => { if (onDoneRef.current) onDoneRef.current(); }, delay);
     return () => clearTimeout(t);
   }, []); // eslint-disable-line -- runs once on mount, callback accessed via ref
@@ -15483,8 +15483,8 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .home-skyline .sky-img{width:100%; max-width:none;}
 /* Whiteboard logo */
 .wb-splash{display:flex; align-items:center; justify-content:center; min-height:100dvh; background:var(--bg-warm);}
-/* Splash: fade-out starts at 1150ms (600 letters + 300 swipe + 250 hold), ends at 1350ms. */
-.wb-logo-phase{animation:wbFadeOut 200ms ease 1150ms forwards;}
+/* Splash: fade-out starts at 1220ms (620 letters + 350 swipe + 250 hold), ends at 1420ms. */
+.wb-logo-phase{animation:wbFadeOut 200ms ease 1220ms forwards;}
 .wb-logo-svg{display:block;}
 .brand-mark{display:flex; justify-content:center; margin:0 auto var(--space-4);}
 .brand-mark-sm{display:flex; justify-content:center; margin:0 auto var(--space-3);}
@@ -15500,18 +15500,18 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
    orange swipe is wiped in left to right over 500ms. The swipe is a filled shape of
    varying thickness, so it is revealed with a clip, never a dash. */
 .wb-appear{opacity:0; animation:wbAppear 300ms ease-out forwards;}
-.wb-wipe{clip-path:inset(0 100% 0 0); animation:wbWipe 300ms ease-in-out 600ms both;}
-/* Letters: A, s, k, L, e, o appear 90ms apart, each leaning 8deg, then all straighten together at 600ms. */
-.wb-letter{opacity:0; transform:rotate(8deg); transform-box:fill-box; transform-origin:50% 100%; animation:wbLetterIn 200ms ease-out 0ms forwards, wbStraighten 200ms ease-in-out 600ms forwards;}
-.wb-l1{animation-delay:0ms, 600ms;}
-.wb-l2{animation-delay:90ms, 600ms;}
-.wb-l3{animation-delay:180ms, 600ms;}
-.wb-l4{animation-delay:270ms, 600ms;}
-.wb-l5{animation-delay:360ms, 600ms;}
-.wb-l6{animation-delay:450ms, 600ms;}
+.wb-wipe{clip-path:inset(0 100% 0 0); animation:wbWipe 350ms ease-in-out 620ms both;}
+/* Letters: A, s, k, L, e, o drop in 75ms apart, each leaning 9deg (alternating direction), then all straighten together at 620ms. */
+.wb-letter{opacity:0; transform:translateY(-16px) rotate(var(--wb-a)) scale(1.08); transform-box:fill-box; transform-origin:50% 100%; animation:wbLetterIn 260ms cubic-bezier(.22,.8,.3,1) var(--wb-d) forwards, wbStraighten 220ms cubic-bezier(.25,1.1,.4,1) 620ms forwards;}
+.wb-l1{--wb-a:9deg; --wb-d:0ms;}
+.wb-l2{--wb-a:-9deg; --wb-d:75ms;}
+.wb-l3{--wb-a:9deg; --wb-d:150ms;}
+.wb-l4{--wb-a:-9deg; --wb-d:225ms;}
+.wb-l5{--wb-a:9deg; --wb-d:300ms;}
+.wb-l6{--wb-a:-9deg; --wb-d:375ms;}
 @keyframes wbAppear{to{opacity:1;}}
-@keyframes wbLetterIn{to{opacity:1;}}
-@keyframes wbStraighten{to{transform:rotate(0deg);}}
+@keyframes wbLetterIn{to{opacity:1; transform:translateY(0) rotate(var(--wb-a)) scale(1);}}
+@keyframes wbStraighten{from{transform:translateY(0) rotate(var(--wb-a)) scale(1);} to{transform:translateY(0) rotate(0deg) scale(1);}}
 @keyframes wbWipe{from{clip-path:inset(0 100% 0 0);} to{clip-path:inset(0 0 0 0);}}
 @keyframes wbFadeOut{to{opacity:0;}}
 @media (prefers-reduced-motion: reduce){
