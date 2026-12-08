@@ -15227,7 +15227,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .tab-item-leo .wb-logo-svg{transform:translateY(6px);}
 .tab-item-leo .wb-fill-orange{display:none;}
 /* ---- Personal colour (class "themed" is only present for a non-Classic theme) ---- */
-.themed .tab-bar{background:linear-gradient(180deg, var(--bg-card) 0%, var(--theme-bar) 45%, var(--theme-strip) 100%); border-top-color:transparent; box-shadow:none;}
+.themed .tab-bar{background:linear-gradient(180deg, var(--bg-card) 0%, var(--theme-bar) 45%, var(--theme-strip) 100%); border-top:none; box-shadow:none;}
 .themed .tab-item{margin:5px 4px; min-height:44px; background:var(--bg-card); border-radius:12px;}
 .themed .app-header{border-bottom:6px solid var(--theme-strip);}
 .themed .unit-card{box-shadow:inset 6px 0 0 var(--theme-strip);}
