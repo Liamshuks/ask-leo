@@ -11735,7 +11735,397 @@ function LeoFocusFx({ fx }) {
   );
 }
 
-function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext, lessonBodyRef }) {
+/* Select to Ask (9 Dec 2026, step B: Speaking only; owner approval 10:56).
+   The learner picks the text. Ask Leo opens a selection layer over the
+   lesson: the page dims, a green beam sweeps, every piece of lesson text
+   is lifted out, and a tap on a word (or its sentence) gets Leo's orange
+   ring. The lesson DOM is never changed: words are measured from the real
+   text nodes with DOM Range and the layer draws over them. Selecting is not
+   learner evidence: nothing here is stored. */
+const STA_SKIP = 'button, input, textarea, select, svg, script, style, [aria-hidden="true"], [role="img"], [role="button"]:not(.vocab-token), .sr-only';
+const STA_LETTER = /[A-Za-z0-9À-ɏ]/;
+const STA_WORD = /[A-Za-z0-9À-ɏ][A-Za-z0-9À-ɏ'’-]*/g;
+const STA_SENTENCE = /[^.?!]+[.?!]*["'’)]*\s*/g;
+
+function staBlockOf(el, root) {
+  let n = el;
+  while (n && n !== root) {
+    const d = window.getComputedStyle(n).display;
+    if (d !== "inline" && d !== "contents") return n;
+    n = n.parentElement;
+  }
+  return root;
+}
+
+function staClipFor(el, root) {
+  const c = { top: -Infinity, bottom: Infinity, left: -Infinity, right: Infinity };
+  let n = el;
+  while (n && n !== root) {
+    const cs = window.getComputedStyle(n);
+    if (/(auto|scroll|hidden)/.test(cs.overflowY + " " + cs.overflowX)) {
+      const r = n.getBoundingClientRect();
+      c.top = Math.max(c.top, r.top); c.bottom = Math.min(c.bottom, r.bottom);
+      c.left = Math.max(c.left, r.left); c.right = Math.min(c.right, r.right);
+    }
+    n = n.parentElement;
+  }
+  return c;
+}
+
+// Every visible word of lesson text, grouped into blocks, in reading order.
+function staMeasure(root, topLimit, bottomLimit) {
+  if (!root || typeof document === "undefined") return [];
+  const vw = window.innerWidth;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (t) => {
+      if (!t.nodeValue || !STA_LETTER.test(t.nodeValue)) return NodeFilter.FILTER_REJECT;
+      const p = t.parentElement;
+      if (!p || p.closest(STA_SKIP)) return NodeFilter.FILTER_REJECT;
+      const cs = window.getComputedStyle(p);
+      if (cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) < 0.1) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  const blocks = [];
+  const byEl = new Map();
+  const range = document.createRange();
+  let t;
+  while ((t = walker.nextNode())) {
+    const blockEl = staBlockOf(t.parentElement, root);
+    let b = byEl.get(blockEl);
+    if (!b) { b = { text: "", words: [] }; byEl.set(blockEl, b); blocks.push(b); }
+    const clip = staClipFor(t.parentElement, root);
+    const v = t.nodeValue;
+    const base = b.text.length;
+    b.text += v;
+    STA_WORD.lastIndex = 0;
+    let m;
+    while ((m = STA_WORD.exec(v))) {
+      range.setStart(t, m.index);
+      range.setEnd(t, m.index + m[0].length);
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }));
+      if (!rects.length) continue;
+      const r = rects[0];
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (cy < Math.max(topLimit, clip.top) || cy > Math.min(bottomLimit, clip.bottom)
+        || cx < Math.max(0, clip.left) || cx > Math.min(vw, clip.right)) continue;
+      b.words.push({ text: m[0], start: base + m.index, rects });
+    }
+  }
+  return blocks.filter((b) => b.words.length).map((b) => {
+    const spans = [];
+    const sentences = [];
+    STA_SENTENCE.lastIndex = 0;
+    let m;
+    while ((m = STA_SENTENCE.exec(b.text))) {
+      if (!m[0].length) { STA_SENTENCE.lastIndex++; continue; }
+      spans.push([m.index, m.index + m[0].length]);
+      sentences.push(m[0].replace(/\s+/g, " ").trim());
+    }
+    b.words.forEach((w) => {
+      const i = spans.findIndex(([a, z]) => w.start >= a && w.start < z);
+      w.s = i < 0 ? 0 : i;
+    });
+    if (!sentences.length) sentences.push(b.text.replace(/\s+/g, " ").trim());
+    const all = b.words.flatMap((w) => w.rects);
+    const l = Math.min(...all.map((r) => r.left)) - 6, tp = Math.min(...all.map((r) => r.top)) - 6;
+    const rr = Math.max(...all.map((r) => r.right)) + 6, bt = Math.max(...all.map((r) => r.bottom)) + 6;
+    return { words: b.words, sentences, box: { left: l, top: tp, width: rr - l, height: bt - tp } };
+  });
+}
+
+// One box per text line, so a sentence over several lines gets a stepped outline.
+function staLines(rects, level) {
+  const g = [];
+  rects.forEach((r) => {
+    const l = g.find((x) => Math.abs((x.t + x.b) / 2 - (r.top + r.bottom) / 2) < r.height * 0.5);
+    if (l) { l.l = Math.min(l.l, r.left); l.r = Math.max(l.r, r.right); l.t = Math.min(l.t, r.top); l.b = Math.max(l.b, r.bottom); }
+    else g.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+  });
+  g.sort((a, b) => a.t - b.t);
+  const px = level === "word" ? 6 : 9;
+  g.forEach((x) => { x.l -= px; x.r += px; x.t -= 1; x.b += 1; });
+  for (let i = 0; i < g.length - 1; i++) { const m = (g[i].b + g[i + 1].t) / 2; g[i].b = m; g[i + 1].t = m; }
+  return g;
+}
+
+function staOutline(g, level) {
+  const R = [], Lf = [];
+  g.forEach((x) => { R.push([x.r, x.t], [x.r, x.b]); Lf.unshift([x.l, x.b], [x.l, x.t]); });
+  const p = [...R, ...Lf].filter((v, i, a) => i === 0 || Math.hypot(v[0] - a[i - 1][0], v[1] - a[i - 1][1]) > 0.5);
+  if (p.length > 1 && Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) < 0.5) p.pop();
+  const r0 = level === "word" ? 99 : 15;
+  const n = p.length;
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const pv = p[(i + n - 1) % n], v = p[i], nx = p[(i + 1) % n];
+    const d1 = Math.hypot(v[0] - pv[0], v[1] - pv[1]) || 1, d2 = Math.hypot(nx[0] - v[0], nx[1] - v[1]) || 1;
+    const r = Math.min(r0, d1 / 2, d2 / 2);
+    const a = [v[0] + (pv[0] - v[0]) / d1 * r, v[1] + (pv[1] - v[1]) / d1 * r];
+    const b = [v[0] + (nx[0] - v[0]) / d2 * r, v[1] + (nx[1] - v[1]) / d2 * r];
+    d += (i ? "L" : "M") + a[0] + " " + a[1] + "Q" + v[0] + " " + v[1] + " " + b[0] + " " + b[1];
+  }
+  return d + "Z";
+}
+
+// Hand-drawn feel: the outline traced with a small wobble and a slight overshoot.
+function staJitter(base, L, seed, k) {
+  const N = Math.max(20, Math.round(L / 9));
+  let sd = seed;
+  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N * 1.07, dd = (t * L) % L;
+    const p = base.getPointAtLength(dd), q = base.getPointAtLength((dd + 1) % L);
+    const tx = q.x - p.x, ty = q.y - p.y, m = Math.hypot(tx, ty) || 1;
+    const off = (t * 3.6 + (rnd() - 0.5) * 1.8) * k;
+    pts.push([p.x + ty / m * off, p.y - tx / m * off]);
+  }
+  let d = "M" + pts[0][0] + " " + pts[0][1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += "C" + (p1[0] + (p2[0] - p0[0]) / 6) + " " + (p1[1] + (p2[1] - p0[1]) / 6) + " "
+      + (p2[0] - (p3[0] - p1[0]) / 6) + " " + (p2[1] - (p3[1] - p1[1]) / 6) + " " + p2[0] + " " + p2[1];
+  }
+  return d;
+}
+
+// Leo's orange marker draws the ring (reduced motion: already drawn).
+function staDrawRing(svg, rects, level, reduce, rafRef) {
+  cancelAnimationFrame(rafRef.current);
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  if (!rects || !rects.length) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const g = staLines(rects, level);
+  const base = document.createElementNS(ns, "path");
+  base.setAttribute("d", staOutline(g, level));
+  svg.appendChild(base);
+  const L = base.getTotalLength();
+  const x0 = Math.min(...g.map((a) => a.l));
+  const seed = Math.round(x0 * 7 + g[0].t * 13 + (Math.max(...g.map((a) => a.r)) - x0)) || 7;
+  const d1 = staJitter(base, L, seed, 1), d2 = staJitter(base, L, seed + 99, -1.3);
+  svg.removeChild(base);
+  const grp = document.createElementNS(ns, "g");
+  const p2 = document.createElementNS(ns, "path"); p2.setAttribute("class", "ink2"); p2.setAttribute("d", d2);
+  const p1 = document.createElementNS(ns, "path"); p1.setAttribute("class", "ink"); p1.setAttribute("d", d1);
+  grp.appendChild(p2); grp.appendChild(p1); svg.appendChild(grp);
+  if (reduce) return;
+  const nib = document.createElementNS(ns, "circle");
+  nib.setAttribute("class", "nib"); nib.setAttribute("r", "5"); nib.setAttribute("cx", "-30"); nib.setAttribute("cy", "-30");
+  svg.appendChild(nib);
+  const L1 = p1.getTotalLength(), L2 = p2.getTotalLength();
+  p1.style.strokeDasharray = L1; p1.style.strokeDashoffset = L1;
+  p2.style.strokeDasharray = L2; p2.style.strokeDashoffset = L2;
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const dur = Math.min(1150, Math.max(560, L1 * 2.2)), t0 = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / dur), e = ease(t);
+    p1.style.strokeDashoffset = L1 * (1 - e);
+    const t2 = Math.min(1, Math.max(0, (now - t0 - dur * 0.2) / (dur * 0.85)));
+    p2.style.strokeDashoffset = L2 * (1 - ease(t2));
+    const pt = p1.getPointAtLength(e * L1);
+    nib.setAttribute("cx", pt.x); nib.setAttribute("cy", pt.y);
+    if (t < 1) { rafRef.current = requestAnimationFrame(step); return; }
+    nib.remove();
+    p1.style.strokeDasharray = "none"; p2.style.strokeDasharray = "none";
+    const c = p1.cloneNode();
+    c.removeAttribute("style"); c.setAttribute("class", "pulse");
+    grp.appendChild(c);
+  };
+  rafRef.current = requestAnimationFrame(step);
+}
+
+function SelectToAsk({ rootRef, panelOpen, onAsk, onClose }) {
+  useBodyScrollLock(true);
+  const reduce = React.useMemo(() => typeof window !== "undefined" && !!window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const [blocks, setBlocks] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [sel, setSel] = useState(null); // { b, w, level: "word" | "sentence" }
+  const [shift, setShift] = useState(0);
+  const [live, setLive] = useState("");
+  const ringRef = React.useRef(null);
+  const firstWordRef = React.useRef(null);
+  const goRef = React.useRef(null);
+  const rafRef = React.useRef(0);
+  const wasPanelOpen = React.useRef(false);
+
+  const measure = () => {
+    const bar = document.querySelector(".ask-leo-btn-wrap");
+    const bottom = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    // Text under the hint bar (top 70px) cannot be reached, so it is not offered.
+    return staMeasure(rootRef && rootRef.current, 70, bottom);
+  };
+
+  useEffect(() => {
+    let timer;
+    const id = requestAnimationFrame(() => {
+      setBlocks(measure());
+      timer = setTimeout(() => setReady(true), reduce ? 0 : 1000);
+    });
+    const onResize = () => { setSel(null); setBlocks(measure()); };
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(timer);
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener("resize", onResize);
+      const el = rootRef && rootRef.current;
+      if (el) { el.style.transform = ""; el.style.transition = ""; }
+    };
+  }, []);
+
+  const say = (text) => { setLive(""); setTimeout(() => setLive(text), 50); };
+
+  useEffect(() => {
+    if (!ready) return;
+    if (firstWordRef.current) firstWordRef.current.focus({ preventScroll: true });
+    say("Tap a word or a sentence");
+  }, [ready]);
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape" && !panelOpen) onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [panelOpen, onClose]);
+
+  const info = (() => {
+    if (!sel || !blocks || !blocks[sel.b]) return null;
+    const b = blocks[sel.b];
+    const w = b.words[sel.w];
+    if (!w) return null;
+    if (sel.level === "word") return { level: "word", text: w.text, rects: w.rects };
+    return { level: "sentence", text: b.sentences[w.s] || w.text, rects: b.words.filter((x) => x.s === w.s).flatMap((x) => x.rects) };
+  })();
+
+  const choose = (bi, wi, level) => {
+    const b = blocks[bi];
+    const w = b.words[wi];
+    setSel({ b: bi, w: wi, level });
+    const text = level === "word" ? w.text : (b.sentences[w.s] || w.text);
+    say((level === "word" ? "Word selected: " : "Sentence selected: ") + text);
+  };
+
+  // Blank space inside a block picks the sentence nearest the finger.
+  const pickNearest = (bi, x, y) => {
+    const b = blocks[bi];
+    let best = 0, bestD = Infinity;
+    b.words.forEach((w, j) => {
+      const r = w.rects[0];
+      const dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);
+      const d = dx * dx + dy * dy * 9;
+      if (d < bestD) { bestD = d; best = j; }
+    });
+    choose(bi, best, "sentence");
+  };
+
+  useEffect(() => {
+    if (ringRef.current) staDrawRing(ringRef.current, info && info.rects, info && info.level, reduce, rafRef);
+  }, [sel, blocks]);
+
+  // Leo's panel: slide the page up if the ring would sit behind it;
+  // on close, slide back and return focus to Ask Leo in the bar.
+  useEffect(() => {
+    if (panelOpen) {
+      wasPanelOpen.current = true;
+      const id = requestAnimationFrame(() => {
+        const panel = document.querySelector(".al-panel");
+        if (!panel || !info) return;
+        const pTop = window.innerHeight - panel.offsetHeight;
+        const top = Math.min(...info.rects.map((r) => r.top));
+        const bot = Math.max(...info.rects.map((r) => r.bottom));
+        const over = bot + 24 - pTop;
+        setShift(over > 0 ? Math.min(over, Math.max(0, top - 16)) : 0);
+      });
+      return () => cancelAnimationFrame(id);
+    }
+    setShift(0);
+    if (wasPanelOpen.current) {
+      wasPanelOpen.current = false;
+      if (goRef.current) goRef.current.focus({ preventScroll: true });
+    }
+    return undefined;
+  }, [panelOpen]);
+
+  useEffect(() => {
+    const el = rootRef && rootRef.current;
+    if (!el) return;
+    el.style.transition = reduce ? "" : "transform .5s cubic-bezier(.2,.8,.2,1)";
+    el.style.transform = shift ? "translateY(" + -shift + "px)" : "";
+  }, [shift]);
+
+  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+  const delay = (box) => (reduce ? 0 : Math.round(Math.max(0, Math.min(1, box.top / vh)) * 820));
+
+  return (
+    <div className={"sta" + (reduce ? " sta-reduce" : "")} role="dialog" aria-modal="true" aria-label="Ask Leo">
+      <div className="sta-layer" style={shift ? { transform: "translateY(" + -shift + "px)" } : undefined}>
+        <svg className="sta-scrim" aria-hidden="true">
+          <defs>
+            <mask id="sta-mask" maskUnits="userSpaceOnUse" x="0" y={-vh} width="100%" height={vh * 3}>
+              <rect x="0" y={-vh} width="100%" height={vh * 3} fill="#fff" />
+              {blocks && blocks.map((b, i) => (
+                <rect key={i} className="sta-hole" x={b.box.left} y={b.box.top} width={b.box.width} height={b.box.height} rx="8"
+                  fill={info && sel.b !== i ? "#4d4d4d" : "#000"} style={{ animationDelay: delay(b.box) + "ms" }} />
+              ))}
+            </mask>
+          </defs>
+          <rect x="0" y={-vh} width="100%" height={vh * 3} fill="rgba(16,32,28,.55)" mask="url(#sta-mask)" />
+        </svg>
+        {blocks && blocks.map((b, i) => (
+          <div key={i} className="sta-edge" aria-hidden="true"
+            style={{ left: b.box.left, top: b.box.top, width: b.box.width, height: b.box.height, animationDelay: delay(b.box) + "ms" }}
+            onClick={(e) => { if (ready) pickNearest(i, e.clientX, e.clientY + shift); }} />
+        ))}
+        {blocks && blocks.map((b, i) => b.words.map((w, j) => {
+          const r = w.rects[0];
+          const on = info && info.level === "word" && sel.b === i && sel.w === j;
+          return (
+            <button key={i + "-" + j} type="button" ref={i === 0 && j === 0 ? firstWordRef : undefined}
+              className={"sta-word" + (on ? " sel" : "")} tabIndex={ready ? 0 : -1} aria-label={w.text}
+              style={{ left: r.left - 2, top: r.top - 3, width: r.width + 4, height: r.height + 6 }}
+              onClick={() => {
+                if (!ready) return;
+                if (sel && sel.b === i && sel.w === j && sel.level === "word") choose(i, j, "sentence");
+                else choose(i, j, "word");
+              }} />
+          );
+        }))}
+        <svg className="sta-ring" ref={ringRef} aria-hidden="true" />
+      </div>
+      {!reduce && !ready && <div className="sta-beam" aria-hidden="true" />}
+      <div className={"sta-hint" + (ready && !panelOpen ? " on" : "")}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--leo-green)" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" />
+        </svg>
+        <span>Tap a word or a sentence</span>
+        <button type="button" className="sta-x" aria-label="Close" onClick={onClose}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div className={"sta-bar" + (info && !panelOpen ? " on" : "")}>
+        <div className="sta-sel">
+          <i className={info && info.level === "sentence" ? "s" : ""} aria-hidden="true" />
+          <div>
+            <small>{info ? (info.level === "word" ? "WORD" : "SENTENCE") : ""}</small>
+            <b>{info ? "“" + info.text + "”" : ""}</b>
+          </div>
+        </div>
+        <div className="sta-btns">
+          <button type="button" className="sta-btn"
+            onClick={() => { if (sel) choose(sel.b, sel.w, sel.level === "word" ? "sentence" : "word"); }}>
+            {info && info.level === "sentence" ? "Just this word" : "Whole sentence"}
+          </button>
+          <button type="button" ref={goRef} className="sta-btn go" onClick={() => { if (info) onAsk(info.text); }}>Ask Leo</button>
+        </div>
+      </div>
+      <div className="sr-only" aria-live="polite">{live}</div>
+    </div>
+  );
+}
+
+function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext, lessonBodyRef, selectToAsk }) {
   const [buttonState, setButtonState] = useState("idle"); // "idle" | "lit" | "settled"
   // Mounted (DOM present, unstyled) and "on" (class applied, triggers the CSS
   // transition) are deliberately separate — a CSS transition only fires on a
@@ -11760,6 +12150,10 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
   const [focusText, setFocusText] = useState(null);
   const [stampMark, setStampMark] = useState(false);
   const [gated, setGated] = useState(false);
+  // Select to Ask (9 Dec 2026, step B: Speaking only).
+  const [selectOpen, setSelectOpen] = useState(false);
+  const [picked, setPicked] = useState(false);
+  const stampedRef = React.useRef(false);
   // TEMPORARILY SUSPENDED — one-per-lesson gate disabled for development testing; reinstate when billing is live
   // const isSpent = !profile.isPaid && usedThisLesson;
   const isSpent = false;
@@ -11975,6 +12369,9 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
 
   const handleTap = () => {
     console.log('[AskLeo] Panel open triggered');
+    // Select to Ask: on this stage the learner picks the text instead.
+    if (selectToAsk) { setSelectOpen(true); return; }
+    setPicked(false);
     // Ask Leo moment (8 Dec 2026): replaces runPortalAnimation (the
     // depth portal is no longer called; its code is left in place).
     const reduce = typeof window !== "undefined" && window.matchMedia
@@ -12036,6 +12433,24 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
     if (el) el.classList.remove("lesson-receding");
   };
 
+  // Select to Ask: the learner pressed Ask Leo in the selection bar.
+  const openPicked = (text) => {
+    setFocusText(text);
+    setStampMark(!stampedRef.current);
+    stampedRef.current = true;
+    setPicked(true);
+    setGated(isSpent);
+    setPanelOpen(true);
+    setTimeout(() => {
+      if (!profile.isPaid) setUsedThisLesson(true);
+    }, 800);
+  };
+
+  const closeSelect = () => {
+    setSelectOpen(false);
+    requestAnimationFrame(() => { if (btnRef.current) btnRef.current.focus(); });
+  };
+
   const handleDismissComplete = () => {
     setPanelOpen(false);
     setMomentMounted(false);
@@ -12052,6 +12467,7 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
         </button>
       </div>
       {momentMounted && fx && <LeoFocusFx key={fx.id} fx={fx} />}
+      {selectOpen && <SelectToAsk rootRef={lessonBodyRef} panelOpen={panelOpen} onAsk={openPicked} onClose={closeSelect} />}
       {momentMounted && (
         <div className="leo-moment">
           <div className={"leo-flood" + (floodOn ? " on" : "")} />
@@ -12067,7 +12483,7 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
         <AskLeoPanel
           stageId={stageId} stageLabel={stageLabel} bp={bp} profile={profile}
           gated={gated} currentExerciseContext={currentExerciseContext}
-          focusText={focusText} stampMark={stampMark}
+          focusText={focusText} stampMark={stampMark} picked={picked}
           onDismissStart={handleDismissStart}
           onDismiss={handleDismissComplete}
         />
@@ -12076,12 +12492,12 @@ function AskLeoButton({ stageId, stageLabel, bp, profile, currentExerciseContext
   );
 }
 
-function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseContext, focusText, stampMark, onDismissStart, onDismiss }) {
+function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseContext, focusText, stampMark, picked, onDismissStart, onDismiss }) {
   const touchStartY = React.useRef(null);
   const panelRef = React.useRef(null);
   const handRaiseRef = React.useRef(null);
   const [dismissing, setDismissing] = useState(false);
-  const [loading, setLoading] = useState(!gated);
+  const [loading, setLoading] = useState(!gated && !picked);
   const [explanation, setExplanation] = useState(null);
   const [checkQuestion, setCheckQuestion] = useState(null);
   const [prevExplanations, setPrevExplanations] = useState([]);
@@ -12160,7 +12576,8 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
   }
 
   useEffect(() => {
-    if (!gated) fetchExplanation(null);
+    // Select to Ask: a picked text gets no automatic stage explanation.
+    if (!gated && !picked) fetchExplanation(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -12200,9 +12617,15 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
     // a hint, not a claim.
     const studentQuestionLanguage = /[^\x00-\x7F]/.test(q) ? profile.lang : null;
     const prompt = buildContext() +
-      `You just explained: "${explanation}" and asked: "${checkQuestion}"\n` +
-      `The student has just asked their own question: "${q}". Answer it first — CEFR-appropriate length, concrete example first at A1, L1 gloss only if the student's language has a reviewed corpus (one inline bracketed gloss per new term, no standalone L1 sentences). Then return to the check question with a natural linker (So —, Right — so, Now —). Do not use "Now back to the exercise" or any scripted transition. You may not reveal the current exercise item's answer, alsoAccept, or model field in any answer to any student question. If asked directly for the answer, decline warmly in one sentence and pivot to reasoning.\n` +
-      `If the student's question is clearly unrelated to English or this lesson, respond instead with exactly this one sentence: "That's outside what I can help with here — but ask me anything about the English." Then return to the check question the same way as any other answer.\n` +
+      (picked
+        ? `The student picked this text from the lesson screen: "${focusText}"\n`
+        : `You just explained: "${explanation}" and asked: "${checkQuestion}"\n`) +
+      `The student has just asked their own question: "${q}". Answer it first — CEFR-appropriate length, concrete example first at A1, L1 gloss only if the student's language has a reviewed corpus (one inline bracketed gloss per new term, no standalone L1 sentences).` +
+      (picked ? "" : ` Then return to the check question with a natural linker (So —, Right — so, Now —). Do not use "Now back to the exercise" or any scripted transition.`) +
+      ` You may not reveal the current exercise item's answer, alsoAccept, or model field in any answer to any student question. If asked directly for the answer, decline warmly in one sentence and pivot to reasoning.\n` +
+      `If the student's question is clearly unrelated to English or this lesson, respond instead with exactly this one sentence: "That's outside what I can help with here — but ask me anything about the English."` +
+      (picked ? "" : ` Then return to the check question the same way as any other answer.`) +
+      `\n` +
       (studentQuestionLanguage
         ? `The question may be in: ${(LANGS[studentQuestionLanguage] && LANGS[studentQuestionLanguage].english) || studentQuestionLanguage}. Confirm from the text itself before offering any L1 gloss.\n`
         : `The question appears to be in English.\n`) +
@@ -12215,7 +12638,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
 
   return (
     <>
-      <div className={"al-overlay" + (dismissing ? " dismissing" : "")} onClick={dismiss} />
+      <div className={"al-overlay" + (picked ? " al-overlay-clear" : "") + (dismissing ? " dismissing" : "")} onClick={dismiss} />
       <div ref={panelRef} className={"al-panel" + (dismissing ? " dismissing" : "")}
         role="dialog" aria-modal="true" aria-label="Ask Leo" tabIndex={-1}
         onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -12247,8 +12670,9 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
 
               {explanation && phase !== "pivot" && <div className="al-separator al-sep-el" />}
 
-              {phase === "check" && explanation && (
+              {(picked || (phase === "check" && explanation)) && (
                 <>
+                  {!picked && (<>
                   <p className="al-check-q">{checkQuestion}</p>
                   <div className="input-row al-inp-row">
                     <input className="text-input al-inp" placeholder="Type your answer…" value={input}
@@ -12259,6 +12683,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
                   </div>
                   <button className="primary-btn wide al-check-btn-el" onClick={handleCheck} disabled={!input.trim() || loading}
                     style={{ marginTop: "var(--space-3)" }}>Check</button>
+                  </>)}
 
                   <div className="al-hand-raise al-raise" ref={handRaiseRef}>
                     {handRaisePhase === "idle" && (
@@ -12281,7 +12706,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
                     {handRaisePhase === "answered" && (
                       <>
                         <p className="text-leo al-explanation-enter">{handRaiseA}</p>
-                        <button className="al-hand-raise-return"
+                        {!picked && <button className="al-hand-raise-return"
                           onClick={() => {
                             setHandRaisePhase("idle"); setHandRaiseQ(""); setHandRaiseA(null);
                             // The "answered" content (Leo's reply) is taller than the
@@ -12295,7 +12720,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
                             });
                           }}>
                           Back to the question
-                        </button>
+                        </button>}
                       </>
                     )}
                   </div>
@@ -13246,7 +13671,7 @@ function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, acti
         {stage.id === "summary" && section && <SummarySection bp={bp} section={section} vocab={vocabWords} onVocabTap={handleVocabTap} onFinish={finish} />}
       </div>
 
-      <AskLeoButton stageId={stage.id} stageLabel={stage.label} bp={bp} profile={profile} currentExerciseContext={currentExerciseContext} lessonBodyRef={lessonBodyRef} />
+      <AskLeoButton stageId={stage.id} stageLabel={stage.label} bp={bp} profile={profile} currentExerciseContext={currentExerciseContext} lessonBodyRef={lessonBodyRef} selectToAsk={stage.id === "speak"} />
 
       <VocabCardSheet card={vocabCard} lesson={null} onClose={() => setVocabCard(null)}
         onSave={() => vocabCard && leoMemory.saveWord && leoMemory.saveWord(vocabCard.word)}
@@ -15390,6 +15815,43 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .leo-fx-card.ring .leo-fx-ring path{stroke-dashoffset:0; transition:stroke-dashoffset .5s cubic-bezier(.6,0,.3,1);}
 .leo-fx-line{position:fixed; z-index:35; height:4px; border-radius:2px; background:var(--marker-orange); pointer-events:none; transition:left .38s cubic-bezier(.5,0,.2,1), top .38s cubic-bezier(.5,0,.2,1), width .38s ease;}
 .al-focus-quote{margin:0 0 var(--space-3); padding:8px 12px; border-left:4px solid var(--marker-orange); border-radius:0 10px 10px 0; background:var(--accent-light); font-size:15px; line-height:1.5; color:var(--text-primary); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+.sta{position:fixed; inset:0; z-index:35; -webkit-tap-highlight-color:transparent;}
+.sta-layer{position:absolute; inset:0; transition:transform .5s cubic-bezier(.2,.8,.2,1);}
+.sta-scrim{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none;}
+.sta-hole{animation:staHole .3s ease-out both;}
+@keyframes staHole{from{opacity:0;} to{opacity:1;}}
+.sta-edge{position:absolute; border-radius:8px; box-shadow:0 0 0 4px #fff, 0 0 0 5.5px rgba(42,124,111,.45), 0 10px 24px rgba(10,30,26,.22); animation:staEdge .45s ease-out both; cursor:pointer;}
+@keyframes staEdge{from{opacity:0; box-shadow:0 0 0 4px #fff, 0 0 0 14px rgba(42,124,111,.5), 0 10px 24px rgba(10,30,26,.22);} to{opacity:1;}}
+.sta-word{position:absolute; background:transparent; border:0; padding:0; margin:0; border-radius:5px; cursor:pointer; font-size:1px; color:transparent;}
+.sta-word:focus-visible{outline:3px solid #1F5E50; outline-offset:1px;}
+.sta-word.sel{background:rgba(168,96,13,.12);}
+.sta-ring{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none;}
+.sta-ring path{fill:none; stroke-linecap:round; stroke-linejoin:round;}
+.sta-ring .ink{stroke:var(--marker-orange); stroke-width:3.4;}
+.sta-ring .ink2{stroke:var(--marker-orange); stroke-width:1.8; opacity:.6;}
+.sta-ring .nib{fill:var(--marker-orange);}
+.sta-ring .pulse{stroke:var(--marker-orange); stroke-width:3; opacity:0; transform-box:fill-box; transform-origin:center; animation:staPulse .65s ease-out forwards;}
+@keyframes staPulse{from{opacity:.55; transform:scale(1);} to{opacity:0; transform:scale(1.13);}}
+.sta-beam{position:absolute; left:0; right:0; top:0; height:150px; pointer-events:none; opacity:0; background:linear-gradient(180deg, rgba(42,124,111,0), rgba(42,124,111,.16) 70%, rgba(42,124,111,.34)); border-bottom:2.5px solid rgba(120,220,200,.95); animation:staSweep 1s cubic-bezier(.45,.05,.4,1) forwards;}
+@keyframes staSweep{0%{opacity:1; transform:translateY(-150px);} 88%{opacity:1;} 100%{opacity:0; transform:translateY(100vh);}}
+.sta-hint{position:absolute; top:calc(10px + env(safe-area-inset-top, 0px)); left:14px; right:14px; height:56px; background:#fff; border-radius:20px; box-shadow:0 14px 30px -10px rgba(10,30,26,.4); display:flex; align-items:center; gap:12px; padding:0 6px 0 16px; font-size:16px; font-weight:500; color:var(--text-primary); visibility:hidden; opacity:0; transform:translateY(-12px); transition:opacity .35s, transform .35s, visibility 0s .35s;}
+.sta-hint.on{visibility:visible; opacity:1; transform:none; transition:opacity .35s, transform .35s;}
+.sta-hint span{flex:1;}
+.sta-x{appearance:none; border:0; background:#EEF3F1; width:44px; height:44px; border-radius:22px; display:flex; align-items:center; justify-content:center; flex:none; cursor:pointer; color:var(--text-primary);}
+.sta-bar{position:absolute; left:14px; right:14px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); background:#fff; border-radius:24px; box-shadow:0 20px 40px -12px rgba(10,30,26,.5); padding:14px; visibility:hidden; transform:translateY(150%); transition:transform .4s cubic-bezier(.2,.8,.2,1), visibility 0s .4s;}
+.sta-bar.on{visibility:visible; transform:none; transition:transform .4s cubic-bezier(.2,.8,.2,1);}
+.sta-sel{display:flex; align-items:center; gap:12px; padding:0 4px 12px; min-width:0;}
+.sta-sel i{flex:none; width:34px; height:22px; border-radius:11px; border:3px solid var(--marker-orange);}
+.sta-sel i.s{height:28px; border-radius:7px;}
+.sta-sel div{min-width:0;}
+.sta-sel small{display:block; font-size:11px; letter-spacing:.14em; font-weight:700; color:var(--text-secondary);}
+.sta-sel b{display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:17px; font-weight:600; color:var(--text-primary);}
+.sta-btns{display:flex; gap:10px;}
+.sta-btn{appearance:none; flex:1; height:52px; border-radius:16px; font:600 16px 'Inter',-apple-system,sans-serif; cursor:pointer; background:#fff; border:1.5px solid #B9C7C2; color:var(--text-primary);}
+.sta-btn.go{flex:1.1; border:0; background:var(--leo-green); color:#fff;}
+.sta-btn:focus-visible,.sta-x:focus-visible{outline:3px solid #1F5E50; outline-offset:2px;}
+.al-overlay.al-overlay-clear{background:transparent;}
+.sta-reduce *,.sta-reduce{animation:none !important; transition:none !important;}
 @media (prefers-reduced-motion: reduce){
   .lesson-receding{transform:none; filter:none; transition:none;}
   .leo-fx-card,.leo-fx-card.leave,.leo-fx-line{transition:none;}
