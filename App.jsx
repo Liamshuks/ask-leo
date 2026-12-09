@@ -11940,68 +11940,29 @@ function staOutline(g, r0) {
 }
 
 // Hand-drawn feel: the outline traced with a small wobble and a slight overshoot.
-function staJitter(base, L, seed, k) {
-  const N = Math.max(20, Math.round(L / 9));
-  let sd = seed;
-  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const pts = [];
-  for (let i = 0; i <= N; i++) {
-    const t = i / N * 1.07, dd = (t * L) % L;
-    const p = base.getPointAtLength(dd), q = base.getPointAtLength((dd + 1) % L);
-    const tx = q.x - p.x, ty = q.y - p.y, m = Math.hypot(tx, ty) || 1;
-    const off = (t * 3.6 + (rnd() - 0.5) * 1.8) * k;
-    pts.push([p.x + ty / m * off, p.y - tx / m * off]);
-  }
-  let d = "M" + pts[0][0] + " " + pts[0][1];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    d += "C" + (p1[0] + (p2[0] - p0[0]) / 6) + " " + (p1[1] + (p2[1] - p0[1]) / 6) + " "
-      + (p2[0] - (p3[0] - p1[0]) / 6) + " " + (p2[1] - (p3[1] - p1[1]) / 6) + " " + p2[0] + " " + p2[1];
-  }
-  return d;
-}
-
-// Leo's orange marker draws the ring (reduced motion: already drawn).
+// Leo's orange marker draws the ring: one clean outline, no sketch effect
+// (owner ruling 9 Dec ~14:22: "just an orange circle around the word").
+// Reduced motion: shown complete at once.
 function staDrawRing(svg, rects, level, reduce, rafRef) {
   cancelAnimationFrame(rafRef.current);
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   if (!rects || !rects.length) return;
   const ns = "http://www.w3.org/2000/svg";
   const g = staLines(rects, level === "word" ? 6 : 9);
-  const base = document.createElementNS(ns, "path");
-  base.setAttribute("d", staOutline(g, level === "word" ? 99 : 15));
-  svg.appendChild(base);
-  const L = base.getTotalLength();
-  const x0 = Math.min(...g.map((a) => a.l));
-  const seed = Math.round(x0 * 7 + g[0].t * 13 + (Math.max(...g.map((a) => a.r)) - x0)) || 7;
-  const d1 = staJitter(base, L, seed, 1), d2 = staJitter(base, L, seed + 99, -1.3);
-  svg.removeChild(base);
-  const grp = document.createElementNS(ns, "g");
-  const p2 = document.createElementNS(ns, "path"); p2.setAttribute("class", "ink2"); p2.setAttribute("d", d2);
-  const p1 = document.createElementNS(ns, "path"); p1.setAttribute("class", "ink"); p1.setAttribute("d", d1);
-  grp.appendChild(p2); grp.appendChild(p1); svg.appendChild(grp);
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("class", "ink");
+  path.setAttribute("d", staOutline(g, level === "word" ? 99 : 15));
+  svg.appendChild(path);
   if (reduce) return;
-  const nib = document.createElementNS(ns, "circle");
-  nib.setAttribute("class", "nib"); nib.setAttribute("r", "5"); nib.setAttribute("cx", "-30"); nib.setAttribute("cy", "-30");
-  svg.appendChild(nib);
-  const L1 = p1.getTotalLength(), L2 = p2.getTotalLength();
-  p1.style.strokeDasharray = L1; p1.style.strokeDashoffset = L1;
-  p2.style.strokeDasharray = L2; p2.style.strokeDashoffset = L2;
-  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const dur = Math.min(1150, Math.max(560, L1 * 2.2)), t0 = performance.now();
+  const L = path.getTotalLength();
+  path.style.strokeDasharray = L; path.style.strokeDashoffset = L;
+  const ease = (x) => 1 - Math.pow(1 - x, 3);
+  const dur = Math.min(480, Math.max(240, L * 0.85)), t0 = performance.now();
   const step = (now) => {
-    const t = Math.min(1, (now - t0) / dur), e = ease(t);
-    p1.style.strokeDashoffset = L1 * (1 - e);
-    const t2 = Math.min(1, Math.max(0, (now - t0 - dur * 0.2) / (dur * 0.85)));
-    p2.style.strokeDashoffset = L2 * (1 - ease(t2));
-    const pt = p1.getPointAtLength(e * L1);
-    nib.setAttribute("cx", pt.x); nib.setAttribute("cy", pt.y);
+    const t = Math.min(1, (now - t0) / dur);
+    path.style.strokeDashoffset = L * (1 - ease(t));
     if (t < 1) { rafRef.current = requestAnimationFrame(step); return; }
-    nib.remove();
-    p1.style.strokeDasharray = "none"; p2.style.strokeDasharray = "none";
-    const c = p1.cloneNode();
-    c.removeAttribute("style"); c.setAttribute("class", "pulse");
-    grp.appendChild(c);
+    path.style.strokeDasharray = "none";
   };
   rafRef.current = requestAnimationFrame(step);
 }
@@ -15994,8 +15955,9 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 @keyframes staGlow{from{box-shadow:0 12px 26px -10px rgba(10,30,26,.45), inset 0 0 0 2.5px rgba(42,124,111,.95), inset 0 0 18px rgba(42,124,111,.35);} to{box-shadow:0 12px 26px -10px rgba(10,30,26,.45), inset 0 0 0 1.5px rgba(42,124,111,.28), inset 0 0 0 rgba(42,124,111,0);}}
 .sta-sline{position:absolute; background:transparent; border:0; padding:0; margin:0; cursor:pointer; border-radius:8px;}
 .sta-sline:focus{outline:none;}
-.sta-sbox{fill:none; stroke:rgba(42,124,111,.75); stroke-width:2; stroke-dasharray:5 4; opacity:0; transition:opacity .4s ease-out;}
-.sta-lit .sta-sbox{opacity:1;}
+.sta-sbox{fill:rgba(42,124,111,0); stroke:rgba(42,124,111,0); stroke-width:1.5; rx:8; transition:stroke .6s ease-out, fill .4s ease-out;}
+.sta-lit .sta-sbox{fill:rgba(42,124,111,.12); stroke:rgba(42,124,111,.85);}
+.sta-sbox:hover,.sta-sbox.focus{fill:rgba(42,124,111,.2) !important;}
 .sta-sbox.focus{stroke:#1F5E50; stroke-width:3; stroke-dasharray:none;}
 .sta-sq{position:absolute; background:transparent; border:1.5px solid rgba(42,124,111,.7); border-radius:8px; padding:0; margin:0; cursor:pointer; font-size:1px; color:transparent; opacity:0; transition:opacity .5s ease-out, background-color .2s;}
 .sta-lit .sta-sq{opacity:1;}
@@ -16006,11 +15968,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .sta-skip .sta-card{animation:none !important;}
 .sta-ring{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none;}
 .sta-ring path{fill:none; stroke-linecap:round; stroke-linejoin:round;}
-.sta-ring .ink{stroke:var(--marker-orange); stroke-width:3.4;}
-.sta-ring .ink2{stroke:var(--marker-orange); stroke-width:1.8; opacity:.6;}
-.sta-ring .nib{fill:var(--marker-orange);}
-.sta-ring .pulse{stroke:var(--marker-orange); stroke-width:3; opacity:0; transform-box:fill-box; transform-origin:center; animation:staPulse .65s ease-out forwards;}
-@keyframes staPulse{from{opacity:.55; transform:scale(1);} to{opacity:0; transform:scale(1.13);}}
+.sta-ring .ink{stroke:var(--marker-orange); stroke-width:3;}
 .sta-beam{position:absolute; left:0; right:0; height:96px; pointer-events:none; background:linear-gradient(180deg, rgba(42,124,111,0), rgba(42,124,111,.3)); will-change:transform;}
 .sta-beam::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:linear-gradient(90deg, rgba(216,255,244,0), #D8FFF4 15%, #fff 50%, #D8FFF4 85%, rgba(216,255,244,0)); box-shadow:0 0 14px 3px rgba(42,124,111,.55);}
 .sta-hint{position:absolute; left:0; right:0; background:#fff; box-shadow:0 1px 0 var(--divider), 0 8px 20px -12px rgba(10,30,26,.4); display:flex; justify-content:center;}
