@@ -4673,18 +4673,16 @@ function buildUnitContext(unitRecord, lessonInUnit, store) {
 // ═══ PLACEMENT → ENTRY UNIT MAPPING (§E.4, §E.5) ═══
 // Pure lookup table. Score thresholds from §E.4 — starting values,
 // Genesis will confirm finals once placement scoring defect is resolved.
-function placementToEntryUnit(grammarScore, vocabScore) {
-  // grammarScore and vocabScore are normalised 0–1 or band strings.
-  // The caller passes the LOWER of the grammar and vocabulary band scores as the first argument.
-  const g = typeof grammarScore === "number" ? grammarScore : 0;
-  // A1-low: cannot produce "be" reliably → Unit 1
-  if (g < 0.3) return 1;
-  // A2 band → Unit 23, the first A2 unit (continuous numbering across levels)
-  if (g < 0.5) return 23;
-  // B1 band → Unit 45, the first B1 unit
-  if (g < 0.7) return 45;
-  // B2 band and above → Unit 67, the first B1+ unit (there are no B2 or C1 units yet)
-  return 67;
+// First unit of each CEFR level (owner ruling, 9 Dec 2026 16:12/16:14 — supersedes
+// the 5 Dec ruling that capped a B2-or-above placement result at Unit 67; Units
+// 89-132 now exist, so B2 and C1 each get their own first unit).
+const LEVEL_ENTRY_UNIT = { A1: 1, A2: 23, B1: 45, B2: 89, C1: 111 };
+function placementToEntryUnit(grammarBand, vocabBand) {
+  // Enter at the first unit of the LOWER of the two CEFR bands.
+  const g = CEFR_RANK[grammarBand] !== undefined ? CEFR_RANK[grammarBand] : 0;
+  const v = CEFR_RANK[vocabBand] !== undefined ? CEFR_RANK[vocabBand] : 0;
+  const lowerBand = CEFR_ORDER[Math.min(g, v)];
+  return LEVEL_ENTRY_UNIT[lowerBand] || 1;
 }
 
 // Mark skipped units and their vocabulary as "assumed known" (§E.3).
@@ -14786,11 +14784,10 @@ export default function App() {
                Map each band to a score inside placementToEntryUnit's brackets and enter
                by the LOWER of the grammar and vocabulary bands:
                A1 -> Unit 1, A2 -> Unit 23, B1 -> Unit 45, B2 and above -> Unit 67. */
-            const GRAMMAR_BAND_SCORE = { A1: 0, A2: 0.4, B1: 0.6, B2: 0.8, C1: 0.8 };
-            const grammarScore = (r && GRAMMAR_BAND_SCORE[r.grammar] !== undefined) ? GRAMMAR_BAND_SCORE[r.grammar] : 0;
-            const vocabScore = (r && GRAMMAR_BAND_SCORE[r.vocab] !== undefined) ? GRAMMAR_BAND_SCORE[r.vocab] : 0;
-            const entryUnit = placementToEntryUnit(Math.min(grammarScore, vocabScore), vocabScore);
-            console.log(`[Placement] grammar=${grammarScore}, vocab=${vocabScore} → entry Unit ${entryUnit}`);
+            const grammarBand = (r && CEFR_RANK[r.grammar] !== undefined) ? r.grammar : "A1";
+            const vocabBand = (r && CEFR_RANK[r.vocab] !== undefined) ? r.vocab : "A1";
+            const entryUnit = placementToEntryUnit(grammarBand, vocabBand);
+            console.log(`[Placement] grammar=${grammarBand}, vocab=${vocabBand} → entry Unit ${entryUnit}`);
             setMemoryStore((prev) => {
               const updated = applyPlacementEntry(prev, entryUnit);
               saveMemoryStore(updated, prev);
