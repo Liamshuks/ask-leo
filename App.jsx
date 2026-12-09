@@ -4681,18 +4681,16 @@ function buildUnitContext(unitRecord, lessonInUnit, store) {
 // ═══ PLACEMENT → ENTRY UNIT MAPPING (§E.4, §E.5) ═══
 // Pure lookup table. Score thresholds from §E.4 — starting values,
 // Genesis will confirm finals once placement scoring defect is resolved.
-function placementToEntryUnit(grammarScore, vocabScore) {
-  // grammarScore and vocabScore are normalised 0–1 or band strings.
-  // Use grammar as primary signal, vocab as tiebreaker.
-  const g = typeof grammarScore === "number" ? grammarScore : 0;
-  // A1-low: cannot produce "be" reliably → Unit 1
-  if (g < 0.3) return 1;
-  // Early A1: can handle be, possessives, simple nouns → Unit 5
-  if (g < 0.5) return 5;
-  // Mid A1: present simple productive, daily vocabulary → Unit 9
-  if (g < 0.7) return 9;
-  // Late A1: present simple, can, basic past → Unit 15
-  return 15;
+// First unit of each CEFR level (owner ruling, 9 Dec 2026 16:12/16:14 — supersedes
+// the 5 Dec ruling that capped a B2-or-above placement result at Unit 67; Units
+// 89-132 now exist, so B2 and C1 each get their own first unit).
+const LEVEL_ENTRY_UNIT = { A1: 1, A2: 23, B1: 45, B2: 89, C1: 111 };
+function placementToEntryUnit(grammarBand, vocabBand) {
+  // Enter at the first unit of the LOWER of the two CEFR bands.
+  const g = CEFR_RANK[grammarBand] !== undefined ? CEFR_RANK[grammarBand] : 0;
+  const v = CEFR_RANK[vocabBand] !== undefined ? CEFR_RANK[vocabBand] : 0;
+  const lowerBand = CEFR_ORDER[Math.min(g, v)];
+  return LEVEL_ENTRY_UNIT[lowerBand] || 1;
 }
 
 // Mark skipped units and their vocabulary as "assumed known" (§E.3).
@@ -4766,8 +4764,14 @@ function memBumpWordMastery(store, term, ok, date) {
   const key = (term || "").trim().toLowerCase();
   if (!key) return store;
   const cur = store.wordMastery[key] || { stage: "new", correctStreak: 0, timesSeen: 0, lastSeen: null };
-  const timesSeen = cur.timesSeen + 1;
-  const correctStreak = ok ? cur.correctStreak + 1 : 0;
+  // Fix: an "assumed" entry (placement entry, applyPlacementEntry) has no
+  // timesSeen/correctStreak at all — cur.timesSeen + 1 was undefined + 1 = NaN
+  // the first time such a word was practised, and the stage lookup then failed
+  // too (MASTERY_STAGES[NaN] = undefined), silently dropping the word out of
+  // every mastery bucket (Home stats, Progress, AI recycle lists) with no error
+  // shown. Missing counts now start at 0, same as a brand-new word's first practice.
+  const timesSeen = (cur.timesSeen || 0) + 1;
+  const correctStreak = ok ? (cur.correctStreak || 0) + 1 : 0;
   const stage = MASTERY_STAGES[Math.min(correctStreak, 4)] === "new" ? (timesSeen > 0 ? "seen" : "new") : MASTERY_STAGES[Math.min(correctStreak, 4)];
   return { ...store, wordMastery: { ...store.wordMastery, [key]: { stage, correctStreak, timesSeen, lastSeen: date } } };
 }
@@ -15123,7 +15127,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
             Principle a new string ships in English until a reviewer holding
             the specification has passed it in the named variety. */}
         <p className="text-supporting" style={{ marginTop: "var(--space-3)" }}>
-          Right now I teach at one level, so today's lesson is the same for everyone. Your choice is a start, not a test. When I teach every level, I will change your lessons to fit you.
+          Choose your level, or let me help you find it. Either way, you start at the first unit of that level.
         </p>
 
         <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
@@ -15573,6 +15577,21 @@ export default function App() {
              onboarding regardless of placementDone, so this order is safe
              whether or not React batches the two updates together. */
           if (!wantsPlacement) await saveKey("esl-placement", { skipped: true, selfReported: p.level });
+          // B3: a self-chosen level now sets the entry unit too, same as the
+          // test path (PLACEMENT-001 v3) — but ONLY for a learner who has never
+          // completed a lesson. lessonsCompleted is a lifetime counter, never
+          // reset by "Set up Leo again" (onStartOver), which renders this same
+          // onDone handler for an EXISTING learner redoing onboarding. Without
+          // this guard, redoing onboarding would silently overwrite an existing
+          // learner's curriculum position and mark intervening units "assumed".
+          if (!wantsPlacement && p.level && LEVEL_ENTRY_UNIT[p.level] !== undefined && memoryStore.lessonsCompleted === 0) {
+            const entryUnit = LEVEL_ENTRY_UNIT[p.level];
+            setMemoryStore((prev) => {
+              const updated = applyPlacementEntry(prev, entryUnit);
+              saveMemoryStore(updated, prev);
+              return updated;
+            });
+          }
           await saveKey("esl-profile", p);
           if (currentStudentId) scheduleMemoryPush(currentStudentId);
           setPlacementDone(!wantsPlacement);
@@ -15616,14 +15635,13 @@ export default function App() {
             // ═══ PLACEMENT → ENTRY UNIT (Phase 3, Part B) ═══
             // Map the placement score to an entry unit and set the sequencer state.
             /* F-008: computeResults returns CEFR band strings, not a sections object.
-               Map the grammar band to a score inside placementToEntryUnit's brackets:
-               A1 -> Unit 1, A2 -> Unit 5, B1 -> Unit 9, B2 and above -> Unit 15.
-               Vocabulary does not influence the entry unit. */
-            const GRAMMAR_BAND_SCORE = { A1: 0, A2: 0.4, B1: 0.6, B2: 0.8, C1: 0.8 };
-            const grammarScore = (r && GRAMMAR_BAND_SCORE[r.grammar] !== undefined) ? GRAMMAR_BAND_SCORE[r.grammar] : 0;
-            const vocabScore = 0;
-            const entryUnit = placementToEntryUnit(grammarScore, vocabScore);
-            console.log(`[Placement] grammar=${grammarScore}, vocab=${vocabScore} → entry Unit ${entryUnit}`);
+               Map each band to a score inside placementToEntryUnit's brackets and enter
+               by the LOWER of the grammar and vocabulary bands:
+               A1 -> Unit 1, A2 -> Unit 23, B1 -> Unit 45, B2 and above -> Unit 67. */
+            const grammarBand = (r && CEFR_RANK[r.grammar] !== undefined) ? r.grammar : "A1";
+            const vocabBand = (r && CEFR_RANK[r.vocab] !== undefined) ? r.vocab : "A1";
+            const entryUnit = placementToEntryUnit(grammarBand, vocabBand);
+            console.log(`[Placement] grammar=${grammarBand}, vocab=${vocabBand} → entry Unit ${entryUnit}`);
             setMemoryStore((prev) => {
               const updated = applyPlacementEntry(prev, entryUnit);
               saveMemoryStore(updated, prev);
