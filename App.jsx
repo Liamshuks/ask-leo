@@ -14738,6 +14738,21 @@ export default function App() {
              onboarding regardless of placementDone, so this order is safe
              whether or not React batches the two updates together. */
           if (!wantsPlacement) await saveKey("esl-placement", { skipped: true, selfReported: p.level });
+          // B3: a self-chosen level now sets the entry unit too, same as the
+          // test path (PLACEMENT-001 v3) — but ONLY for a learner who has never
+          // completed a lesson. lessonsCompleted is a lifetime counter, never
+          // reset by "Set up Leo again" (onStartOver), which renders this same
+          // onDone handler for an EXISTING learner redoing onboarding. Without
+          // this guard, redoing onboarding would silently overwrite an existing
+          // learner's curriculum position and mark intervening units "assumed".
+          if (!wantsPlacement && p.level && LEVEL_ENTRY_UNIT[p.level] !== undefined && memoryStore.lessonsCompleted === 0) {
+            const entryUnit = LEVEL_ENTRY_UNIT[p.level];
+            setMemoryStore((prev) => {
+              const updated = applyPlacementEntry(prev, entryUnit);
+              saveMemoryStore(updated, prev);
+              return updated;
+            });
+          }
           await saveKey("esl-profile", p);
           if (currentStudentId) scheduleMemoryPush(currentStudentId);
           setPlacementDone(!wantsPlacement);
