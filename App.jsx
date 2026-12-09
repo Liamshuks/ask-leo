@@ -4758,8 +4758,14 @@ function memBumpWordMastery(store, term, ok, date) {
   const key = (term || "").trim().toLowerCase();
   if (!key) return store;
   const cur = store.wordMastery[key] || { stage: "new", correctStreak: 0, timesSeen: 0, lastSeen: null };
-  const timesSeen = cur.timesSeen + 1;
-  const correctStreak = ok ? cur.correctStreak + 1 : 0;
+  // Fix: an "assumed" entry (placement entry, applyPlacementEntry) has no
+  // timesSeen/correctStreak at all — cur.timesSeen + 1 was undefined + 1 = NaN
+  // the first time such a word was practised, and the stage lookup then failed
+  // too (MASTERY_STAGES[NaN] = undefined), silently dropping the word out of
+  // every mastery bucket (Home stats, Progress, AI recycle lists) with no error
+  // shown. Missing counts now start at 0, same as a brand-new word's first practice.
+  const timesSeen = (cur.timesSeen || 0) + 1;
+  const correctStreak = ok ? (cur.correctStreak || 0) + 1 : 0;
   const stage = MASTERY_STAGES[Math.min(correctStreak, 4)] === "new" ? (timesSeen > 0 ? "seen" : "new") : MASTERY_STAGES[Math.min(correctStreak, 4)];
   return { ...store, wordMastery: { ...store.wordMastery, [key]: { stage, correctStreak, timesSeen, lastSeen: date } } };
 }
