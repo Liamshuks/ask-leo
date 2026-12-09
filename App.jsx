@@ -39,6 +39,8 @@ const LANGS = {
   sv: { native: "Svenska", english: "Swedish", hello: "Hej" },
   ja: { native: "日本語", english: "Japanese", hello: "こんにちは" },
   ko: { native: "한국어", english: "Korean", hello: "안녕하세요" },
+  tr: { native: "Türkçe", english: "Turkish", hello: "Merhaba" },
+  fil: { native: "Filipino (Tagalog)", english: "Filipino (Tagalog)", hello: "Kumusta" },
 };
 
 const LEVELS = [
@@ -3906,6 +3908,7 @@ const _MOCK_INTENT_HANDLERS = {
     return J({ questions: terms.map((t) => ({ word: t, stem: `Which sentence uses "${t}" correctly?`, options: [`This is a natural, correct use of "${t}".`, ...distractorPhrasings.map((d) => `This use of "${t}" ${d}.`)], answer: `This is a natural, correct use of "${t}".`, note: `Well done — that's a natural way to use "${t}".` })) });
   },
   speaking_reply: (p) => _mockSpeakingReply(p),
+  vocab_gloss: () => JSON.stringify({ gloss: "[mock translation]" }),
   vocab_card: (p) => {
     const word = _mockPick(p, /tapped on the word "([^"]+)"/);
     const scen = _mockPick(p, /lesson about "([^"]+)"/);
@@ -6069,14 +6072,31 @@ function VocabText({ text, vocab = [], onTap }) {
 }
 
 // Bottom-sheet vocabulary card — slides up over the lesson content.
-function VocabCardSheet({ card, lesson, onClose, onSave, isSaved }) {
+function VocabCardSheet({ card, lesson, onClose, onSave, isSaved, lang, variety }) {
   /* Same fix as GrammarBoardSheet, same reason: this sheet shares the
      identical vocab-overlay mechanism and would show the identical
      scroll-trap symptom on a real phone. Hook runs before the early
      return, per React's rules — active only while a card is showing. */
   useBodyScrollLock(!!card);
+  /* L1-A: an on-request word gloss. Nothing is requested until the learner
+     taps the button; the result lives only in this state (no storage). */
+  const [gloss, setGloss] = useState(null); // { word, status: "loading" | "done" | "failed", text }
   if (!card) return null;
   const { word, data, loading } = card;
+  const glossNow = gloss && gloss.word === word ? gloss : null;
+  const showGloss = () => {
+    if (!lang || !LANGS[lang] || !data) return;
+    setGloss({ word, status: "loading", text: "" });
+    askClaude(
+      `You are translating one English word for an adult English learner whose first language is ${LANGS[lang].english}${variety ? ` (spoken variety: ${variety})` : ""}. Word: "${word}". Meaning in this lesson: "${data.definition || ""}". Respond ONLY with JSON, no fences: {"gloss":"the word, or a short phrase of at most four words, in ${LANGS[lang].english}"}. One word or short phrase only: no sentences, no examples, no explanation, no English.`,
+      { intent: "vocab_gloss" })
+      .then((raw) => {
+        const g = parseJSON(raw);
+        const text = g && typeof g.gloss === "string" ? g.gloss.trim() : "";
+        setGloss({ word, status: text ? "done" : "failed", text });
+      })
+      .catch(() => setGloss({ word, status: "failed", text: "" }));
+  };
   const isTarget = lesson && lesson.useWord && lesson.useWord.word.toLowerCase() === word.toLowerCase();
   return (
     <div className="vocab-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Vocabulary card for ${word}`}>
@@ -6099,6 +6119,23 @@ function VocabCardSheet({ card, lesson, onClose, onSave, isSaved }) {
           {data && !loading && (
             <>
               <p className="vocab-def">{data.definition}</p>
+
+              {lang && LANGS[lang] && !(glossNow && glossNow.status === "failed") && (
+                <div className="vocab-gloss">
+                  {glossNow && glossNow.status === "done" ? (
+                    <>
+                      <p className="vocab-gloss-text" lang={lang === "zh" ? "zh-Hans" : lang}>{glossNow.text}</p>
+                      <p className="text-supporting vocab-gloss-label">Automatic translation</p>
+                    </>
+                  ) : (
+                    <button type="button" className="ghost-btn vocab-gloss-btn" onClick={showGloss}
+                      disabled={!!glossNow && glossNow.status === "loading"}
+                      aria-busy={!!glossNow && glossNow.status === "loading"}>
+                      Show in {LANGS[lang].native}
+                    </button>
+                  )}
+                </div>
+              )}
 
               <div className="vocab-section">
                 <p className="vocab-section-title">Examples</p>
@@ -12780,7 +12817,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
       (picked
         ? `The student picked this text from the lesson screen: "${focusText}"\n`
         : `You just explained: "${explanation}" and asked: "${checkQuestion}"\n`) +
-      `The student has just asked their own question: "${q}". Answer it first — CEFR-appropriate length, concrete example first at A1, L1 gloss only if the student's language has a reviewed corpus (one inline bracketed gloss per new term, no standalone L1 sentences).` +
+      `The student has just asked their own question: "${q}". Answer it first — CEFR-appropriate length, concrete example first at A1. Give a translation into the student's first language ONLY if the student asks what a word means: a single word or short phrase in brackets, marked "(automatic translation)"; never full sentences or instructions in that language.` +
       (picked ? "" : ` Then return to the check question with a natural linker (So —, Right — so, Now —). Do not use "Now back to the exercise" or any scripted transition.`) +
       ` You may not reveal the current exercise item's answer, alsoAccept, or model field in any answer to any student question. If asked directly for the answer, decline warmly in one sentence and pivot to reasoning.\n` +
       `If the student's question is clearly unrelated to English or this lesson, respond instead with exactly this one sentence: "That's outside what I can help with here — but ask me anything about the English."` +
@@ -13834,6 +13871,8 @@ function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, acti
       <AskLeoButton stageId={stage.id} stageLabel={stage.label} bp={bp} profile={profile} currentExerciseContext={currentExerciseContext} lessonBodyRef={lessonBodyRef} selectToAsk={true} />
 
       <VocabCardSheet card={vocabCard} lesson={null} onClose={() => setVocabCard(null)}
+        lang={profile.lang}
+        variety={profile.spokenVariety ? ((CHINESE_SPOKEN.find(([k]) => k === profile.spokenVariety) || [])[1] || null) : null}
         onSave={() => vocabCard && leoMemory.saveWord && leoMemory.saveWord(vocabCard.word)}
         isSaved={vocabCard ? isSaved(vocabCard.word) : false} />
     </div>
@@ -13889,7 +13928,7 @@ STRICT TOPIC RULE: You ONLY help with the English language — grammar, vocabula
 
 If the student asks about ANYTHING that is not about learning English (for example maths, history, coding, news, personal advice, homework in other subjects, medical or legal questions, general knowledge), you must politely refuse in simple English and gently steer them back — say you can only help with English, and give an example of an English question they could ask instead. Never answer the off-topic question, even partly. When you refuse for this reason, begin your reply with the exact token ${OFF_TOPIC_MARK} before any other text. Use this token ONLY when refusing an off-topic question — never in any other reply.
 
-STYLE: Reply in clear, simple English suitable for their level. Keep answers focused and not too long. Use short examples. You may give a one-word translation into ${LANGS[profile.lang].english} in brackets ONLY if it helps them understand a hard word. Be encouraging.`;
+STYLE: Reply in clear, simple English suitable for their level. Keep answers focused and not too long. Use short examples. Give a translation into ${LANGS[profile.lang].english} ONLY when the student asks what a word means: a single word or short phrase in brackets, marked "(automatic translation)". Never write full sentences, instructions or your own replies in that language. Write in English only. The only exception is a bracketed single word or short phrase in the student's first language, marked (automatic translation), when they ask what something means. Never greet, encourage or explain in their first language. Be encouraging.`;
 
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -16387,6 +16426,9 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .vocab-ipa{font-family:'Inter',sans-serif; font-size:15px; color:var(--text-primary); opacity:.7; font-style:italic;}
 .vocab-chip{font-size:12px; font-weight:700; background:var(--accent-light); color:var(--text-primary); border-radius:20px; padding:3px 10px; text-transform:uppercase; letter-spacing:.5px;}
 .vocab-chip-cefr{background:var(--color-warning); color:#fff;}
+.vocab-gloss{margin:0 0 18px;}
+.vocab-gloss-text{font-size:18px; font-weight:500; line-height:1.4; color:var(--text-primary); margin:0;}
+.vocab-gloss-label{color:var(--text-secondary); margin:2px 0 0;}
 .vocab-def{font-size:17px; line-height:1.55; color:var(--text-primary); margin:0 0 18px; font-family:'Inter',sans-serif;}
 .vocab-section{margin-bottom:18px;}
 .vocab-section-title{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin:0 0 8px;}
