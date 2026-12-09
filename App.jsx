@@ -12061,7 +12061,7 @@ function SelectToAsk({ rootRef, panelOpen, onAsk, onClose }) {
   useEffect(() => {
     if (!ready) return;
     if (firstRef.current) firstRef.current.focus({ preventScroll: true });
-    say("Tap a word or a sentence");
+    say("Tap a word you want Leo to look at. Tap it again for the whole sentence.");
   }, [ready]);
 
   const close = () => {
@@ -12088,7 +12088,13 @@ function SelectToAsk({ rootRef, panelOpen, onAsk, onClose }) {
     return s ? { level: "sentence", text: s.text, rects: s.words.flatMap((i) => b.words[i].rects) } : null;
   })();
 
+  // Owner ruling (9 Dec ~14:49): tap the current word again to widen it
+  // to its sentence; a different word always starts a fresh word pick.
   const chooseWord = (bi, wi) => {
+    if (sel && sel.level === "word" && sel.b === bi && sel.w === wi) {
+      chooseSentence(bi, blocks[bi].words[wi].s);
+      return;
+    }
     finishScan();
     setSel({ b: bi, w: wi, level: "word" });
     say("Word selected: " + blocks[bi].words[wi].text);
@@ -12110,6 +12116,25 @@ function SelectToAsk({ rootRef, panelOpen, onAsk, onClose }) {
       if (d < bestD) { bestD = d; best = si; }
     }));
     chooseSentence(bi, best);
+  };
+
+  // A tap outside every card (between blocks, or just past a sentence's
+  // edge): pick the nearest sentence across the whole screen if it is
+  // close enough (owner ruling 9 Dec ~14:49), otherwise do nothing.
+  const STA_NEAR_MISS_PX = 42;
+  const onLayerClick = (e) => {
+    if (e.target !== e.currentTarget || !ready || !blocks) return;
+    const x = e.clientX, y = e.clientY + shift;
+    let best = null, bestD = Infinity;
+    blocks.forEach((b, bi) => b.sentences.forEach((s, si) => {
+      const rs = s.words.flatMap((i) => b.words[i].rects);
+      const left = Math.min(...rs.map((r) => r.left)), right = Math.max(...rs.map((r) => r.right));
+      const top = Math.min(...rs.map((r) => r.top)), bottom = Math.max(...rs.map((r) => r.bottom));
+      const dx = Math.max(left - x, 0, x - right), dy = Math.max(top - y, 0, y - bottom);
+      const d = Math.hypot(dx, dy);
+      if (d < bestD) { bestD = d; best = { bi, si }; }
+    }));
+    if (best && bestD <= STA_NEAR_MISS_PX) chooseSentence(best.bi, best.si);
   };
 
   // A tap below the line during the sweep: finish the sweep, then treat the
@@ -12171,7 +12196,7 @@ function SelectToAsk({ rootRef, panelOpen, onAsk, onClose }) {
       role="dialog" aria-modal="true" aria-label="Ask Leo"
       onPointerDown={onRootPointerDown} onClick={onRootClick}>
       <div className="sta-reveal" ref={revealRef}>
-        <div className="sta-layer" style={shift ? { transform: "translateY(" + -shift + "px)" } : undefined}>
+        <div className="sta-layer" style={shift ? { transform: "translateY(" + -shift + "px)" } : undefined} onClick={onLayerClick}>
           <svg className="sta-scrim" aria-hidden="true">
             <defs>
               <mask id="sta-mask" maskUnits="userSpaceOnUse" x="0" y={-vh} width="100%" height={vh * 3}>
@@ -12218,7 +12243,8 @@ function SelectToAsk({ rootRef, panelOpen, onAsk, onClose }) {
                     tabIndex={ready ? 0 : -1} aria-label={w.text}
                     style={{ left: w.sq.left, top: w.sq.top, width: w.sq.width, height: w.sq.height,
                       transitionDelay: (at(r.top + r.height / 2) + 60 + Math.round(220 * Math.max(0, Math.min(1, (r.left + r.width / 2) / vw)))) + "ms" }}
-                    onClick={() => chooseWord(i, wi)} />
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseWord(i, wi); } }}
+                  onClick={() => chooseWord(i, wi)} />
                 );
               })}
             </React.Fragment>
@@ -12234,7 +12260,7 @@ function SelectToAsk({ rootRef, panelOpen, onAsk, onClose }) {
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--leo-green)" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10" />
           </svg>
-          <span>Tap a word or a sentence</span>
+          <span>Tap a word. Tap again for the sentence.</span>
           <button type="button" className="sta-x" aria-label="Close" onClick={close}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
           </button>
