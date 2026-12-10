@@ -6095,7 +6095,10 @@ function VocabCardSheet({ card, lesson, onClose, onSave, isSaved, lang, variety 
         const text = g && typeof g.gloss === "string" ? g.gloss.trim() : "";
         setGloss({ word, status: text ? "done" : "failed", text });
       })
-      .catch(() => setGloss({ word, status: "failed", text: "" }));
+      // A2.3 (owner-approved 2026-12-10): a failed lookup clears back to
+      // "never tapped" rather than a sticky failed state that hides the
+      // button — the button reappearing IS the retry path, no new wording needed.
+      .catch(() => setGloss(null));
   };
   const isTarget = lesson && lesson.useWord && lesson.useWord.word.toLowerCase() === word.toLowerCase();
   return (
@@ -12702,6 +12705,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
   const [turn, setTurn] = useState(0);
   const [phase, setPhase] = useState("check");
   const [confirmLine, setConfirmLine] = useState(null);
+  const [checkError, setCheckError] = useState(null); // A2.2b: calm retry line on a failed Check call
   const [handRaisePhase, setHandRaisePhase] = useState("idle"); // "idle" | "loading" | "answered"
   const [handRaiseQ, setHandRaiseQ] = useState("");
   const [handRaiseA, setHandRaiseA] = useState(null);
@@ -12751,25 +12755,37 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
 
   async function fetchExplanation(wrongAttempt) {
     setLoading(true);
-    const prompt = buildContext() +
-      (prevExplanations.length
-        ? `You have already explained this ${prevExplanations.length} time(s) this visit: ${prevExplanations.map((e, i) => `(${i + 1}) ${e}`).join(" ")}\n`
-        : "") +
-      (wrongAttempt
-        ? `The student just answered your check question with: "${wrongAttempt}" — this did not show understanding. Explain from a genuinely different angle than before; do not repeat yourself.\n`
-        : "") +
-      `Write ONE short, warm explanation (2-3 sentences) of what this stage of the lesson is about and why it matters right now — as if you walked over to their desk and said one thing quietly. Then write ONE short question of your own that checks whether they understood, answerable in a word or short phrase.\n` +
-      `Your check question must be specific to this item — never "Does that make sense?" (prohibited: polite yes/no, tells you nothing), never a restatement of the exercise. The check question tests whether the student understood your explanation by asking them to apply the concept to a concrete example different from the current item.\n` +
-      `At A1, your entire response — explanation plus check question — must fit within 3 sentences of maximum 20 words each. If you cannot explain the concept and ask the check question within that envelope, cut the explanation, not the check question. Shorter is always better at A1.\n` +
-      `Respond ONLY with JSON, no fences: {"explanation":"","checkQuestion":""}`;
-    const raw = await askClaude(prompt, { intent: "ask_leo_explain" });
-    let parsed = {};
-    try { parsed = JSON.parse(String(raw || "").replace(/```json|```/g, "").trim()); } catch { parsed = {}; }
-    const ex = parsed.explanation || "Let's look at this together for a moment.";
-    setExplanation(ex);
-    setCheckQuestion(parsed.checkQuestion || "What's your understanding so far?");
-    setPrevExplanations((p) => p.concat([ex]));
-    setLoading(false);
+    try {
+      const prompt = buildContext() +
+        (prevExplanations.length
+          ? `You have already explained this ${prevExplanations.length} time(s) this visit: ${prevExplanations.map((e, i) => `(${i + 1}) ${e}`).join(" ")}\n`
+          : "") +
+        (wrongAttempt
+          ? `The student just answered your check question with: "${wrongAttempt}" — this did not show understanding. Explain from a genuinely different angle than before; do not repeat yourself.\n`
+          : "") +
+        `Write ONE short, warm explanation (2-3 sentences) of what this stage of the lesson is about and why it matters right now — as if you walked over to their desk and said one thing quietly. Then write ONE short question of your own that checks whether they understood, answerable in a word or short phrase.\n` +
+        `Your check question must be specific to this item — never "Does that make sense?" (prohibited: polite yes/no, tells you nothing), never a restatement of the exercise. The check question tests whether the student understood your explanation by asking them to apply the concept to a concrete example different from the current item.\n` +
+        `At A1, your entire response — explanation plus check question — must fit within 3 sentences of maximum 20 words each. If you cannot explain the concept and ask the check question within that envelope, cut the explanation, not the check question. Shorter is always better at A1.\n` +
+        `Respond ONLY with JSON, no fences: {"explanation":"","checkQuestion":""}`;
+      const raw = await askClaude(prompt, { intent: "ask_leo_explain" });
+      let parsed = {};
+      try { parsed = JSON.parse(String(raw || "").replace(/```json|```/g, "").trim()); } catch { parsed = {}; }
+      const ex = parsed.explanation || "Let's look at this together for a moment.";
+      setExplanation(ex);
+      setCheckQuestion(parsed.checkQuestion || "What's your understanding so far?");
+      setPrevExplanations((p) => p.concat([ex]));
+    } catch (e) {
+      // A2.2a (owner-approved 2026-12-10): a failed call now degrades to the
+      // exact same safe state a malformed response already degraded to —
+      // no new failure class, no raw error, and the loading state always clears.
+      console.error("[AskLeoPanel] fetchExplanation failed", e);
+      const ex = "Let's look at this together for a moment.";
+      setExplanation(ex);
+      setCheckQuestion("What's your understanding so far?");
+      setPrevExplanations((p) => p.concat([ex]));
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -12781,25 +12797,37 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
   async function handleCheck() {
     const attempt = input.trim();
     if (!attempt) return;
+    setCheckError(null);
     setLoading(true);
-    const prompt = buildContext() +
-      `You just explained: "${explanation}" and asked: "${checkQuestion}"\n` +
-      `The student answered: "${attempt}"\n` +
-      `Judge only whether this shows they understood YOUR explanation and question above — you are not grading against any external answer key.\n` +
-      `Respond ONLY with JSON, no fences: {"correct":true or false,"confirmLine":"a short warm line if correct, specific to what they showed understanding of — never just 'Correct!'"}`;
-    const raw = await askClaude(prompt, { intent: "ask_leo_check" });
-    let parsed = {};
-    try { parsed = JSON.parse(String(raw || "").replace(/```json|```/g, "").trim()); } catch { parsed = {}; }
-    setLoading(false);
-    if (parsed.correct) {
-      setConfirmLine(parsed.confirmLine || "That's it — you've got it.");
-      setPhase("correct");
-    } else if (turn >= 2) {
-      setPhase("pivot");
-    } else {
-      setTurn((t) => t + 1);
-      setInput("");
-      await fetchExplanation(attempt);
+    try {
+      const prompt = buildContext() +
+        `You just explained: "${explanation}" and asked: "${checkQuestion}"\n` +
+        `The student answered: "${attempt}"\n` +
+        `Judge only whether this shows they understood YOUR explanation and question above — you are not grading against any external answer key.\n` +
+        `Respond ONLY with JSON, no fences: {"correct":true or false,"confirmLine":"a short warm line if correct, specific to what they showed understanding of — never just 'Correct!'"}`;
+      const raw = await askClaude(prompt, { intent: "ask_leo_check" });
+      let parsed = {};
+      try { parsed = JSON.parse(String(raw || "").replace(/```json|```/g, "").trim()); } catch { parsed = {}; }
+      if (parsed.correct) {
+        setConfirmLine(parsed.confirmLine || "That's it — you've got it.");
+        setPhase("correct");
+      } else if (turn >= 2) {
+        setPhase("pivot");
+      } else {
+        setTurn((t) => t + 1);
+        setInput("");
+        await fetchExplanation(attempt);
+      }
+    } catch (e) {
+      // A2.2b (owner-approved 2026-12-10, GENESIS-recommended wording): a
+      // technical failure is NOT a learner verdict — "attempted" is not
+      // "understood". Stay in the same phase, keep what they typed, let
+      // them try the same check again rather than silently treating this
+      // as a wrong answer (which "pivot" would).
+      console.error("[AskLeoPanel] handleCheck failed", e);
+      setCheckError("I couldn't check that just now. Tap Check to try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -12828,9 +12856,18 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
         : `The question appears to be in English.\n`) +
       (bp.authoredLessonReason ? `If this is a "why do I need to know this" question, this lesson's authored reason is: ${bp.authoredLessonReason}\n` : "") +
       `No preface like "Good question!" — start with the answer itself. Respond in plain text, not JSON.`;
-    const raw = await askClaude(prompt, { intent: "ask_leo_question" });
-    setHandRaiseA(String(raw || "").trim() || "Let me think about that differently — could you ask again?");
-    setHandRaisePhase("answered");
+    try {
+      const raw = await askClaude(prompt, { intent: "ask_leo_question" });
+      setHandRaiseA(String(raw || "").trim() || "Let me think about that differently — could you ask again?");
+    } catch (e) {
+      // A2.2c (owner-approved 2026-12-10): reuses this function's own
+      // existing empty-response fallback — a thrown error now degrades to
+      // the same line an empty-but-successful response already used.
+      console.error("[AskLeoPanel] handleHandRaise failed", e);
+      setHandRaiseA("Let me think about that differently — could you ask again?");
+    } finally {
+      setHandRaisePhase("answered");
+    }
   }
 
   return (
@@ -12878,6 +12915,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
                       autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} />
                     <MicButton onText={(t) => setInput(t)} />
                   </div>
+                  {checkError && <p className="text-leo al-check-error">{checkError}</p>}
                   <button className="primary-btn wide al-check-btn-el" onClick={handleCheck} disabled={!input.trim() || loading}
                     style={{ marginTop: "var(--space-3)" }}>Check</button>
                   </>)}
@@ -13535,15 +13573,13 @@ function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, acti
     ensureSection(stageId);
   }, [phase, lesson && lesson.stage]);
 
-  // If a section could not be generated even after retry, it is marked
-  // { skipped: true } — quietly move past it. This is an effect, never a
-  // render-time side effect: advancing persists state, and persisting
-  // during render causes duplicate writes and React update-in-render errors.
-  useEffect(() => {
-    if (phase !== "lesson" || !lesson) return;
-    const s = lesson.sections[LESSON_STAGES[lesson.stage].id];
-    if (s && s.skipped) skip();
-  }, [phase, lesson]);
+  // A2.4 (owner-approved 2026-12-10): a section that could not be generated
+  // even after retry used to advance past itself silently here - the
+  // learner never saw anything, which conflicts with "nothing should
+  // auto-advance while the learner may still need to read feedback". The
+  // calm line and a Continue button now render in its place below instead
+  // (needsAI / section.skipped block), and skip() is only called from that
+  // button's tap, not automatically.
 
   const advance = async (perfPatch) => {
     // HARD REQUIREMENT (sub-pass 2b): no student may ever reach an un-reviewed
@@ -13852,7 +13888,14 @@ function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, acti
         )}
         {STAGE_BRIDGE_TEXT[stage.id] && <p className="leo-accent text-leo" style={{ marginTop: "var(--space-5)", marginBottom: "var(--space-3)" }}>{STAGE_BRIDGE_TEXT[stage.id]}</p>}
 
-        {needsAI && (!section || sectionLoading || section.skipped) && <LeoLoader label="I'm preparing this part…" level={profile.level} />}
+        {needsAI && (!section || sectionLoading) && !(section && section.skipped) && <LeoLoader label="I'm preparing this part…" level={profile.level} />}
+
+        {needsAI && section && section.skipped && (
+          <div className="leo-accent text-leo" style={{ padding: "var(--space-4)", marginTop: "var(--space-5)" }}>
+            <p>I couldn't prepare this part of today's lesson. Let's keep going.</p>
+            <button className="primary-btn" style={{ marginTop: "var(--space-3)" }} onClick={() => skip()}>Continue</button>
+          </div>
+        )}
 
         {/* The student has finished the intro before the background review landed.
             This is the only place 2b can make anyone wait, and it is a real wait,
@@ -13970,11 +14013,11 @@ STYLE: Reply in clear, simple English suitable for their level. Keep answers foc
       saveKey("esl-chat", withReply.slice(-40)).catch(() => {});
       markActivity();
     } catch (e) {
+      // A2.1 (owner-approved 2026-12-10): the learner never sees the raw
+      // status/type/message — that stays in the console. The chat bubble
+      // reuses the same calm line already shown by ask_leo_reply on failure.
       console.error("[Ask Leo] send failed — full error:", e);
-      // During development, show the REAL reason (status + api error type + message)
-      // instead of a generic line, and keep the user's message + cleared input.
-      const detail = e && e.message ? e.message : String(e);
-      const withError = [...nextMsgs, { role: "assistant", content: "⚠️ I couldn't reply just now.\nReason: " + detail }];
+      const withError = [...nextMsgs, { role: "assistant", content: "I couldn't reply just then — but I heard you. Let's keep going." }];
       setMessages(withError);
       saveKey("esl-chat", withError.slice(-40)).catch(() => {});
     }
