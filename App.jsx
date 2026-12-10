@@ -360,9 +360,14 @@ async function liveAskClaude(prompt, opts) {
   const intent = (opts && opts.intent) || "untagged";
   let res;
   try {
+    let authHeader = {};
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session && session.access_token) authHeader = { Authorization: `Bearer ${session.access_token}` };
+    } catch { /* no session available — send the request without it, never block the AI call on this */ }
     res = await fetch("https://ask-leo-proxy.liamshuker.workers.dev/api/claude", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-lesson-id": _currentLessonId },
+      headers: { "Content-Type": "application/json", "x-lesson-id": _currentLessonId, ...authHeader },
       body: JSON.stringify({ prompt, intent }),
     });
   } catch (networkErr) {
