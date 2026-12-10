@@ -5761,9 +5761,9 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
   const getResources = async () => {
     setBusy("resources");
     try {
-      const skillsDesc = (page.skills || []).length ? `Skills practised: ${page.skills.join(", ")}${page.skillsDetail || detailDraft ? ` — in detail: "${page.skillsDetail || detailDraft}"` : ""}.` : "Skills practised: none listed.";
+      const skillsDesc = (page.skills || []).length ? `Skills practised: ${page.skills.join(", ")}${page.skillsDetail || detailDraft ? ` — in detail: "${(page.skillsDetail || detailDraft).slice(0, 1500)}"` : ""}.` : "Skills practised: none listed.";
       const raw = await askClaude(
-        `An adult ${levelFor(profile)} ESL student in Australia (first language: ${LANGS[profile.lang].english}) logged today's English class work.\n${skillsDesc}\nHomework: "${page.homework || homeworkDraft || "none listed"}".\nRecommend 3-4 free online study resources matched to these exact topics, prioritising anything they found hard. ONLY use these trusted sites: learnenglish.britishcouncil.org, bbc.co.uk/learningenglish, dictionary.cambridge.org, perfect-english-grammar.com, test-english.com, writeandimprove.com. Prefer stable section or hub URLs (e.g. the grammar reference section) over deep article links that might not exist. Respond ONLY with JSON, no fences: {"resources":[{"title":"short name","site":"e.g. British Council","url":"https://...","why":"one line linking it to their task, in simple English"}]}`,
+        `An adult ${levelFor(profile)} ESL student in Australia (first language: ${LANGS[profile.lang].english}) logged today's English class work.\n${skillsDesc}\nHomework: "${(page.homework || homeworkDraft || "none listed").slice(0, 1500)}".\nRecommend 3-4 free online study resources matched to these exact topics, prioritising anything they found hard. ONLY use these trusted sites: learnenglish.britishcouncil.org, bbc.co.uk/learningenglish, dictionary.cambridge.org, perfect-english-grammar.com, test-english.com, writeandimprove.com. Prefer stable section or hub URLs (e.g. the grammar reference section) over deep article links that might not exist. Respond ONLY with JSON, no fences: {"resources":[{"title":"short name","site":"e.g. British Council","url":"https://...","why":"one line linking it to their task, in simple English"}]}`,
         { intent: "diary_resources" }
       );
       await update({ resources: parseJSON(raw).resources }, true);
@@ -5775,7 +5775,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
     setBusy("feedback");
     try {
       const raw = await askClaude(
-        `You are Leo, a kind, encouraging Australian English teacher who knows this student well (${memory}). Celebrate strengths before mistakes, and only mention the mistakes that matter most. Teach like an expert: rather than only correcting, give a gentle HINT that helps them fix one thing themselves, and where their English is already good, UPGRADE it to more natural or more Australian phrasing. The student wrote this diary entry:\n\n"${notesDraft}"\n\nRespond ONLY with JSON, no markdown fences, exactly this shape:\n{"praise":"one specific, genuine thing they did well in English — name or quote the actual words you are praising, so it could not have been written about anyone else's entry","reformulation":"a natural, native-like version of their entry, keeping their meaning and first person voice","errorTypes":["up to 3 items from this list only: ${ERROR_TYPES.join(", ")}, or an empty array if none"],"tip":"one short, friendly coaching tip in simple English that either prompts them to self-correct ONE specific thing (a hint, not the full answer) or upgrades a good sentence into more natural English"}${narrationGuidance(profile.level, "corrective")}`,
+        `You are Leo, a kind, encouraging Australian English teacher who knows this student well (${memory}). Celebrate strengths before mistakes, and only mention the mistakes that matter most. Teach like an expert: rather than only correcting, give a gentle HINT that helps them fix one thing themselves, and where their English is already good, UPGRADE it to more natural or more Australian phrasing. The student wrote this diary entry:\n\n"${notesDraft.slice(0, 1500)}"\n\nRespond ONLY with JSON, no markdown fences, exactly this shape:\n{"praise":"one specific, genuine thing they did well in English — name or quote the actual words you are praising, so it could not have been written about anyone else's entry","reformulation":"a natural, native-like version of their entry, keeping their meaning and first person voice","errorTypes":["up to 3 items from this list only: ${ERROR_TYPES.join(", ")}, or an empty array if none"],"tip":"one short, friendly coaching tip in simple English that either prompts them to self-correct ONE specific thing (a hint, not the full answer) or upgrades a good sentence into more natural English"}${narrationGuidance(profile.level, "corrective")}`,
         { intent: "diary_feedback" }
       );
       const fb = parseJSON(raw);
@@ -5836,6 +5836,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
                 value={detailDraft}
                 onChange={(e) => setDetailDraft(e.target.value)}
               />
+              {detailDraft.length > 1500 && <p className="diary-help">Only the first 1,500 characters are used for feedback.</p>}
             </>
           )}
         </section>
@@ -5851,6 +5852,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
             value={homeworkDraft}
             onChange={(e) => setHomeworkDraft(e.target.value)}
           />
+          {homeworkDraft.length > 1500 && <p className="diary-help">Only the first 1,500 characters are used for feedback.</p>}
         </section>
 
         {/* -------- My diary -------- */}
@@ -5864,6 +5866,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
             value={notesDraft}
             onChange={(e) => setNotesDraft(e.target.value)}
           />
+          {notesDraft.length > 1500 && <p className="diary-help">Only the first 1,500 characters are used for feedback.</p>}
           {notesDraft.trim() && !page.feedback && (
             <div className="save-row">
               <button className="ghost-btn" onClick={inviteFeedback} disabled={busy === "feedback"}>
@@ -12758,7 +12761,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
     try {
       const prompt = buildContext() +
         (prevExplanations.length
-          ? `You have already explained this ${prevExplanations.length} time(s) this visit: ${prevExplanations.map((e, i) => `(${i + 1}) ${e}`).join(" ")}\n`
+          ? `You have already explained this ${prevExplanations.length} time(s) this visit${prevExplanations.length > 2 ? " (most recent shown)" : ""}: ${prevExplanations.slice(-2).map((e, i) => `(${prevExplanations.length - prevExplanations.slice(-2).length + i + 1}) ${e}`).join(" ")}\n`
           : "") +
         (wrongAttempt
           ? `The student just answered your check question with: "${wrongAttempt}" — this did not show understanding. Explain from a genuinely different angle than before; do not repeat yourself.\n`
@@ -14005,7 +14008,7 @@ STYLE: Reply in clear, simple English suitable for their level. Keep answers foc
     if (leoMemory) leoMemory.recordQuestion(q); // M6: contributes to Leo's understanding of the learner
     saveKey("esl-chat", nextMsgs.slice(-40)).catch(() => {}); // keep it even if the reply fails
     try {
-      const raw = await askTutor(SYSTEM, messages, q, levelFor(profile));
+      const raw = await askTutor(SYSTEM, messages.slice(-40), q, levelFor(profile));
       const { offTopic, content } = readReply(raw);
       const withReply = [...nextMsgs, { role: "assistant", content, offTopic, askedAbout: offTopic ? q : undefined }];
       setMessages(withReply);
