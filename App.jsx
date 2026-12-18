@@ -6501,12 +6501,11 @@ function validateSection(stageId, data, bp) {
    duplicated celebration logic. The timer is always escapable via the button,
    and is cleared on unmount so a Skip mid-celebration cannot double-advance. */
 function completionMessage(correct, total) {
-  if (typeof correct !== "number" || !total) return { title: "Nice work!", sub: "That's another step forward." };
+  if (typeof correct !== "number" || !total) return { title: "Stage complete.", sub: "Continue when you're ready." };
+  if (correct === total) return { title: `All ${total} correct.`, sub: "Continue when you're ready." };
   const ratio = correct / total;
-  if (ratio >= 0.9) return { title: "Outstanding!", sub: `${correct} out of ${total} — you've really got this.` };
-  if (ratio >= 0.7) return { title: "Excellent!", sub: `${correct} out of ${total} — strong work.` };
-  if (ratio >= 0.5) return { title: "Well done!", sub: `${correct} out of ${total} — you're getting there.` };
-  return { title: "Great effort!", sub: `${correct} out of ${total} — the ones you missed will come back for more practice.` };
+  if (ratio >= 0.5) return { title: `${correct} out of ${total} correct.`, sub: "Continue when you're ready." };
+  return { title: `${correct} out of ${total} correct.`, sub: "This one was a hard one. It's worth another look later." };
 }
 
 /* §1.1 / §2b.0 — NOTHING AUTO-ADVANCES. The countdown timer and its
@@ -9000,7 +8999,9 @@ function OwnWordExercise({ exercise, onDone }) {
   }, [idx, blanks]);
 
   if (!item) {
-    return <StageComplete correct={items.length} total={items.length} onContinue={() => onDone(items.length, items.length)} />;
+    return <StageComplete correct={items.length} total={items.length}
+      message={{ title: `You completed ${items.length} sentence${items.length === 1 ? "" : "s"}.`, sub: "Continue when you're ready." }}
+      onContinue={() => onDone(items.length, items.length)} />;
   }
 
   /* Build the model sentence by filling blanks left-to-right. */
@@ -9368,7 +9369,14 @@ function AskLeoExercise({ exercise, bp, onDone }) {
   if (!item) {
     /* Conversation doesn't tick per turn — it responds. The
        set-complete tick still closes the whole set. */
-    return <StageComplete correct={items.length} total={items.length} onContinue={() => onDone(items.length, items.length)} />;
+    return <StageComplete correct={items.length} total={items.length}
+      message={{
+        title: studentAsks
+          ? `You asked ${items.length} question${items.length === 1 ? "" : "s"}.`
+          : `You answered ${items.length} question${items.length === 1 ? "" : "s"}.`,
+        sub: "Continue when you're ready."
+      }}
+      onContinue={() => onDone(items.length, items.length)} />;
   }
 
   const send = async () => {
