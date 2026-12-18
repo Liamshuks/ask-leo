@@ -15751,7 +15751,7 @@ export default function App() {
     streak: computeStreak(activity),
     entries: Object.values(diaryPages).filter((p) => (p.skills && p.skills.length) || p.homework || p.notes || p.skillsDetail).length,
     words: words.length,
-    tasks: taskCount,
+    tasks: memoryStore.lessonsCompleted || 0,
     errorTally: Object.entries(errorLog).sort((a, b) => b[1] - a[1]).slice(0, 5),
     skillTally: Object.entries(skillCount).sort((a, b) => b[1] - a[1]),
   };
