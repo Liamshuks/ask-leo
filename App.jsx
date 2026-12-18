@@ -4296,7 +4296,7 @@ async function pushStudentMemory(studentId) {
   if (!studentId) return;
   try {
     const [memoryStore, profile, words, diaryPages, activity] = await Promise.all([
-      loadKey("esl-memory-store", DEFAULT_MEMORY_STORE),
+      loadMemoryStore(),
       loadKey("esl-profile", null),
       loadKey("esl-words", []),
       loadKey("esl-diary-pages", {}),
