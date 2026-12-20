@@ -6502,10 +6502,7 @@ function validateSection(stageId, data, bp) {
    and is cleared on unmount so a Skip mid-celebration cannot double-advance. */
 function completionMessage(correct, total) {
   if (typeof correct !== "number" || !total) return { title: "Stage complete.", sub: "Continue when you're ready." };
-  if (correct === total) return { title: `All ${total} correct.`, sub: "Continue when you're ready." };
-  const ratio = correct / total;
-  if (ratio >= 0.5) return { title: `${correct} out of ${total} correct.`, sub: "Continue when you're ready." };
-  return { title: `${correct} out of ${total} correct.`, sub: "This one was a hard one. It's worth another look later." };
+  return { title: `You worked through ${total} question${total === 1 ? "" : "s"}.`, sub: "Continue when you're ready." };
 }
 
 /* §1.1 / §2b.0 — NOTHING AUTO-ADVANCES. The countdown timer and its
