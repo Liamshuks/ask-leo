@@ -7041,7 +7041,12 @@ function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun }) 
      terminal punctuation ignored. Internal spelling must be exact —
      at A1, spelling IS content, so a misspelling is a wrong-moment
      with the correct spelling shown as teaching. */
-  const norm = (s) => String(s || "").trim().toLowerCase().replace(/[.!?]+$/, "");
+  const norm = (s) => String(s || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[,.!?]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   const isCorrect = (text) => validAnswers.some((a) => norm(a) === norm(text));
   const check = () => {
     if (!input.trim() || checked !== null || shown) return;
