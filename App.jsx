@@ -1326,11 +1326,11 @@ const AUTHORED_LESSONS = [
             instruction: "Answer: Yes, she is. / No, she isn't. etc.",
             ignoreApostrophes: true,
             items: [
-              { stem: "Is Ana Brazilian?",        answer: "Yes, she is.",   alsoAccept: ["Yes"] },
-              { stem: "Is Mr Lee from China?",    answer: "No, he isn't.",   note: "He's from Singapore.", alsoAccept: ["No"] },
-              { stem: "Is Yuki happy today?",     answer: "Yes, she is.",   alsoAccept: ["Yes"] },
-              { stem: "Are the classmates nice?", answer: "Yes, they are.", alsoAccept: ["Yes"] },
-              { stem: "Is Ana a doctor?",         answer: "No, she isn't.",  note: "She's a student.", alsoAccept: ["No"] },
+              { stem: "Is Ana Brazilian?",        answer: "Yes, she is.",   alsoAccept: ["Yes", "Yeah", "Yep"] },
+              { stem: "Is Mr Lee from China?",    answer: "No, he isn't.",   note: "He's from Singapore.", alsoAccept: ["No", "Nope", "Nah"] },
+              { stem: "Is Yuki happy today?",     answer: "Yes, she is.",   alsoAccept: ["Yes", "Yeah", "Yep"] },
+              { stem: "Are the classmates nice?", answer: "Yes, they are.", alsoAccept: ["Yes", "Yeah", "Yep"] },
+              { stem: "Is Ana a doctor?",         answer: "No, she isn't.",  note: "She's a student.", alsoAccept: ["No", "Nope", "Nah"] },
             ],
           },
           {
