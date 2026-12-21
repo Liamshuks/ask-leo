@@ -1315,6 +1315,12 @@ const AUTHORED_LESSONS = [
               { stem: "Ana is tired, but she is ______.",  answer: "happy" },
             ],
           },
+          // Teacher note (removed from learner view 21 Dec 2026 — too wordy
+          // for A1, kept here for reference; was shown via GapFillExercise's
+          // item.note || exercise.note fallback on items 1, 3 and 4, which
+          // have no note of their own):
+          // "Short-answer forms are used receptively and by model here; the
+          // negative is not taught as a grammar focus until Unit 3."
           {
             n: 7, exerciseType: "yes_no_questions", title: "Yes/No questions",
             instruction: "Answer: Yes, she is. / No, she isn't. etc.",
@@ -1326,7 +1332,6 @@ const AUTHORED_LESSONS = [
               { stem: "Are the classmates nice?", answer: "Yes, they are.", alsoAccept: ["Yes"] },
               { stem: "Is Ana a doctor?",         answer: "No, she isn't.",  note: "She's a student.", alsoAccept: ["No"] },
             ],
-            note: "Short-answer forms are used receptively and by model here; the negative is not taught as a grammar focus until Unit 3.",
           },
           {
             n: 8, exerciseType: "about_you", title: "About you",
