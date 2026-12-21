@@ -1318,6 +1318,7 @@ const AUTHORED_LESSONS = [
           {
             n: 7, exerciseType: "yes_no_questions", title: "Yes/No questions",
             instruction: "Answer: Yes, she is. / No, she isn't. etc.",
+            ignoreApostrophes: true,
             items: [
               { stem: "Is Ana Brazilian?",        answer: "Yes, she is.",   alsoAccept: ["Yes"] },
               { stem: "Is Mr Lee from China?",    answer: "No, he isn't.",   note: "He's from Singapore.", alsoAccept: ["No"] },
@@ -7047,7 +7048,7 @@ function IntroductionSection({ bp, vocab, onVocabTap, onSkip, onDone, header }) 
    Designed for reuse across: vocabulary complete-the-sentences, listening gap-fill,
    dictation, spelling, grammar gap-fill, translation exercises.
    ----------------------------------------------------------------------------- */
-function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun }) {
+function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun, ignoreApostrophes }) {
   const [input, setInput] = useState("");
   const [checked, setChecked] = useState(null); // null | true | false
   const [shown, setShown] = useState(false);
@@ -7055,13 +7056,21 @@ function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun }) 
   /* §2b.2 acceptance surface: case-insensitive, whitespace trimmed,
      terminal punctuation ignored. Internal spelling must be exact —
      at A1, spelling IS content, so a misspelling is a wrong-moment
-     with the correct spelling shown as teaching. */
-  const norm = (s) => String(s || "")
-    .trim()
-    .toLowerCase()
-    .replace(/[,.!?]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+     with the correct spelling shown as teaching.
+     ignoreApostrophes is opt-in per caller (see GapFillExercise) — only
+     yes_no_questions sets it, so a missing apostrophe ("isnt") is accepted
+     there without loosening matching for any other exercise. Handles both
+     the straight (') and curly (’) apostrophe. */
+  const norm = (s) => {
+    let v = String(s || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[,.!?]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (ignoreApostrophes) v = v.replace(/['’]/g, "");
+    return v;
+  };
   const isCorrect = (text) => validAnswers.some((a) => norm(a) === norm(text));
   const check = () => {
     if (!input.trim() || checked !== null || shown) return;
@@ -8907,6 +8916,7 @@ function GapFillExercise({ exercise, onDone }) {
         stem={item.stem}
         answers={[item.answer].concat(item.alsoAccept || [])}
         note={item.note || exercise.note}
+        ignoreApostrophes={!!exercise.ignoreApostrophes}
         onDone={(ok) => { setSettledOk(ok); if (ok) setCorrect((c) => c + 1); }}
       />
       {settledOk !== null && (
