@@ -7051,6 +7051,14 @@ function IntroductionSection({ bp, vocab, onVocabTap, onSkip, onDone, header }) 
    and never knows which stage or lesson type it belongs to.
    ==================================================================== */
 
+/* Avoids doubled terminal punctuation ("..", "?.") in "The answer is X."
+   style wrong-answer feedback, when an authored answer is itself a full
+   sentence/question ending in ".", "!" or "?". Presentation only — does
+   not touch matching/scoring or any authored data. */
+function hasTerminalPunct(s) { return /[.!?]$/.test(String(s || "").trim()); }
+function terminalGap(s) { return hasTerminalPunct(s) ? " " : ". "; }  // when text follows (a note)
+function terminalEnd(s)  { return hasTerminalPunct(s) ? "" : "."; }    // when nothing follows
+
 /* ---------- GapFillInput: a text-input exercise with answer checking ----------
    Renders a stem containing a blank (______), a text input, and a check button.
    Compares the student's answer (case-insensitive, trimmed) against one or more
@@ -7127,7 +7135,7 @@ function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun, ig
             ? (informalMatch
                 ? <>&quot;{informalMatch[0]}&quot; is correct informally. In writing, use &quot;{informalMatch[1]}&quot;.{note ? <> {note}</> : null}</>
                 : (note || "That's right \u2014 well done!"))
-            : <>The answer is <strong className="ex-answer">{validAnswers[0]}</strong>. {note || ""}</>}
+            : <>The answer is <strong className="ex-answer">{validAnswers[0]}</strong>{terminalGap(validAnswers[0])}{note || ""}</>}
         </LeoFeedback>
       )}
     </div>
@@ -9233,7 +9241,7 @@ function WordOrderExercise({ exercise, onDone }) {
               : <LeoFeedback ok={false}>
                   {/* Their sentence stays above; the model sits here.
                       The difference IS the teaching — no red, no strike. */}
-                  The order is <strong className="ex-answer">{item.answer}</strong>. {item.note || ""}
+                  The order is <strong className="ex-answer">{item.answer}</strong>{terminalGap(item.answer)}{item.note || ""}
                 </LeoFeedback>}
           {checked === false && attempt === 1 && !shown
             ? <button className="ghost-btn wide" onClick={tryAgain}>Try again</button>
@@ -9624,7 +9632,7 @@ function MatchQuestionAnswerExercise({ exercise, onDone }) {
       {settled && (
         <>
           <LeoFeedback ok={isCorrect}>
-            {isCorrect ? "That's the pair." : <>The answer is <strong className="ex-answer">{item.right}</strong>.</>}
+            {isCorrect ? "That's the pair." : <>The answer is <strong className="ex-answer">{item.right}</strong>{terminalEnd(item.right)}</>}
           </LeoFeedback>
           <button className="primary-btn" onClick={next}>
             {q.index + 1 >= q.total ? "Finish practice" : "Next \u2192"}
@@ -9697,7 +9705,7 @@ function WriteTheQuestionExercise({ exercise, onDone }) {
       {shown && <CorrectAnswerReveal answer={answers[0]} note={item.alsoAccept && item.alsoAccept.length ? `Also correct: ${item.alsoAccept.join(", ")}` : null} />}
       {checked !== null && (
         <LeoFeedback ok={ok}>
-          {ok ? "That's the question." : <>The question is <strong className="ex-answer">{answers[0]}</strong>.</>}
+          {ok ? "That's the question." : <>The question is <strong className="ex-answer">{answers[0]}</strong>{terminalEnd(answers[0])}</>}
         </LeoFeedback>
       )}
       {settled && (
@@ -9880,7 +9888,7 @@ function BuildTheSentenceExercise({ exercise, onDone }) {
       {shown && <CorrectAnswerReveal answer={answers[0]} note={item.note} />}
       {checked !== null && (
         <LeoFeedback ok={checked === true}>
-          {checked ? (item.note || "That's it.") : <>The sentence is <strong className="ex-answer">{answers[0]}</strong>. {item.note || ""}</>}
+          {checked ? (item.note || "That's it.") : <>The sentence is <strong className="ex-answer">{answers[0]}</strong>{terminalGap(answers[0])}{item.note || ""}</>}
         </LeoFeedback>
       )}
       {settled && (
