@@ -1325,6 +1325,12 @@ const AUTHORED_LESSONS = [
             n: 7, exerciseType: "yes_no_questions", title: "Yes/No questions",
             instruction: "Answer: Yes, she is. / No, she isn't. etc.",
             ignoreApostrophes: true,
+            informalNotes: {
+              yeah: ["Yeah", "Yes"],
+              yep:  ["Yep",  "Yes"],
+              nope: ["Nope", "No"],
+              nah:  ["Nah",  "No"],
+            },
             items: [
               { stem: "Is Ana Brazilian?",        answer: "Yes, she is.",   alsoAccept: ["Yes", "Yeah", "Yep"] },
               { stem: "Is Mr Lee from China?",    answer: "No, he isn't.",   note: "He's from Singapore.", alsoAccept: ["No", "Nope", "Nah"] },
@@ -7053,10 +7059,11 @@ function IntroductionSection({ bp, vocab, onVocabTap, onSkip, onDone, header }) 
    Designed for reuse across: vocabulary complete-the-sentences, listening gap-fill,
    dictation, spelling, grammar gap-fill, translation exercises.
    ----------------------------------------------------------------------------- */
-function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun, ignoreApostrophes }) {
+function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun, ignoreApostrophes, informalNotes }) {
   const [input, setInput] = useState("");
   const [checked, setChecked] = useState(null); // null | true | false
   const [shown, setShown] = useState(false);
+  const [informalMatch, setInformalMatch] = useState(null); // [displayWord, formalWord] | null
   const validAnswers = Array.isArray(answers) ? answers : [answers];
   /* §2b.2 acceptance surface: case-insensitive, whitespace trimmed,
      terminal punctuation ignored. Internal spelling must be exact —
@@ -7081,6 +7088,12 @@ function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun, ig
     if (!input.trim() || checked !== null || shown) return;
     const ok = isCorrect(input);
     setChecked(ok);
+    /* informalNotes is opt-in per caller (see GapFillExercise) \u2014 only
+       yes_no_questions sets it. When the typed answer matches one of its
+       keys, the correct feedback names the register instead of the
+       default "well done!"; every other exercise passes this as
+       undefined and is unaffected. */
+    if (ok && informalNotes) setInformalMatch(informalNotes[norm(input)] || null);
     if (onDone) onDone(ok);
   };
   const showMe = () => {
@@ -7111,7 +7124,9 @@ function GapFillInput({ stem, answers, note, placeholder, onDone, properNoun, ig
       {checked !== null && (
         <LeoFeedback ok={checked}>
           {checked
-            ? (note || "That's right \u2014 well done!")
+            ? (informalMatch
+                ? <>&quot;{informalMatch[0]}&quot; is correct informally. In writing, use &quot;{informalMatch[1]}&quot;.{note ? <> {note}</> : null}</>
+                : (note || "That's right \u2014 well done!"))
             : <>The answer is <strong className="ex-answer">{validAnswers[0]}</strong>. {note || ""}</>}
         </LeoFeedback>
       )}
@@ -8922,6 +8937,7 @@ function GapFillExercise({ exercise, onDone }) {
         answers={[item.answer].concat(item.alsoAccept || [])}
         note={item.note || exercise.note}
         ignoreApostrophes={!!exercise.ignoreApostrophes}
+        informalNotes={exercise.informalNotes}
         onDone={(ok) => { setSettledOk(ok); if (ok) setCorrect((c) => c + 1); }}
       />
       {settledOk !== null && (
