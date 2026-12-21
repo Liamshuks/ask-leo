@@ -4749,6 +4749,21 @@ async function loadMemoryStore() {
     lessonsCompleted: Number.isFinite(o.lessonsCompleted) ? o.lessonsCompleted : log.length,
     firstLessonDate: typeof o.firstLessonDate === "string" ? o.firstLessonDate
       : (log.length ? (log[log.length - 1] || {}).date || null : null),
+    // Unit-context sequencer + personalisation state (added d4424c7, 4 Aug 2026).
+    // Added only when present and correctly typed in storage — a field that is
+    // genuinely absent stays absent here too, rather than being given a
+    // fabricated default, so a caller can tell "no data yet" apart from "a
+    // real stored value of 1 / [] / {}".
+    ...(Number.isFinite(o.currentUnit) ? { currentUnit: o.currentUnit } : {}),
+    ...(Number.isFinite(o.lessonInUnit) ? { lessonInUnit: o.lessonInUnit } : {}),
+    ...(typeof o.unitStatus === "string" ? { unitStatus: o.unitStatus } : {}),
+    ...(Array.isArray(o.unitHistory) ? { unitHistory: o.unitHistory } : {}),
+    ...(Number.isFinite(o.entryUnit) ? { entryUnit: o.entryUnit } : {}),
+    ...(Array.isArray(o.skippedUnits) ? { skippedUnits: o.skippedUnits } : {}),
+    ...(o.personalisationAnswers && typeof o.personalisationAnswers === "object" ? { personalisationAnswers: o.personalisationAnswers } : {}),
+    ...(o.unitCanDosAddressed && typeof o.unitCanDosAddressed === "object" ? { unitCanDosAddressed: o.unitCanDosAddressed } : {}),
+    ...(o.unitVocabPresented && typeof o.unitVocabPresented === "object" ? { unitVocabPresented: o.unitVocabPresented } : {}),
+    ...(o.unitGrammarTaught && typeof o.unitGrammarTaught === "object" ? { unitGrammarTaught: o.unitGrammarTaught } : {}),
   };
 }
 /* The log is written ONLY when it has actually changed. Every mem* helper
