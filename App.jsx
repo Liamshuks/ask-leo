@@ -6528,8 +6528,7 @@ function validateSection(stageId, data, bp) {
    duplicated celebration logic. The timer is always escapable via the button,
    and is cleared on unmount so a Skip mid-celebration cannot double-advance. */
 function completionMessage(correct, total) {
-  if (typeof correct !== "number" || !total) return { title: "Stage complete.", sub: "Continue when you're ready." };
-  return { title: total > 1 ? `You finished all ${total}.` : "You finished this one.", sub: "Continue when you're ready." };
+  return { title: "Stage complete.", sub: "Continue when you're ready." };
 }
 
 /* §1.1 / §2b.0 — NOTHING AUTO-ADVANCES. The countdown timer and its
