@@ -2358,14 +2358,6 @@ const AUTHORED_LESSONS = [
         passageWordCount: 90,
         exercises: [
           {
-            n: 1, exerciseType: "multiple_choice", title: "Multiple choice",
-            items: [
-              { stem: "Bao has got ___.", options: ["two sons and one daughter", "three daughters", "one son"], answer: "two sons and one daughter" },
-              { stem: "Mai is ___.",      options: ["a chef", "a nurse", "a student"], answer: "a nurse" },
-              { stem: "Omar has got ___.", options: ["a big family here", "a brother here", "three sisters here"], answer: "a brother here" },
-            ],
-          },
-          {
             n: 2, exerciseType: "true_false", title: "True or false?",
             items: [
               { stem: "The Nguyen family is from Vietnam.",  answer: true },
@@ -2382,24 +2374,6 @@ const AUTHORED_LESSONS = [
               { stem: "\"I've got a wife and three children.\"",  answer: "Bao" },
               { stem: "\"I've got four sisters in Vietnam.\"",    answer: "Mai" },
               { stem: "\"I've got a brother and a lot of friends.\"", answer: "Omar" },
-            ],
-          },
-          {
-            n: 4, exerciseType: "match_halves", title: "Match the two halves",
-            items: [
-              { left: "Bao has got",  right: "a wife and three children." },
-              { left: "Mai has got",  right: "four sisters in Vietnam." },
-              { left: "Omar has got", right: "a brother and lots of friends." },
-            ],
-          },
-          {
-            n: 5, exerciseType: "correct_the_mistake", title: "Correct the mistake (have got / has got)",
-            hintWord: "the verb \u2014 have or has",
-            items: [
-              { stem: "Bao have got a wife.",       wrongWord: "have", answer: "has" },
-              { stem: "Mai has got four sister.",   wrongWord: "sister", answer: "sisters", note: "Number \u2192 plural.", hintWord: "the number \u2014 how many?" },
-              { stem: "Omar have got a brother.",   wrongWord: "have", answer: "has" },
-              { stem: "The children has got a grandmother in Vietnam.", wrongWord: "has", answer: "have" },
             ],
           },
           {
