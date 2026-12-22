@@ -1253,14 +1253,6 @@ const AUTHORED_LESSONS = [
         passageWordCount: 100,
         exercises: [
           {
-            n: 1, exerciseType: "multiple_choice", title: "Multiple choice",
-            items: [
-              { stem: "Ana is from ___.",   options: ["Australia", "Brazil", "Japan"],       answer: "Brazil" },
-              { stem: "Ana is ___.",        options: ["Brazilian", "Japanese", "Chinese"],   answer: "Brazilian" },
-              { stem: "Sydney is a big ___.", options: ["country", "city", "school"],        answer: "city" },
-            ],
-          },
-          {
             n: 2, exerciseType: "true_false", title: "True or false?",
             items: [
               { stem: "Ana is a teacher.",          answer: false, note: "She's a student." },
@@ -1268,41 +1260,6 @@ const AUTHORED_LESSONS = [
               { stem: "Yuki is Chinese.",           answer: false, note: "She's Japanese." },
               { stem: "Ana's classroom is Room 4.", answer: true },
               { stem: "Ana is sad today.",          answer: false, note: "She's tired, but happy." },
-            ],
-          },
-          {
-            n: 3, exerciseType: "who_is_it", title: "Who is it? Write Ana, Mr Lee or Yuki",
-            options: ["Ana", "Mr Lee", "Yuki"],
-            items: [
-              { stem: "______ is Japanese.",     answer: "Yuki" },
-              { stem: "______ is from Brazil.",  answer: "Ana" },
-              { stem: "______ is a teacher.",    answer: "Mr Lee" },
-              { stem: "______ is friendly.",     answer: "Mr Lee" },
-              /* v3 marking note, authored: BOTH answers are correct
-                 here and BOTH must be accepted. */
-              { stem: "______ is happy today.",  answer: "Yuki", alsoAccept: ["Ana"], note: "The text says Ana is happy today too \u2014 both answers are correct." },
-              { stem: "______ is a student.",    answer: "Ana" },
-            ],
-          },
-          {
-            n: 4, exerciseType: "match_halves", title: "Match the two halves",
-            items: [
-              { left: "Ana is",             right: "Brazilian." },
-              { left: "Mr Lee is",          right: "from Singapore." },
-              { left: "Yuki is",            right: "Japanese." },
-              { left: "Sydney is",          right: "a big city." },
-              { left: "The classmates are", right: "nice." },
-            ],
-          },
-          {
-            n: 5, exerciseType: "correct_the_mistake", title: "Correct the mistake (one word is wrong)",
-            hintWord: "the facts in the text",
-            items: [
-              { stem: "Ana is from Japan.",                     wrongWord: "Japan",   answer: "Brazil" },
-              { stem: "Mr Lee is a student.",                   wrongWord: "student", answer: "teacher" },
-              { stem: "Yuki is sad today.",                     wrongWord: "sad",     answer: "happy" },
-              { stem: "Sydney is a small city.",                wrongWord: "small",   answer: "big" },
-              { stem: "Ana's class is on Monday and Friday.",   wrongWord: "Friday",  answer: "Wednesday" },
             ],
           },
           {
