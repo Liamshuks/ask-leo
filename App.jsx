@@ -8028,7 +8028,7 @@ function AuthoredSpeaking({ bp, onSkip, onDone, header }) {
         </div>
       )}
       {/* Authored images for this turn (e.g. happy / sad), when present. */}
-      {turn.images && !replied && (
+      {turn.images && turn.images.some(im => im.src) && !replied && (
         <div className="turn-images">
           {turn.images.map((im, i) => (
             <div key={i} className="turn-image-slot">
