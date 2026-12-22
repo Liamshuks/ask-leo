@@ -1717,14 +1717,6 @@ const AUTHORED_LESSONS = [
         passageWordCount: 95,
         exercises: [
           {
-            n: 1, exerciseType: "multiple_choice", title: "Multiple choice",
-            items: [
-              { stem: "Sam is ___.",   options: ["a nurse", "a chef", "an engineer"], answer: "a chef" },
-              { stem: "Tomas is ___.", options: ["a cleaner", "a chef", "an engineer"], answer: "an engineer" },
-              { stem: "Maria is a cleaner and ___.", options: ["a nurse", "an artist", "a student"], answer: "an artist" },
-            ],
-          },
-          {
             n: 2, exerciseType: "true_false", title: "True or false?",
             items: [
               { stem: "Linh is a nurse.",         answer: true },
@@ -1745,25 +1737,6 @@ const AUTHORED_LESSONS = [
             ],
           },
           {
-            n: 4, exerciseType: "match_halves", title: "Match the two halves",
-            items: [
-              { left: "Sam is",   right: "a chef." },
-              { left: "Linh is",  right: "a nurse." },
-              { left: "Tomas is", right: "an engineer." },
-              { left: "Maria is", right: "a cleaner." },
-            ],
-          },
-          {
-            n: 5, exerciseType: "correct_the_mistake", title: "Correct the mistake (the article is wrong)",
-            hintWord: "the article",
-            items: [
-              { stem: "Tomas is a engineer.", wrongWord: "a",  answer: "an" },
-              { stem: "Sam is an chef.",      wrongWord: "an", answer: "a" },
-              { stem: "Maria is a artist.",   wrongWord: "a",  answer: "an" },
-              { stem: "Linh is an nurse.",    wrongWord: "an", answer: "a" },
-            ],
-          },
-          {
             n: 6, exerciseType: "complete_from_text", title: "Complete the sentence with a or an",
             items: [
               { stem: "Sam is ___ chef.",     answer: "a" },
@@ -1771,16 +1744,6 @@ const AUTHORED_LESSONS = [
               { stem: "Linh is ___ nurse.",    answer: "a" },
               { stem: "Maria is ___ artist.",  answer: "an" },
               { stem: "Tomas is ___ student.", answer: "a" },
-            ],
-          },
-          {
-            n: 7, exerciseType: "sort_into_groups", title: "Sort: a or an",
-            instruction: "Put each job in the right box.",
-            groups: ["a", "an"],
-            items: [
-              { word: "chef", group: "a" }, { word: "engineer", group: "an" }, { word: "nurse", group: "a" },
-              { word: "artist", group: "an" }, { word: "cleaner", group: "a" }, { word: "student", group: "a" },
-              { word: "driver", group: "a" },
             ],
           },
           {
