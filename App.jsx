@@ -2386,15 +2386,6 @@ const AUTHORED_LESSONS = [
             ],
           },
           {
-            n: 7, exerciseType: "complete_from_text", title: "Count and write",
-            instruction: "Look at the text. Write the number and the family word \u2014 remember the plural for two or more.",
-            items: [
-              { stem: "Bao's children: ___ (sons and daughter together)", answer: "three children" },
-              { stem: "Mai's sisters: ___",  answer: "four sisters" },
-              { stem: "Omar's brothers: ___", answer: "one brother" },
-            ],
-          },
-          {
             n: 8, exerciseType: "about_you", title: "About you",
             instruction: "How big is your family? Write one sentence.",
             openEnded: true,
