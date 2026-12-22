@@ -6729,7 +6729,7 @@ function WarmUpOpen({ activity, vocab, onVocabTap, onDone }) {
   return (
     <div>
       {/* Prompt image (e.g. the Australian flag), when authored. */}
-      {image && !isReveal && <LessonImage src={image.src} alt={image.alt} caption={image.alt} />}
+      {image && !isReveal && <LessonImage src={resolveImage(image.key)} alt={image.alt} caption={image.alt} />}
       <p className="q-sentence" data-leo-focus="">
         <VocabText text={activity.prompt} vocab={vocab} onTap={onVocabTap} />
       </p>
@@ -6948,6 +6948,17 @@ function WarmUpActivity({ activity, vocab, onVocabTap, onDone, context, cefr }) 
    nothing in this product loops while waiting.
    On failure the block persists with the caption inside it and the
    lesson proceeds: a missing photo never blocks teaching (§4.4). */
+const IMAGE_LIBRARY = {
+  australia: "/images/australia-flag.svg",
+  chef: "/images/chef.svg",
+  family: "/images/family.svg",
+  "family-group": "/images/family-group.svg",
+  happy: "/images/happy.svg",
+  sad: "/images/sad.svg",
+};
+function resolveImage(key) {
+  return key ? (IMAGE_LIBRARY[key] || null) : null;
+}
 function LessonImage({ src, alt, caption }) {
   const [state, setState] = useState(src ? "loading" : "failed");
   if (!src || state === "failed") {
@@ -8032,7 +8043,7 @@ function AuthoredSpeaking({ bp, onSkip, onDone, header }) {
         <div className="turn-images">
           {turn.images.map((im, i) => (
             <div key={i} className="turn-image-slot">
-              <LessonImage src={im.src} alt={im.alt} caption={im.alt} />
+              <LessonImage src={resolveImage(im.key)} alt={im.alt} caption={im.alt} />
             </div>
           ))}
         </div>
