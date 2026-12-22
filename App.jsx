@@ -2044,14 +2044,6 @@ const AUTHORED_LESSONS = [
         passageWordCount: 80,
         exercises: [
           {
-            n: 1, exerciseType: "multiple_choice", title: "Multiple choice",
-            items: [
-              { stem: "Rosa is ___.",   options: ["a chef", "a nurse", "a driver"], answer: "a nurse" },
-              { stem: "Carlos is ___.", options: ["a driver", "a student", "a chef"], answer: "a driver" },
-              { stem: "Elena is ___.",  options: ["a nurse", "a chef", "a student"], answer: "a chef" },
-            ],
-          },
-          {
             n: 2, exerciseType: "true_false", title: "True or false?",
             items: [
               { stem: "The family is from Peru.",     answer: true },
@@ -2071,40 +2063,12 @@ const AUTHORED_LESSONS = [
             ],
           },
           {
-            n: 4, exerciseType: "match_halves", title: "Match the two halves",
-            items: [
-              { left: "Rosa is",         right: "a nurse." },
-              { left: "Carlos is",       right: "a driver." },
-              { left: "Elena is",        right: "a chef." },
-              { left: "The brother is",  right: "a student." },
-            ],
-          },
-          {
-            n: 5, exerciseType: "correct_the_mistake", title: "Correct the mistake (his or her)",
-            hintWord: "who it belongs to \u2014 his or her",
-            items: [
-              { stem: "This is my mum. His name is Rosa.",     wrongWord: "His", answer: "Her", note: "Rosa is a woman." },
-              { stem: "This is my dad. Her name is Carlos.",   wrongWord: "Her", answer: "His", note: "Carlos is a man." },
-              { stem: "This is my sister. His name is Elena.", wrongWord: "His", answer: "Her" },
-            ],
-          },
-          {
             n: 6, exerciseType: "complete_from_text", title: "Complete the sentence (my, his or her)",
             items: [
               { stem: "I'm from Peru. This is ___ family.", answer: "my" },
               { stem: "This is my mum. ___ name is Rosa.",  answer: "Her" },
               { stem: "This is my dad. ___ name is Carlos.", answer: "His" },
               { stem: "This is my sister. ___ name is Elena.", answer: "Her" },
-            ],
-          },
-          {
-            n: 7, exerciseType: "sort_into_groups", title: "Sort: a man, a woman, or both?",
-            instruction: "Put each family word in the right box.",
-            groups: ["a man", "a woman", "both"],
-            items: [
-              { word: "brother", group: "a man" }, { word: "sister", group: "a woman" }, { word: "mum", group: "a woman" },
-              { word: "dad", group: "a man" }, { word: "son", group: "a man" }, { word: "daughter", group: "a woman" },
-              { word: "parents", group: "both" },
             ],
           },
           {
