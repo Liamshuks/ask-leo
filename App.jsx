@@ -9122,6 +9122,11 @@ function WordOrderExercise({ exercise, onDone }) {
           : built.map((t) => (
               <button key={t.id} className="wo-word" onClick={() => returnWord(t)} disabled={settled}>{t.tok}</button>
             ))}
+        {/* Decorative places for the words still to come; the next one is
+            solid. Before the first tap only the next place shows. */}
+        {!settled && Array.from({ length: built.length ? tokens.length - built.length : Math.min(1, tokens.length) }, (_, i) => (
+          <span key={"slot" + i} aria-hidden="true" className={"wo-slot-empty" + (i === 0 ? " wo-slot-next" : "")} />
+        ))}
         {built.length > 0 && !settled && (
           <button className="wo-back" onClick={backspace} aria-label="Remove the last word">&#9003;</button>
         )}
@@ -16675,15 +16680,19 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* ===== Phase 5 — types 3 and 5 (§2b.3, §2b.5) ===== */
 .ex-instruction{font-size:15px; color:var(--text-secondary); text-align:center; margin:0 0 var(--space-3);}
 /* §2b.3 assembly line — looks increasingly like a sentence. */
-.wo-line{display:flex; flex-wrap:wrap; align-items:center; gap:2px; min-height:56px; background:var(--bg-card); border:1.5px dashed var(--divider); border-radius:10px; padding:8px 12px;}
-.wo-line-ok{border-style:solid; border-color:var(--accent);}
-.wo-placeholder{font-size:14px; font-style:italic; color:var(--text-tertiary);}
+.wo-line{display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:63px; background:var(--bg-card); border:1.5px solid transparent; border-radius:10px; padding:8px 4px;}
+.wo-line-ok{border-color:var(--accent);}
+/* Very small phones: keep room for two lines, so the words below never move mid-tap. */
+@media(max-width:359px){.wo-line{min-height:111px; align-content:flex-start;} .wo-line-ok{min-height:63px;}}
+.wo-placeholder{order:1; margin-left:var(--space-2); font-size:14px; font-style:italic; color:var(--text-tertiary);}
 /* Assembled words are WORDS, not tiles — natural sentence spacing. */
-.wo-word{background:none; border:none; font-size:17px; font-weight:500; color:var(--text-primary); padding:4px 3px; cursor:pointer; font-family:inherit;}
-.wo-word:disabled{cursor:default;}
+.wo-word{min-width:44px; min-height:44px; background:none; border:none; font-size:17px; font-weight:500; color:var(--text-primary); padding:4px 3px; cursor:pointer; font-family:inherit;}
+.wo-word:disabled{min-width:0; cursor:default;}
+.wo-slot-empty{width:36px; height:44px; border:2px dashed var(--text-secondary); border-radius:10px;}
+.wo-slot-next{border-style:solid; border-color:var(--text-primary);}
 .wo-back{margin-left:auto; min-width:44px; min-height:44px; background:none; border:none; color:var(--text-tertiary); font-size:18px; cursor:pointer;}
-.wo-pool{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:var(--space-4);}
-.wo-tile{min-height:44px; font-size:16px; font-weight:500; color:var(--text-primary); background:var(--accent-light); border:none; border-radius:10px; padding:10px 16px; cursor:pointer; font-family:inherit;}
+.wo-pool{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:var(--space-4);}
+.wo-tile{min-width:44px; min-height:44px; font-size:16px; font-weight:500; color:var(--text-primary); background:var(--accent-light); border:1.5px solid var(--text-secondary); border-radius:10px; padding:9px 15px; cursor:pointer; font-family:inherit;}
 /* §2b.5 — a sentence lightly cut apart. Not buttons, not tiles. */
 .cm-sentence{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:var(--space-4) 0;}
 .cm-word{font-size:17px; font-weight:400; color:var(--text-primary); background:transparent; border:1.5px solid var(--divider); border-radius:8px; padding:8px 12px; min-height:44px; cursor:pointer; font-family:inherit;}
