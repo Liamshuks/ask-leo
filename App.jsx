@@ -9227,6 +9227,8 @@ function CorrectMistakeExercise({ exercise, onDone }) {
           Not that one. Look at {item.hintWord || exercise.hintWord || "the other word"}.
         </p>
       )}
+      {/* Show me before the word is found: marks it and reveals the answer. */}
+      {!noticed && <ShowMeLink onShow={() => { setNoticed(true); setShown(true); }} shown={shown} />}
       {noticed && !settled && (
         <>
           {options && options.length >= 2
