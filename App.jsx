@@ -8911,6 +8911,28 @@ function ContractionExercise({ exercise, onDone }) {
    Autocorrect is ON here — the one deliberate exception to §2b.2's
    off-rule. The student is typing a real proper noun and the keyboard
    helping with "Brazil" is help, not sabotage. */
+/* The learner's sentence with every gap shown, or every word they wrote. */
+function MultiGapSentence({ stem, values }) {
+  const parts = String(stem || "").replace(/(_{2,})\s+([.,?!])/g, "$1$2").split(/_{2,}/);
+  if (parts.length < 2) return <GapSentence stem={stem} filled={values ? values[0].trim() : null} />;
+  return (
+    <p className="ex-sentence" data-leo-focus="">
+      {parts.map((p, i) => (
+        <React.Fragment key={i}>
+          {p}
+          {i < parts.length - 1 && (values
+            ? <strong className="ex-answer">{(values[i] || "").trim()}</strong>
+            : <span className="ex-gap" aria-label="missing word" />)}
+        </React.Fragment>
+      ))}
+    </p>
+  );
+}
+
+/* Leo's reply marks the sentence with **bold**. Show it as bold, never as stars. */
+const boldReply = (text) => String(text || "").split(/\*\*(.+?)\*\*/g).map((t, i) =>
+  i % 2 ? <strong key={i}>{t}</strong> : t.replace(/\*\*/g, ""));
+
 function OwnWordExercise({ exercise, onDone }) {
   const items = exercise.items || [];
   const [idx, setIdx] = useState(0);
@@ -8919,6 +8941,11 @@ function OwnWordExercise({ exercise, onDone }) {
   const [inputs, setInputs] = useState([""]);
   const [reply, setReply] = useState(null);
   const [busy, setBusy] = useState(false);
+  /* Show me gives an example, because a question about the learner's own life
+     has no answer to reveal. They can still write, or go on without writing.
+     Only sentences they wrote are counted. */
+  const [shown, setShown] = useState(false);
+  const [written, setWritten] = useState(0);
   const item = items[idx];
 
   /* Count blanks in the current item's stem. */
@@ -8933,16 +8960,17 @@ function OwnWordExercise({ exercise, onDone }) {
   }, [idx, blanks]);
 
   if (!item) {
-    return <StageComplete correct={items.length} total={items.length}
-      message={{ title: `You completed ${items.length} sentence${items.length === 1 ? "" : "s"}.`, sub: "Continue when you're ready." }}
-      onContinue={() => onDone(items.length, items.length)} />;
+    return <StageComplete correct={written} total={written}
+      message={written ? { title: `You completed ${written} sentence${written === 1 ? "" : "s"}.`, sub: "Continue when you're ready." } : undefined}
+      onContinue={() => onDone(written, written)} />;
   }
 
   /* Build the model sentence by filling blanks left-to-right. */
   const buildModel = (vals) => {
     let s = String(item.stem || "");
-    vals.forEach((v) => { s = s.replace(/_{2,}/, v.trim() || "_"); });
-    return s;
+    if (!/_{2,}/.test(s)) return String(vals[0] || "").trim(); // a question: their answer is the sentence
+    vals.forEach((v) => { s = s.replace(/_{2,}/, () => v.trim() || "_"); });
+    return s.replace(/\s+([.,?!])/g, "$1");
   };
   const allFilled = inputs.every((v) => v.trim());
   const modelSentence = buildModel(inputs);
@@ -8964,15 +8992,16 @@ function OwnWordExercise({ exercise, onDone }) {
     } finally { setBusy(false); }
   };
 
-  const next = () => { setIdx(idx + 1); setInputs([""]); setReply(null); };
+  const next = () => {
+    if (reply) setWritten((w) => w + 1);
+    setIdx(idx + 1); setInputs([""]); setReply(null); setShown(false);
+  };
   const setInput = (i, v) => setInputs((prev) => { const n = prev.slice(); n[i] = v; return n; });
 
   return (
     <div className="ex-item" key={idx}>
       <ExerciseChrome index={idx} total={items.length} />
-      {/* For multi-blank, show a GapSentence per blank filled so far,
-          or a static display once replied. */}
-      <GapSentence stem={item.stem} filled={reply ? inputs[0].trim() : null} />
+      <MultiGapSentence stem={item.stem} values={reply ? inputs : null} />
       {item.hint && !reply && <p className="ex-hint">{item.hint}</p>}
       {!reply && (
         <>
@@ -8991,12 +9020,14 @@ function OwnWordExercise({ exercise, onDone }) {
               {busy ? "\u2026" : "Send"}
             </button>
           </div>
+          {item.model && !busy && <ShowMeLink onShow={() => setShown(true)} shown={shown} />}
+          {shown && <CorrectAnswerReveal prefix="For example:" answer={item.model} />}
         </>
       )}
       {reply && !reply.fallback && (
         <div className="bubble-row bubble-row-top">
           <span className="bot-avatar" role="img" aria-label="Leo">L</span>
-          <div className="bubble bubble-bot stage-enter">{reply.text}</div>
+          <div className="bubble bubble-bot stage-enter">{boldReply(reply.text)}</div>
         </div>
       )}
       {reply && reply.fallback && (
@@ -9004,8 +9035,8 @@ function OwnWordExercise({ exercise, onDone }) {
           <strong className="ex-answer">{modelSentence}</strong>
         </p>
       )}
-      {reply && (
-        <button className="primary-btn" onClick={next}>
+      {(reply || (shown && !busy)) && (
+        <button className={reply ? "primary-btn" : "ghost-btn"} onClick={next}>
           {idx + 1 >= items.length ? "Finish practice" : "Next \u2192"}
         </button>
       )}
