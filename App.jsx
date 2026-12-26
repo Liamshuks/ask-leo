@@ -6393,8 +6393,14 @@ function completionMessage(correct, total) {
    belongs to the student, who taps when ready. On a train, control is
    calm. The `delay` prop is accepted and ignored so existing call
    sites keep working; it can be dropped once none pass it. */
+/* Set by the two exercise runners, so a card that ends one exercise says which
+   one it was. "Stage complete." is kept for the end of the whole stage. */
+const ExerciseStepContext = React.createContext(null); // { n, of } | null
 function StageComplete({ correct, total, message, onContinue, delay }) {
-  const msg = message || completionMessage(correct, total);
+  const step = React.useContext(ExerciseStepContext);
+  const msg = message || (step
+    ? { ...completionMessage(correct, total), title: `Exercise ${step.n} of ${step.of} complete.` }
+    : completionMessage(correct, total));
   return (
     <div className="stage-complete" role="status" aria-live="polite">
       <div className="sc-tick" aria-hidden="true">
@@ -8742,19 +8748,22 @@ function AuthoredGrammarPractice({ bp, section, vocab, onVocabTap, onDone, onExe
   const [step, setStep] = useState(0);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const finishAll = (c, t) => onDone(score.correct + c, score.total + t);
+  const remaining = (section.questions || []).filter((qq) => !EXERCISE_RENDERERS[qq._exerciseType]);
+  const of = authored.length + (remaining.length ? 1 : 0);
   if (step < authored.length) {
     const ex = authored[step];
     return (
       <div key={ex.exerciseType + step}>
         {ex.title && <p className="ex-ex-title">{ex.title}</p>}
-        {renderAuthoredExercise(ex, (c, t) => {
-          setScore((s) => ({ correct: s.correct + c, total: s.total + t }));
-          setStep(step + 1);
-        }, bp, onExerciseChange)}
+        <ExerciseStepContext.Provider value={{ n: step + 1, of }}>
+          {renderAuthoredExercise(ex, (c, t) => {
+            setScore((s) => ({ correct: s.correct + c, total: s.total + t }));
+            setStep(step + 1);
+          }, bp, onExerciseChange)}
+        </ExerciseStepContext.Provider>
       </div>
     );
   }
-  const remaining = (section.questions || []).filter((qq) => !EXERCISE_RENDERERS[qq._exerciseType]);
   if (!remaining.length) {
     return <StageComplete correct={score.correct} total={score.total} onContinue={() => onDone(score.correct, score.total)} />;
   }
@@ -9408,6 +9417,10 @@ function TrueFalseExercise({ exercise, onDone }) {
    can silently drop authored content the other renders. */
 function AuthoredExerciseRunner({ exercises, fallbackQuestions, bp, vocab, onVocabTap, onDone, onAdvance }) {
   const runnable = (exercises || []).filter((ex) => EXERCISE_RENDERERS[ex.exerciseType]);
+  /* Shapes with a renderer are excluded from the fallback, or their
+     items would be asked twice. */
+  const remaining = (fallbackQuestions || []).filter((q) => !EXERCISE_RENDERERS[q._exerciseType]);
+  const of = runnable.length + (remaining.length ? 1 : 0);
   const [step, setStep] = useState(0);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   if (step < runnable.length) {
@@ -9416,17 +9429,16 @@ function AuthoredExerciseRunner({ exercises, fallbackQuestions, bp, vocab, onVoc
       <div key={ex.exerciseType + step}>
         {ex.title && <p className="ex-ex-title">{ex.title}</p>}
         {ex.instruction && <p className="ex-instruction">{ex.instruction}</p>}
-        {renderAuthoredExercise(ex, (c, t) => {
-          setScore((s) => ({ correct: s.correct + c, total: s.total + t }));
-          setStep(step + 1);
-          if (onAdvance) onAdvance();
-        }, bp)}
+        <ExerciseStepContext.Provider value={{ n: step + 1, of }}>
+          {renderAuthoredExercise(ex, (c, t) => {
+            setScore((s) => ({ correct: s.correct + c, total: s.total + t }));
+            setStep(step + 1);
+            if (onAdvance) onAdvance();
+          }, bp)}
+        </ExerciseStepContext.Provider>
       </div>
     );
   }
-  /* Shapes with a renderer are excluded from the fallback, or their
-     items would be asked twice. */
-  const remaining = (fallbackQuestions || []).filter((q) => !EXERCISE_RENDERERS[q._exerciseType]);
   if (!remaining.length) {
     return <StageComplete correct={score.correct} total={score.total} onContinue={() => onDone(score.correct, score.total)} />;
   }
