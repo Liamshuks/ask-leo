@@ -1850,7 +1850,7 @@ const AUTHORED_LESSONS = [
         ],
         deferredExercises: [
           {
-            n: 2, exerciseType: "build_the_sentence", title: "Make the sentence (be + a/an)",
+            n: 2, exerciseType: "build_the_sentence", heldBack: true, title: "Make the sentence (be + a/an)",
             instruction: "Use the words to write a full sentence. Example: (he / chef) \u2192 He's a chef.",
             items: [
               { given: "she / nurse",    answer: "She's a nurse." },
@@ -1862,7 +1862,7 @@ const AUTHORED_LESSONS = [
             note: "No renderer exists for a bare (subject/noun) build with no source sentence. Content preserved verbatim.",
           },
           {
-            n: 5, exerciseType: "own_word", title: "Complete with your own word",
+            n: 5, exerciseType: "own_word", heldBack: true, title: "Complete with your own word",
             note: "Every item has TWO blanks (article + job). The single-gap own_word renderer would silently drop the second blank rather than error, so this is held out rather than shipped broken.",
             items: [
               { stem: "I'm ___ ___.",   model: "I'm a student." },
@@ -2503,7 +2503,7 @@ const AUTHORED_LESSONS = [
             note: "No renderer exists for a bare (subject/noun) build with no source sentence. Content preserved verbatim.",
           },
           {
-            n: 5, exerciseType: "own_word", title: "Complete with your own word",
+            n: 5, exerciseType: "own_word", heldBack: true, title: "Complete with your own word",
             note: "Item 2 has two blanks ('My ___ has got ___.'). Held out \u2014 the single-gap renderer cannot represent it honestly. Items 1 and 3 have a single blank each and DO fit the existing renderer \u2014 flagged for CODE to wire as single-item own_word if desired, not done here to keep this exercise's items together as authored.",
             items: [
               { stem: "I've got ___ .", model: "I've got a sister.", singleGap: true },
@@ -8726,7 +8726,9 @@ function AuthoredGrammarPractice({ bp, section, vocab, onVocabTap, onDone, onExe
        Items with deferredForUnit set were held by a content ruling, not a
        missing renderer — they stay archived. U1L1's question-form exercises
        carry deferredForUnit:3 and must remain held until Unit 3 is authored. */
-    !ex.deferredForUnit
+    !ex.deferredForUnit &&
+    /* heldBack: kept out of practice until a known fault is fixed (owner, 26 Dec 2026). */
+    !ex.heldBack
   );
   const authored = activeExercises.concat(promotedDeferred);
   const [step, setStep] = useState(0);
@@ -9766,7 +9768,13 @@ function BuildTheSentenceExercise({ exercise, onDone }) {
 
 function GrammarSection({ bp, section, vocab, onVocabTap, onSkip, onDone, header, onExerciseChange }) {
   const g = bp.grammar || {};
-  const hasPractice = section.questions && section.questions.length >= 3 && !section.explanationOnly;
+  /* Practice opens when there are 3+ multiple-choice questions, or when the
+     lesson has an authored exercise AuthoredGrammarPractice can render. A
+     two-way choice (a/an, have got/has got) never yields those questions. */
+  const hasPractice = !section.explanationOnly && (
+    (section.questions && section.questions.length >= 3) ||
+    (bp.grammarExercises || []).some((ex) => EXERCISE_RENDERERS[ex.exerciseType])
+  );
   const [practising, setPractising] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
   /* §2a — authored lessons carry structured blocks; generated lessons do
