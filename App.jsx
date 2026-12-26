@@ -49,6 +49,14 @@ const LEVELS = [
 ];
 // English level for AI prompts; falls back gently if the student skipped it
 const levelFor = (p) => (p && p.level ? p.level : "B1");
+/* How the level in the prompts was set. The esl-placement record counts only
+   when it matches the level in use; otherwise the source is not claimed. */
+const levelSource = (p, rec) => {
+  const lvl = p && p.level;
+  if (lvl && rec && rec.overall === lvl) return "assessed by the Ask Leo placement test";
+  if (lvl && rec && rec.skipped && rec.selfReported === lvl) return "chosen by the learner, not assessed by Ask Leo";
+  return "source not recorded";
+};
 
 const PHRASES = {
   zh: [
@@ -11589,7 +11597,7 @@ const LESSON_STAGES = [
 // Gathers everything Leo knows about this student into structured teaching
 // notes — not a flat string, but the kind of brief an experienced colleague
 // would read before taking over a class. This feeds the planner prompt.
-function buildTeacherContext({ profile, memoryStore, words, heard, diaryPages, activity, errorLog, stats }) {
+function buildTeacherContext({ profile, levelFrom, memoryStore, words, heard, diaryPages, activity, errorLog, stats }) {
   const level = levelFor(profile);
   const lang = LANGS[profile.lang].english;
   const lastLesson = (memoryStore.lessonLog || [])[0];
@@ -11614,7 +11622,7 @@ function buildTeacherContext({ profile, memoryStore, words, heard, diaryPages, a
 
   const lines = [
     `STUDENT PROFILE`,
-    `Name: ${profile.name}. First language: ${lang}. ${countryDisplay(profile.country) ? `From ${countryDisplay(profile.country)}.` : ""} CEFR: ${level}.`,
+    `Name: ${profile.name}. First language: ${lang}. ${countryDisplay(profile.country) ? `From ${countryDisplay(profile.country)}.` : ""} CEFR: ${level} (${levelFrom || "source not recorded"}).`,
     Array.isArray(profile.interests) && profile.interests.length ? `Interests they chose: ${profile.interests.join(", ")} — Leo should draw on these for lesson situations and examples where they fit naturally.` : "",
     profile.settlement ? `Time in Australia: ${profile.settlement} — weight survival English if newly arrived, established-life English if settled.` : "",
     Array.isArray(profile.goals) && profile.goals.length ? `What they want English for: ${profile.goals.join(", ")} — prioritise lesson situations that serve these goals.` : "",
@@ -12920,7 +12928,7 @@ function AskLeoPanel({ stageId, stageLabel, bp, profile, gated, currentExerciseC
   );
 }
 
-function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, activity, errorLog, stats, markActivity, bumpTasks, onExit }) {
+function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diaryPages, activity, errorLog, stats, markActivity, bumpTasks, onExit }) {
   const level = levelFor(profile);
 
   const [phase, setPhase] = useState("loading");   // loading | chooser | planning | lesson | done
@@ -13177,7 +13185,7 @@ function LessonPage({ profile, memory, leoMemory, words, heard, diaryPages, acti
 
     // ═══ STEP 1: Build teacher context ═══
     const teacherCtx = buildTeacherContext({
-      profile, memoryStore: leoMemory.store, words, heard: heard || [],
+      profile, levelFrom, memoryStore: leoMemory.store, words, heard: heard || [],
       diaryPages, activity: activity || [], errorLog: errorLog || {}, stats: stats || {
         streak: 0, entries: 0, words: words.length, tasks: 0,
         errorTally: [], skillTally: [],
@@ -15343,6 +15351,15 @@ export default function App() {
   const [todayDone, setTodayDone] = useState({ task: false, vocab: false }); // grouped: Phase 8
   const [placementDone, setPlacementDone] = useState(undefined); // undefined=loading, true/false
   const [obResume, setObResume] = useState(null); // {step, profile} when returning from placement
+  // Existing local record of how the level was set. Read only; re-read when the
+  // level or page changes, because each place that writes it does one of those.
+  const [placementRecord, setPlacementRecord] = useState(null);
+  const profileLevel = profile && profile.level;
+  useEffect(() => {
+    let live = true;
+    loadKey("esl-placement", null).then((rec) => { if (live) setPlacementRecord(rec); });
+    return () => { live = false; };
+  }, [profileLevel, page]);
   // Navigation state (A1/A3). MUST stay above the early-return chain below —
   // placementDone flipping false->true lets render pass those returns for the
   // first time, and any hook underneath would run on that render but not the
@@ -15698,8 +15715,9 @@ export default function App() {
   const recentQuestions = (memoryStore.questionLog || []).slice(0, 3).map((e) => e.text);
   // Leo's memory: everything Leo knows about this student, woven into his prompts.
   // Enriched with lesson history + word mastery so today genuinely shapes tomorrow.
+  const levelFrom = levelSource(profile, placementRecord);
   const memory = [
-    `CEFR level ${levelFor(profile)}`,
+    `CEFR level ${levelFor(profile)} (${levelFrom})`,
     `first language ${LANGS[profile.lang].english}`,
     countryDisplay(profile.country) ? `from ${countryDisplay(profile.country)}` : null,
     stats.errorTally.length ? `their common error areas are: ${stats.errorTally.map(([t]) => t).join(", ")}` : null,
@@ -15868,7 +15886,7 @@ export default function App() {
                 setProfile(null);
               }} />}
             {page === "diary" && <DiaryPage profile={profile} memory={memory} leoMemory={leoMemory} pages={diaryPages} setPages={setDiaryPages} markActivity={markActivity} addErrors={addErrors} />}
-            {page === "task" && <LessonPage profile={profile} memory={memory} leoMemory={leoMemory} words={words} heard={heard} diaryPages={diaryPages} activity={activity} errorLog={errorLog} stats={stats} markActivity={markActivity} bumpTasks={bumpTasks} onExit={() => goTo(null)} />}
+            {page === "task" && <LessonPage profile={profile} levelFrom={levelFrom} memory={memory} leoMemory={leoMemory} words={words} heard={heard} diaryPages={diaryPages} activity={activity} errorLog={errorLog} stats={stats} markActivity={markActivity} bumpTasks={bumpTasks} onExit={() => goTo(null)} />}
             {page === "questions" && <QuestionsPage profile={profile} memory={memory} leoMemory={leoMemory} pendingAsk={pendingAsk} onPendingHandled={() => setPendingAsk(null)} markActivity={markActivity} onOpenAustralia={(term) => { setAusQuery(term); goTo("australia"); }} />}
             {page === "dictionary" && <DictionaryPage profile={profile} words={words} setWords={setWords} markActivity={markActivity} onAskLeo={askLeo} leoMemory={leoMemory} />}
             {page === "vocab" && <ReviewPage profile={profile} memory={memory} leoMemory={leoMemory} words={words} heard={heard} diaryPages={diaryPages} markActivity={markActivity} />}
