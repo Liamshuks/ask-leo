@@ -8962,7 +8962,7 @@ function OwnWordExercise({ exercise, onDone }) {
   if (!item) {
     return <StageComplete correct={written} total={written}
       message={written ? { title: `You completed ${written} sentence${written === 1 ? "" : "s"}.`, sub: "Continue when you're ready." } : undefined}
-      onContinue={() => onDone(written, written)} />;
+      onContinue={() => onDone(0, 0)} />; /* their own life, not judged: never scored */
   }
 
   /* Build the model sentence by filling blanks left-to-right. */
