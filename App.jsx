@@ -13822,6 +13822,8 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
             <svg className="sc-tick" viewBox="0 0 52 52"><circle className="sc-tick-ring" cx="26" cy="26" r="22" fill="none" strokeWidth="2.5" /><path className="sc-tick-mark" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" d="M15 27l7 7 15-15" /></svg>
           </div>
           <h3 className="summary-heading" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.5s", opacity: 0 }}>Lesson complete</h3>
+          {/* A skipped part leaves nothing in perf. */}
+          <p className="muted" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>{lesson && lesson.perf && Object.keys(lesson.perf).length === 0 ? "You skipped every part. That's OK." : "That's our lesson for today."}</p>
           {unitRec && store ? (
             <div className="card unit-card" style={{ textAlign: "left", margin: "var(--space-4) 0", animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>
               {justCompleted && completedUnit ? (
@@ -13847,9 +13849,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
                 </>
               )}
             </div>
-          ) : (
-            <p className="muted" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>Great work today{bp ? ` on "${bp.context}"` : ""}. Small steps every day add up.</p>
-          )}
+          ) : null}
           <div style={{ animation: "scRise .4s ease-out both", animationDelay: "1.1s", opacity: 0, display: "flex", flexDirection: "column", gap: "var(--space-2)", marginTop: "var(--space-4)" }}>
             <button className="primary-btn wide" onClick={resetLesson}>Do another lesson</button>
             <button className="ghost-btn wide" onClick={goHome}>Back to home</button>
