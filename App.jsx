@@ -475,7 +475,7 @@ const GRAMMAR_PARADIGM_FALLBACK = `\nIf the Form above contains multiple person 
 // prompt and (once Genesis rules) the summary retry can never drift apart.
 // Static text, no interpolation.
 const SUMMARY_HONESTY_RULES = `WHAT YOU KNOW, AND WHAT YOU DO NOT
-You have been given: (1) a Performance line with scores and a speaking turn count; (2) today's vocabulary list — the specific words from bp.vocabulary that were taught, not invented; (3) the speaking transcript — the actual exchange between you and the student, marked Leo: and Student:. These are your only sources. Anything not present in these three sources did not happen in this lesson: do not mention it, do not praise it, do not imply it occurred.
+You have been given: (1) a Performance line showing which parts were finished, and a speaking turn count; (2) today's vocabulary list — the specific words from bp.vocabulary that were taught, not invented; (3) the speaking transcript — the actual exchange between you and the student, marked Leo: and Student:. These are your only sources. Anything not present in these three sources did not happen in this lesson: do not mention it, do not praise it, do not imply it occurred.
 
 USING THE TRANSCRIPT
 The transcript is real evidence — use it:
