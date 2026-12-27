@@ -5026,7 +5026,7 @@ function continuityLine(lessonLog) {
   const tc = (last.tomorrowConnection || "").trim();
   if (tc) return `${when} I said today would build on this: ${tc}`;
   const sc = (last.scenario || "").trim();
-  if (sc) return `${when} we practised ${sc.charAt(0).toLowerCase() + sc.slice(1)}. Let's build on that.`;
+  if (sc) return `${when} our lesson was “${sc.replace(/[.!?]+$/, "")}”. Let's build on that.`;
   return null;
 }
 
