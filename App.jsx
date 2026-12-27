@@ -17271,6 +17271,10 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .primary-btn:not(:where(.al-panel *,.home-screen *)):disabled{box-shadow:none;}
 .primary-btn:not(:where(.al-panel *,.home-screen *)):not(:disabled):active{box-shadow:inset 0 2px 5px rgba(0,0,0,.18), 0 1px 1px rgba(var(--accent-rgb),.3);}
 .lp-play,.vocab-save-btn:not(.vocab-save-btn-saved){box-shadow:var(--lift);}
+/* Today's main button joins the family (owner, 27 Dec 2026). */
+.primary-btn.tc-cta{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 2px 3px rgba(var(--accent-rgb),.25), 0 14px 26px -12px rgba(var(--accent-rgb),.65);}
+.primary-btn.tc-cta:active{box-shadow:inset 0 2px 5px rgba(0,0,0,.18), 0 1px 1px rgba(var(--accent-rgb),.3);}
+.primary-btn.tc-cta:focus-visible{outline:3px solid var(--leo-deep);}
 .ghost-btn{display:inline-flex; align-items:center; gap:6px; background:transparent; color:var(--accent); border-radius:16px; padding:10px 16px; font-weight:500; font-size:14px; cursor:pointer; min-height:48px;}
 .ghost-btn:not(:where(.al-panel *,.home-screen *)){background:var(--bg-card); border:1.5px solid var(--edge); box-shadow:var(--lift); font-weight:600; font-size:16px;}
 .ghost-btn:not(:where(.al-panel *,.home-screen *)):disabled{box-shadow:none;}
