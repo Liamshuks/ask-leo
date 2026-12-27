@@ -5566,18 +5566,11 @@ function formatDate(d) {
 
 function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, addErrors }) {
   const today = todayStr();
-  const dates = React.useMemo(() => {
-    const s = new Set(Object.keys(pages));
-    s.add(today);
-    return [...s].sort();
-  }, [pages, today]);
-
   const [current, setCurrent] = useState(today);
   const [dir, setDir] = useState("left");
   const touchX = React.useRef(null);
 
   const page = pages[current] || EMPTY_PAGE;
-  const i = dates.indexOf(current);
 
   const [homeworkDraft, setHomeworkDraft] = useState(page.homework);
   const [notesDraft, setNotesDraft] = useState(page.notes);
@@ -5601,6 +5594,16 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
     draftsRef.current = (await loadKey(DRAFTS_KEY, {})) || {};
     setDraftsLoaded(true);
   })(); }, []);
+
+  /* Every day the arrows can reach: saved pages, today, the day on screen, and
+     any day holding writing that was never saved. */
+  const dates = React.useMemo(() => {
+    const s = new Set([...Object.keys(pages), ...Object.keys(draftsRef.current)]);
+    s.add(today);
+    s.add(current);
+    return [...s].sort();
+  }, [pages, today, current, draftsLoaded]);
+  const i = dates.indexOf(current);
 
   // Apply the stored draft for this date, falling back to the saved page.
   useEffect(() => {
