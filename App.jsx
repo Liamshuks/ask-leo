@@ -6634,9 +6634,8 @@ function WarmUpOpen({ activity, vocab, onVocabTap, onDone }) {
      country image, so revealSrc is null and the words-only path runs —
      which is the honest behaviour until that pipeline exists. */
   const revealSrc = null;
-  const confirm = activity.leoConfirmTemplate
-    ? String(activity.leoConfirmTemplate).replace(/\{answer\}/g, said)
-    : activity.leoConfirm;
+  /* The answer is never checked, so Leo does not repeat it back or praise it. */
+  const confirm = activity.leoConfirmTemplate ? "Thank you." : String(activity.leoConfirm || "").replace(/^Yes!\s*/, "");
   return (
     <div>
       {/* Prompt image (e.g. the Australian flag), when authored. */}
