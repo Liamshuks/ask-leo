@@ -497,7 +497,7 @@ WHAT YOU MAY AND MAY NOT CLAIM
 - Suggest ONE thing to work on, drawn from the predicted difficulties — framed as something worth practising next time, never as a correction of something observed unless the transcript shows it directly.
 - Reference the memorable moment only as part of today's lesson — never as something you personally watched the student enjoy or understand.
 - Connect today to their journey ONLY if the prior-lesson context above is non-empty. If it is empty, this is their first lesson: say so warmly, and never imply a history that does not exist.
-- Preview tomorrow as your intention, not a promise of specific content.
+- In tomorrowPreview, give your intention for next time, not a promise of specific content. The app writes "Next time:" before it, so do not write "tomorrow" or "next time" in it.
 - Every field must leave the student with something to do or somewhere to go next. A closing screen that only grades is a receipt, not teaching.`;
 // Shared mock content packs: one pack = one coherent real-life situation.
 // Every mock lesson branch (blueprint, reading, listening, grammar, summary)
@@ -3887,7 +3887,7 @@ async function mockAskClaude(prompt, opts) {
     const notesCtx = _mockPick(p, /practise ([^.]+)\./);   // from the Stage 2 needs assessment
     const req = _mockPick(p, /asked to work on: "([^"]*)"/);
     const pack = _mockFindPack(planCtx) || _mockFindPack(req) || _mockFindPack(notesCtx) || _mockNextPack(p);
-    const hasMission = p.includes("yesterday's mission was");
+    const hasMission = p.includes("last lesson's mission was");
     const reqSkill = _mockPick(p, /Requested main skill: "([^"]*)"/);
     const mainSkill = reqSkill === "reading" || reqSkill === "listening" ? reqSkill : (new Date().getDate() % 2 ? "reading" : "listening");
     const vocab8 = pack.vocab.slice(0, 8).map((w, i) => ({
@@ -5024,8 +5024,6 @@ function continuityLine(lessonLog) {
   if (gap < 1 || gap > 13) return null;            // today, future, or too long ago
   if (!(last.total > 1)) return null;               // every stage skipped is stored as 0 of 1
   const when = gap === 1 ? "Yesterday" : "Last time";
-  const tc = (last.tomorrowConnection || "").trim();
-  if (tc) return `${when} I said today would build on this: ${tc}`;
   const sc = (last.scenario || "").trim();
   if (sc) return `${when} our lesson was “${sc.replace(/[.!?]+$/, "")}”. Let's build on that.`;
   return null;
@@ -11745,9 +11743,9 @@ function buildTeacherContext({ profile, levelFrom, memoryStore, words, heard, di
     streak > 1 ? `Current study streak: ${streak} days — consistency is building.` : "",
     "",
     `RECENT LEARNING`,
-    lastLesson ? `Yesterday's lesson: "${lastLesson.scenario}"${typeof lastLesson.score === "number" ? ` (scored ${lastLesson.score}/${lastLesson.total})` : ""}.` : "No previous lesson yet.",
-    lastLesson && lastLesson.mission ? `Yesterday's mission: "${lastLesson.mission}" — Leo should ask how it went.` : "",
-    lastLesson && lastLesson.tomorrowConnection ? `Yesterday Leo told the student today would build towards: "${lastLesson.tomorrowConnection}" — Leo should honour that promise.` : "",
+    lastLesson ? `Last lesson: "${lastLesson.scenario}"${typeof lastLesson.score === "number" ? ` (scored ${lastLesson.score}/${lastLesson.total})` : ""}.` : "No previous lesson yet.",
+    lastLesson && lastLesson.mission ? `Last lesson's mission: "${lastLesson.mission}" — Leo should ask how it went.` : "",
+    lastLesson && lastLesson.tomorrowConnection ? `The last lesson plan said the next lesson would build towards: "${lastLesson.tomorrowConnection}" — follow it if it fits. The student has not been told this.` : "",
     recentScores.length > 1 ? `Recent performance: ${recentScores.join("; ")}.` : "",
     scenariosDone.length ? `Situations already practised: ${scenariosDone.slice(0, 8).join(", ")}.` : "",
     "",
@@ -13546,7 +13544,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         data.questions = validateQuestions(data.questions);
         if (data.questions.length < 3) throw new Error("grammar section invalid");
       } else {
-        raw = await askClaude(`${AUSTRALIAN_SPELLING}You are Leo, an experienced ELICOS teacher, writing the closing reflection for today's lesson.\nContext: ${bp.context}\nObjective: ${bp.communicativeObjective}\nEmotional objective: ${bp.emotionalObjective || "build confidence"}\nToday's objective — what the lesson aimed at, NOT an achievement to certify: ${bp.learningOutcome}\nMemorable moment: ${bp.memorableMoment || ""}\nPredicted difficulties: ${(bp.predictedDifficulties || []).join("; ")}\nTomorrow: ${bp.tomorrowConnection || ""}\nStudent: ${memory.replace(/, where they scored \d+\/\d+/, "")}\n${perfLine}${vocabList}${speakingTranscript}\n${priorCtx}\n\nWrite a closing summary as a teacher who genuinely cares.\n\n${SUMMARY_HONESTY_RULES}${summaryLengthBlock(bp.cefr)}\n\nThey should close feeling: "${bp.emotionalObjective || "more confident"}".\nRespond ONLY with JSON, no fences: {"praise":"","summary":"","strength":"","improvement":"","connection":"","tomorrowPreview":""}${narrationGuidance(bp.cefr, "framing")}`,
+        raw = await askClaude(`${AUSTRALIAN_SPELLING}You are Leo, an experienced ELICOS teacher, writing the closing reflection for today's lesson.\nContext: ${bp.context}\nObjective: ${bp.communicativeObjective}\nEmotional objective: ${bp.emotionalObjective || "build confidence"}\nToday's objective — what the lesson aimed at, NOT an achievement to certify: ${bp.learningOutcome}\nMemorable moment: ${bp.memorableMoment || ""}\nPredicted difficulties: ${(bp.predictedDifficulties || []).join("; ")}\nNext lesson idea (not a promise): ${bp.tomorrowConnection || ""}\nStudent: ${memory.replace(/, where they scored \d+\/\d+/, "")}\n${perfLine}${vocabList}${speakingTranscript}\n${priorCtx}\n\nWrite a closing summary as a teacher who genuinely cares.\n\n${SUMMARY_HONESTY_RULES}${summaryLengthBlock(bp.cefr)}\n\nThey should close feeling: "${bp.emotionalObjective || "more confident"}".\nRespond ONLY with JSON, no fences: {"praise":"","summary":"","strength":"","improvement":"","connection":"","tomorrowPreview":""}${narrationGuidance(bp.cefr, "framing")}`,
           { intent: "lesson_summary" });
         data = parseJSON(raw);
         if (!data.praise) throw new Error("summary invalid");
@@ -13593,7 +13591,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       const fallback = stageId === "grammar"
         ? { grammarPoint: bp.grammar && bp.grammar.point, questions: [], explanationOnly: true }
         : stageId === "summary"
-          ? { praise: "You showed up and did the work today — that's what progress is made of.", summary: `Today you practised ${bp.context.toLowerCase()}.`, strength: "Your persistence.", improvement: "Keep using today's phrases out loud.", connection: "Today's language belongs outside this app — use one line of it the next time you're in that situation.", tomorrowPreview: "Tomorrow we'll build on this again." }
+          ? { praise: "You showed up and did the work today — that's what progress is made of.", summary: `Today you practised ${bp.context.toLowerCase()}.`, strength: "Your persistence.", improvement: "Keep using today's phrases out loud.", connection: "Today's language belongs outside this app — use one line of it the next time you're in that situation.", tomorrowPreview: "We'll build on this again." }
           : null;
       await mergeSection(stageId, fallback || { skipped: true });
       return fallback || { skipped: true };
@@ -15962,7 +15960,7 @@ export default function App() {
     stats.words ? `they have ${stats.words} words in their word bank` : null,
     stats.streak > 1 ? `they are on a ${stats.streak}-day study streak` : null,
     lastLesson ? `their last lesson was "${lastLesson.scenario}"${typeof lastLesson.score === "number" ? `, where they scored ${lastLesson.score}/${lastLesson.total}` : ""}` : null,
-    lastLesson && lastLesson.mission ? `yesterday's mission was: "${lastLesson.mission}"` : null,
+    lastLesson && lastLesson.mission ? `their last lesson's mission was: "${lastLesson.mission}"` : null,
     strongWords ? `they have ${strongWords} word${strongWords === 1 ? "" : "s"} they know confidently` : null,
     recycleWords.length ? `words worth recycling into lessons: ${recycleWords.join(", ")}` : null,
     recentQuestions.length ? `recently they wrote to Leo in the chat (general topics; never raise anything private): ${recentQuestions.join("; ")}` : null,
