@@ -10225,7 +10225,7 @@ function SummarySection({ bp, section, vocab, onVocabTap, onFinish, nothingDone 
         <p className="muted"><VocabText text={s.summary} vocab={vocab} onTap={onVocabTap} /></p>
       </div>
       <div style={{ animation: "scRise .4s ease-out both", animationDelay: "1.4s", opacity: 0 }}>
-        <p className="text-leo"><strong>{"\uD83D\uDCAA"} Your strength:</strong> {s.strength}</p>
+        {s.strength && <p className="text-leo"><strong>{"\uD83D\uDCAA"} Your strength:</strong> {s.strength}</p>}
         <p className="text-leo"><strong>{"\uD83C\uDFAF"} One thing to work on:</strong> {s.improvement}</p>
       </div>
       <div className="mission-box" style={{ animation: "scRise .4s ease-out both", animationDelay: "1.7s", opacity: 0 }}>
@@ -13590,7 +13590,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       const fallback = stageId === "grammar"
         ? { grammarPoint: bp.grammar && bp.grammar.point, questions: [], explanationOnly: true }
         : stageId === "summary"
-          ? { praise: "You showed up and did the work today — that's what progress is made of.", summary: `Today you practised ${bp.context.toLowerCase()}.`, strength: "Your persistence.", improvement: "Keep using today's phrases out loud.", connection: "Today's language belongs outside this app — use one line of it the next time you're in that situation.", tomorrowPreview: "We'll build on this again." }
+          ? { praise: "You worked on today's lesson.", summary: `Today you practised ${bp.context.charAt(0).toLowerCase() + bp.context.slice(1)}.`, strength: "", improvement: "Keep using today's phrases out loud.", connection: "Today's language belongs outside this app — use one line of it the next time you're in that situation.", tomorrowPreview: "We'll build on this again." }
           : null;
       await mergeSection(stageId, fallback || { skipped: true });
       return fallback || { skipped: true };
