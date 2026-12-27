@@ -14056,35 +14056,20 @@ const DISTRESS_WORDS = new RegExp("\\b(?:" + [
   "(?:afraid|scared|frightened) of (?:him|my (?:husband|wife|partner|ex|boyfriend|girlfriend|father|boss))",
 ].join("|") + ")\\b", "i");
 const soundsLikeDistress = (t) => DISTRESS_WORDS.test((t || "").replace(/[’‘`]/g, "'").replace(/\s+/g, " "));
-/* Where the help goes: after the latest exchange where the student's message has
-   those words or Leo's reply gives a help number. -1 means no help is shown. */
-const helpAfterMessage = (msgs) => {
-  for (let i = msgs.length - 1; i >= 0; i--) {
-    const m = msgs[i];
-    if (m.role === "assistant" && hasHelpNumber(m.content || "")) return i;
-    if (m.role === "user" && soundsLikeDistress(m.content)) return msgs[i + 1] && msgs[i + 1].role === "assistant" ? i + 1 : i;
-  }
-  return -1;
-};
-
-/* Fixed help text. No AI: it shows even when Leo cannot reply. */
-function HelpNow() {
-  return (
-    <div className="chat-help" id="chat-help" role="region" aria-label="Need help now?">
-      <p><strong>In danger now?</strong> Call <a href="tel:000">000</a> for police, fire or ambulance.</p>
-      <p><strong>Life feels too hard?</strong> Lifeline: call <a href="tel:131114">13 11 14</a> or text <a href="sms:0477131114">0477 13 11 14</a>, day or night.</p>
-      <p><strong>Is someone hurting you, or are you afraid of someone?</strong> 1800RESPECT: call <a href="tel:1800737732">1800 737 732</a>, day or night.</p>
-      <p><strong>Another language?</strong> Call <a href="tel:131450">131 450</a>. Say your language. Then say the name and number of the service.</p>
-      <p>These services are not part of Ask Leo.</p>
-    </div>
-  );
-}
+/* Fixed text, no AI. Leo's chat message when a reply fails and the student's
+   message has those words. */
+const HELP_TEXT = [
+  "**In danger now?** Call 000 for police, fire or ambulance.",
+  "**Life feels too hard?** Lifeline: call 13 11 14 or text 0477 13 11 14, day or night.",
+  "**Is someone hurting you, or are you afraid of someone?** 1800RESPECT: call 1800 737 732, day or night.",
+  "**Another language?** Call 131 450. Say your language. Then say the name and number of the service.",
+  "These services are not part of Ask Leo.",
+].join("\n\n");
 
 function QuestionsPage({ profile, memory, leoMemory, pendingAsk, onPendingHandled, markActivity, onOpenAustralia }) {
   const [messages, setMessages] = useState([]); // {role, content}
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
   const endRef = React.useRef(null);
 
   const lvl = levelFor(profile);
@@ -14152,7 +14137,6 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
     setMessages(nextMsgs);        // user's message appears immediately…
     setInput("");                 // …and the input clears, permanently
     setThinking(true);
-    setHelpOpen(false);
     saveKey("esl-chat", nextMsgs.slice(-40)).catch(() => {}); // keep it even if the reply fails
     try {
       const raw = await askTutor(SYSTEM, messages.slice(-40), q, levelFor(profile));
@@ -14168,14 +14152,13 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
       // status/type/message — that stays in the console. The line is neutral
       // on purpose: Leo has not read the message, and it may be a hard one.
       console.error("[Ask Leo] send failed — full error:", e);
-      const withError = [...nextMsgs, { role: "assistant", content: "I can't reply right now. Please try again.", failed: true }];
+      const failLine = "I can't reply right now. Please try again.";
+      const withError = [...nextMsgs, { role: "assistant", content: soundsLikeDistress(q) ? `${failLine}\n\n${HELP_TEXT}` : failLine }];
       setMessages(withError);
       saveKey("esl-chat", withError.slice(-40)).catch(() => {});
     }
     setThinking(false);
   };
-
-  const helpAt = helpAfterMessage(messages);
 
   const clearChat = async () => {
     setMessages([]);
@@ -14213,14 +14196,6 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
               <div className="leo-card doorway">
                 <p className="doorway-line">That's not English practice, but there are answers about life in Australia next door — shall I show you?</p>
                 <button className="primary-btn wide" onClick={() => onOpenAustralia(m.askedAbout || "")}>Show me</button>
-              </div>
-            )}
-            {i === helpAt && <HelpNow />}
-            {/* A failed reply: Leo has not read the message, so offer the help quietly. */}
-            {m.failed && i === messages.length - 1 && i !== helpAt && (
-              <div>
-                <button type="button" className="link-btn chat-help-btn" aria-expanded={helpOpen} onClick={() => setHelpOpen((o) => !o)}>Need help now?</button>
-                {helpOpen && <HelpNow />}
               </div>
             )}
           </React.Fragment>
@@ -17321,11 +17296,6 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chat-wrap{max-width:760px; margin:0 auto;}
 .chat-banner{display:flex; align-items:center; gap:8px; background:var(--accent-light); border-radius:12px; padding:10px 14px; font-size:13.5px; color:var(--text-primary); margin-bottom:10px; position:sticky; top:0; z-index:2;}
 .chat-banner strong{color:var(--accent);}
-.chat-help-btn{min-height:44px; padding:0 4px; text-align:left;}
-.chat-help{background:#fff; border:1px solid var(--divider); border-radius:14px; padding:14px 16px 4px; font-size:16px; line-height:1.6; color:var(--text-primary);}
-.chat-help p{margin:0 0 10px;}
-.chat-help strong{color:var(--text-primary);}
-.chat-help a{display:inline-block; padding:6px 0; font-weight:600; color:var(--accent); white-space:nowrap;}
 .clear-chat{margin-left:auto; background:#fff; border-radius:8px; padding:4px 10px; font-size:12.5px; color:var(--accent); cursor:pointer; font-family:'Inter'; flex-shrink:0;}
 .chat-scroll{display:flex; flex-direction:column; gap:12px; padding:6px 2px 16px; min-height:40vh;}
 .chat-empty{text-align:center; padding:20px 6px;}
