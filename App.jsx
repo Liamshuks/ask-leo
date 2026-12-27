@@ -5586,6 +5586,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
   const [current, setCurrent] = useState(today);
   const [dir, setDir] = useState("left");
   const touchX = React.useRef(null);
+  const [fixShownFor, setFixShownFor] = useState(null); // the date whose corrected sentence is open
 
   const page = pages[current] || EMPTY_PAGE;
 
@@ -5808,10 +5809,16 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
             <div className="feedback">
               <p className="leo-feedback-head"><strong>Leo's feedback</strong></p>
               <p><strong>👏 {page.feedback.praise}</strong></p>
-              <p className="muted small">A native speaker might say:</p>
-              <p className="reform">{page.feedback.reformulation}</p>
               {page.feedback.errorTypes?.length > 0 && <p className="small">Focus areas: {page.feedback.errorTypes.join(" · ")}</p>}
               <p className="small tip">💡 {page.feedback.tip}</p>
+              {/* Hint first: the learner tries before seeing the answer. */}
+              <ShowMeLink shown={fixShownFor === current} onShow={() => setFixShownFor(current)} />
+              {fixShownFor === current && (
+                <>
+                  <p className="muted small">A native speaker might say:</p>
+                  <p className="reform">{page.feedback.reformulation}</p>
+                </>
+              )}
             </div>
           )}
         </section>
