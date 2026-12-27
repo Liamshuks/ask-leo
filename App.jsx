@@ -492,7 +492,8 @@ The vocabulary list names the specific words that were taught today — use thes
 WHAT YOU MAY AND MAY NOT CLAIM
 - Do NOT say the student LEARNED, MASTERED, ACQUIRED, or NOW KNOWS anything. One lesson does not make a skill. Words were PRESENTED and PRACTISED — say that.
 - Do NOT tell the student what they can now do. Name what they PRACTISED, then point forward: "Today you practised X — next time you're in that situation, try one line of it."
-- Name one strength the evidence actually shows — from the Performance line or the transcript. If neither shows a clear strength, name the strength of finishing.
+- Name one strength the evidence actually shows — from the Performance line or the transcript. If neither shows a clear strength, name one part they finished. Do not say they finished everything.
+- TENSE: write about what happened today in the simple past ("You finished", "You practised"), even if your register guidance lists present simple only. Never use wrong English to keep it simple.
 - Suggest ONE thing to work on, drawn from the predicted difficulties — framed as something worth practising next time, never as a correction of something observed unless the transcript shows it directly.
 - Reference the memorable moment only as part of today's lesson — never as something you personally watched the student enjoy or understand.
 - Connect today to their journey ONLY if the prior-lesson context above is non-empty. If it is empty, this is their first lesson: say so warmly, and never imply a history that does not exist.
@@ -9110,7 +9111,8 @@ function WordOrderExercise({ exercise, onDone }) {
 
   /* Pool is shuffled once per item. Derived lazily so a re-queued item
      is genuinely re-shuffled rather than reappearing pre-solved. */
-  const tokens = item ? (item.tokens || []) : [];
+  /* One word per box. */
+  const tokens = item ? (item.tokens || []).flatMap((t) => String(t).split(" ")) : [];
   const activePool = pool === null
     ? shuffleOptions(tokens.map((t, i) => ({ tok: t, id: i })), textSeed((item && item.answer) || "") + attempt)
     : pool;
@@ -9163,7 +9165,7 @@ function WordOrderExercise({ exercise, onDone }) {
         {built.length === 0
           ? <span className="wo-placeholder">Tap the words in order</span>
           : built.map((t) => (
-              <button key={t.id} className="wo-word" onClick={() => returnWord(t)} disabled={settled}>{t.tok}</button>
+              <button key={t.id} className="wo-word" onClick={() => returnWord(t)} disabled={settled}>{t === built[0] ? t.tok.charAt(0).toUpperCase() + t.tok.slice(1) : t.tok}</button>
             ))}
         {built.length > 0 && !settled && (
           <button className="wo-back" onClick={backspace} aria-label="Remove the last word">&#9003;</button>
