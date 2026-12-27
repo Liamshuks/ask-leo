@@ -4725,13 +4725,27 @@ function memRecordDiaryFeedback(store, fb) {
   // just never triggered yet.
   return { ...store, diaryFeedbackLog: [{ ...fb, date: todayStr() }, ...(store.diaryFeedbackLog || [])].slice(0, DIARY_FEEDBACK_CAP) };
 }
-// M6: remember what the learner asks Leo about, so future lessons can reference
-// their real questions. Deduped (case-insensitive) and capped so nothing bloats.
+// M6: remember what the learner writes to Leo in the chat, so future lessons can
+// use it. Only messages Leo marked as not private get here, and `kept: true`
+// records that. Notes from before this rule have no `kept`: they stay stored but
+// are never used. Deduped (case-insensitive) and capped so nothing bloats.
+const chatNotes = (store) => (store.questionLog || []).filter((e) => e && e.kept === true && typeof e.text === "string");
+/* A second check in code, for when Leo marks a message by mistake. English only.
+   When in doubt the message is not kept, which costs nothing but a note. */
+const LOOKS_PRIVATE = new RegExp("@|https?:|\\d[\\d -]{3,}\\d|\\b(" + [
+  "doctors?", "hospital", "clinic", "sick\\w*", "ill", "illness", "disease", "cancer", "pain\\w*", "medicine", "medication", "pregnan\\w*", "baby",
+  "depress\\w*", "anxi\\w*", "stress\\w*", "panic", "cry\\w*", "sad\\w*", "lonely", "alone", "afraid", "scared", "cope", "die", "dies", "died", "dying", "dead", "death", "kill\\w*", "suicid\\w*", "hurt\\w*", "hit", "hits", "abus\\w*", "violen\\w*", "rap(?:e|ed|ist)", "threat\\w*",
+  "husband", "wife", "partner", "boyfriend", "girlfriend", "divorc\\w*", "sex\\w*", "gay", "lesbian", "transgender",
+  "visas?", "immigration", "refugee", "asylum", "passport", "police", "court", "lawyer", "prison", "jail",
+  "money", "debts?", "salary", "wages?", "rent", "loan", "bank", "centrelink", "medicare", "fired", "address", "password",
+  "god", "church", "mosque", "temple", "muslim", "christian", "jewish", "hindu", "buddhist", "vote\\w*", "drugs?", "drunk", "alcohol",
+].join("|") + ")\\b", "i");
 function memRecordQuestion(store, text) {
   const q = (text || "").trim();
-  if (!q) return store;
-  const log = (store.questionLog || []).filter((e) => e.text.toLowerCase() !== q.toLowerCase());
-  return { ...store, questionLog: [{ text: q.slice(0, 120), date: todayStr() }, ...log].slice(0, 12) };
+  if (!q || LOOKS_PRIVATE.test(q)) return store;
+  const notes = chatNotes(store).filter((e) => e.text.toLowerCase() !== q.toLowerCase());
+  const older = (store.questionLog || []).filter((e) => !(e && e.kept === true));
+  return { ...store, questionLog: [{ text: q.slice(0, 120), date: todayStr(), kept: true }, ...notes].slice(0, 12).concat(older) };
 }
 
 function computeStreak(dates) {
@@ -11677,7 +11691,7 @@ function buildTeacherContext({ profile, levelFrom, memoryStore, words, heard, di
   const last3 = (memoryStore.lessonLog || []).slice(0, 3);
   const recentScores = last3.filter((l) => typeof l.score === "number").map((l) => `${l.scenario}: ${l.score}/${l.total}`);
   const recentDiary = (memoryStore.diaryFeedbackLog || []).slice(0, 2);
-  const recentQuestions = (memoryStore.questionLog || []).slice(0, 4).map((q) => q.text);
+  const recentQuestions = chatNotes(memoryStore).slice(0, 4).map((q) => q.text);
   const masteryEntries = Object.entries(memoryStore.wordMastery || {});
   const mastered = masteryEntries.filter(([, e]) => e.stage === "mastered" || e.stage === "confident");
   const weak = masteryEntries.filter(([, e]) => e.stage === "new" || e.stage === "seen").slice(0, 8);
@@ -11721,7 +11735,8 @@ function buildTeacherContext({ profile, levelFrom, memoryStore, words, heard, di
     `DIARY & QUESTIONS`,
     todayDiary ? `Today's diary entry (excerpt): "${todayDiary}"` : "",
     recentDiary.length ? `Recent diary feedback: ${recentDiary.map((d) => d.tip || d.praise || "").filter(Boolean).join(" | ")}` : "",
-    recentQuestions.length ? `Questions the student has asked Leo recently: ${recentQuestions.join("; ")}` : "",
+    recentQuestions.length ? `What the student wrote to Leo in the chat recently (English questions and general everyday talk): ${recentQuestions.join("; ")}` : "",
+    `Private matters: never bring up, hint at or build teaching around anything private or sensitive the student has written (health, distress, family or relationship trouble, money, visa, legal trouble, religion, politics), in any part of the lesson.`,
     "",
     `VOCABULARY TO RECYCLE`,
     weak.length || practised.length ? `These words need more encounters to stick: ${[...weak, ...practised].map(([w]) => w).join(", ")}.` : "No specific words to recycle yet.",
@@ -13952,6 +13967,9 @@ const OFF_TOPIC_MARK = "[OFF_TOPIC]";
 /* Leo's own marker for "the same message in the student's first language
    follows". The app adds the "Automatic translation" label. */
 const L1_MARK = "[TRANSLATION]";
+/* Leo's marker for "nothing private here". Only then may the learner's message
+   be kept as a note for later lessons. No mark, nothing kept. */
+const KEEP_MARK = "[KEEP]";
 const HELP_NUMBERS = ["000", "131114", "0477131114", "1800737732", "131450"];
 const digitRuns = (t) => (t.match(/\d(?:[ \u00a0-]?\d)*/g) || []).map((n) => n.replace(/\D/g, ""));
 const hasHelpNumber = (t) => digitRuns(t).some((n) => HELP_NUMBERS.includes(n));
@@ -13965,12 +13983,13 @@ const sameHelpNumbers = (en, l1) => {
 const readReply = (raw) => {
   const t = (raw || "").trim();
   const at = t.indexOf(L1_MARK);
-  const clean = (x) => x.split(OFF_TOPIC_MARK).join("").split(L1_MARK).join("").trim();
+  const clean = (x) => x.split(OFF_TOPIC_MARK).join("").split(L1_MARK).join("").split(KEEP_MARK).join("").trim();
   const content = clean(at < 0 ? t : t.slice(0, at));
   const l1 = at < 0 ? "" : clean(t.slice(at)).replace(/\*\*/g, "");
   return {
     // A reply that gives a help number is never treated as a refusal.
     offTopic: t.startsWith(OFF_TOPIC_MARK) && !hasHelpNumber(content),
+    keep: t.startsWith(KEEP_MARK) && at < 0 && !t.includes(OFF_TOPIC_MARK) && !hasHelpNumber(content),
     content,
     l1: l1 && content && sameHelpNumbers(content, l1) ? l1 : undefined,
   };
@@ -14048,6 +14067,8 @@ THE STUDENT'S FIRST LANGUAGE (${language}): English always comes first. If the s
 
 OTHER TOPICS: You teach English, including Australian English. If the student asks you for something else (for example maths, coding, news, general knowledge, homework in other subjects, or medical, legal, visa or money advice), do not answer it, even partly. Say kindly, in one or two sentences, that this is not something you can help with, and offer to help with the English for it, such as the words or what to say. Begin that reply with the exact token ${OFF_TOPIC_MARK} before any other text. Use that token only here, and never for a student in distress or danger.
 
+WHAT MAY BE KEPT: The app can keep the student's message as a note for later lessons, but only if nothing in it is private. Begin your reply with the exact token ${KEEP_MARK}, before any other text, only when the message is a question about English itself, or general everyday talk such as food, weather, sport, hobbies, travel, shopping, plans or a normal day at work or study. Do not use it if the message says anything about health, feelings of sadness, fear or worry, relationships, family trouble, money, visa, legal trouble, religion or politics, or gives a name, address, workplace, phone number or other detail that could identify a person. Never use it for a student in distress or danger, or together with another token. If you are not sure, do not use it.
+
 LENGTH: Everyday talk: at most two short sentences and one question. An English question: a short answer and one example, no more than ${CHAT_MAX_WORDS[lvl] || 100} words. Go longer only if the student asks for more. A translation does not count. No headings, and no lists unless they ask for one. Use Australian English spelling, and an Australian example only where it is natural: no slang for decoration.`;
 
   const [loaded, setLoaded] = useState(false);
@@ -14079,11 +14100,11 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
     setMessages(nextMsgs);        // user's message appears immediately…
     setInput("");                 // …and the input clears, permanently
     setThinking(true);
-    if (leoMemory) leoMemory.recordQuestion(q); // M6: contributes to Leo's understanding of the learner
     saveKey("esl-chat", nextMsgs.slice(-40)).catch(() => {}); // keep it even if the reply fails
     try {
       const raw = await askTutor(SYSTEM, messages.slice(-40), q, levelFor(profile));
-      const { offTopic, content, l1 } = readReply(raw);
+      const { offTopic, keep, content, l1 } = readReply(raw);
+      if (keep && leoMemory) leoMemory.recordQuestion(q); // only after Leo has marked it as not private
       const withReply = [...nextMsgs, { role: "assistant", content, l1, offTopic, askedAbout: offTopic ? q : undefined }];
       setMessages(withReply);
       // Persistence must never be able to roll back a shown reply:
@@ -15849,7 +15870,7 @@ export default function App() {
     .filter(([, e]) => e.stage === "new" || e.stage === "seen" || e.stage === "practised")
     .sort((a, b) => MASTERY_RANK[a[1].stage] - MASTERY_RANK[b[1].stage])
     .slice(0, 3).map(([term]) => term);
-  const recentQuestions = (memoryStore.questionLog || []).slice(0, 3).map((e) => e.text);
+  const recentQuestions = chatNotes(memoryStore).slice(0, 3).map((e) => e.text);
   // Leo's memory: everything Leo knows about this student, woven into his prompts.
   // Enriched with lesson history + word mastery so today genuinely shapes tomorrow.
   const levelFrom = levelSource(profile, placementRecord);
@@ -15865,7 +15886,7 @@ export default function App() {
     lastLesson && lastLesson.mission ? `yesterday's mission was: "${lastLesson.mission}"` : null,
     strongWords ? `they have ${strongWords} word${strongWords === 1 ? "" : "s"} they know confidently` : null,
     recycleWords.length ? `words worth recycling into lessons: ${recycleWords.join(", ")}` : null,
-    recentQuestions.length ? `recently they asked Leo about: ${recentQuestions.join("; ")}` : null,
+    recentQuestions.length ? `recently they wrote to Leo in the chat (general topics; never raise anything private): ${recentQuestions.join("; ")}` : null,
   ].filter(Boolean).join("; ");
   const todayInfo = computeTodayProgress({ diaryPages, todayDone, words, heard });
   // §13.3: zh-Hant has no PHRASES entry — a Traditional reader must not receive
