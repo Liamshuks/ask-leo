@@ -5021,6 +5021,7 @@ function continuityLine(lessonLog) {
   if (!last || !last.date) return null;
   const gap = Math.round((new Date(todayStr()).getTime() - new Date(last.date).getTime()) / 86400000);
   if (gap < 1 || gap > 13) return null;            // today, future, or too long ago
+  if (!(last.total > 1)) return null;               // every stage skipped is stored as 0 of 1
   const when = gap === 1 ? "Yesterday" : "Last time";
   const tc = (last.tomorrowConnection || "").trim();
   if (tc) return `${when} I said today would build on this: ${tc}`;
