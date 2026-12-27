@@ -13827,16 +13827,17 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       console.error("[LessonPage] unit-progress computation failed on the done screen — falling back to the simple card", e);
       unitRec = null; store = null; justCompleted = false; completedUnit = null;
     }
+    // A part that was skipped or not finished leaves nothing in perf.
+    const nothingDone = !!(lesson && lesson.perf) && Object.keys(lesson.perf).length === 0;
     return (
       <div>
         <SectionTitle>Leo’s Lesson</SectionTitle>
         <div className="summary-flow">
-          <div className="sc-tick-wrap" style={{ animation: "scRise .4s ease-out both" }}>
+          {!nothingDone && <div className="sc-tick-wrap" style={{ animation: "scRise .4s ease-out both" }}>
             <svg className="sc-tick" viewBox="0 0 52 52"><circle className="sc-tick-ring" cx="26" cy="26" r="22" fill="none" strokeWidth="2.5" /><path className="sc-tick-mark" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" d="M15 27l7 7 15-15" /></svg>
-          </div>
-          <h3 className="summary-heading" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.5s", opacity: 0 }}>Lesson complete</h3>
-          {/* A skipped part leaves nothing in perf. */}
-          <p className="muted" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>{lesson && lesson.perf && Object.keys(lesson.perf).length === 0 ? "You didn't finish any part today. That's OK." : "That's our lesson for today."}</p>
+          </div>}
+          <h3 className="summary-heading" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.5s", opacity: 0 }}>{nothingDone ? "Lesson closed" : "Lesson complete"}</h3>
+          <p className="muted" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>{nothingDone ? "You didn't finish any part. That's OK." : "That's our lesson for today."}</p>
           {unitRec && store ? (
             <div className="card unit-card" style={{ textAlign: "left", margin: "var(--space-4) 0", animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>
               {justCompleted && completedUnit ? (
