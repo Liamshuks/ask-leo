@@ -13823,7 +13823,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
           </div>
           <h3 className="summary-heading" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.5s", opacity: 0 }}>Lesson complete</h3>
           {/* A skipped part leaves nothing in perf. */}
-          <p className="muted" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>{lesson && lesson.perf && Object.keys(lesson.perf).length === 0 ? "You skipped every part. That's OK." : "That's our lesson for today."}</p>
+          <p className="muted" style={{ animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>{lesson && lesson.perf && Object.keys(lesson.perf).length === 0 ? "You didn't finish any part today. That's OK." : "That's our lesson for today."}</p>
           {unitRec && store ? (
             <div className="card unit-card" style={{ textAlign: "left", margin: "var(--space-4) 0", animation: "scRise .4s ease-out both", animationDelay: "0.8s", opacity: 0 }}>
               {justCompleted && completedUnit ? (
