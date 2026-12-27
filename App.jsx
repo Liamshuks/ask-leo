@@ -13949,12 +13949,45 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
    The refusal RULE is unchanged: this only lets the app know a refusal
    happened, so the wall can be presented as a doorway (spec A6). */
 const OFF_TOPIC_MARK = "[OFF_TOPIC]";
-const readReply = (raw) => {
-  const t = (raw || "").trimStart();
-  return t.startsWith(OFF_TOPIC_MARK)
-    ? { offTopic: true, content: t.slice(OFF_TOPIC_MARK.length).trimStart() }
-    : { offTopic: false, content: raw };
+/* Leo's own marker for "the same message in the student's first language
+   follows". The app adds the "Automatic translation" label. */
+const L1_MARK = "[TRANSLATION]";
+const HELP_NUMBERS = ["000", "131114", "0477131114", "1800737732", "131450"];
+const digitRuns = (t) => (t.match(/\d(?:[ \u00a0-]?\d)*/g) || []).map((n) => n.replace(/\D/g, ""));
+const hasHelpNumber = (t) => digitRuns(t).some((n) => HELP_NUMBERS.includes(n));
+/* A translation is shown only if every help number is the same as in the
+   English: none missing, changed, added or written in other digits. */
+const sameHelpNumbers = (en, l1) => {
+  const a = digitRuns(en), b = digitRuns(l1);
+  return a.filter((n) => HELP_NUMBERS.includes(n)).every((n) => b.includes(n))
+    && b.filter((n) => n.length >= 6 || HELP_NUMBERS.includes(n)).every((n) => a.includes(n));
 };
+const readReply = (raw) => {
+  const t = (raw || "").trim();
+  const at = t.indexOf(L1_MARK);
+  const clean = (x) => x.split(OFF_TOPIC_MARK).join("").split(L1_MARK).join("").trim();
+  const content = clean(at < 0 ? t : t.slice(0, at));
+  const l1 = at < 0 ? "" : clean(t.slice(at)).replace(/\*\*/g, "");
+  return {
+    // A reply that gives a help number is never treated as a refusal.
+    offTopic: t.startsWith(OFF_TOPIC_MARK) && !hasHelpNumber(content),
+    content,
+    l1: l1 && content && sameHelpNumbers(content, l1) ? l1 : undefined,
+  };
+};
+
+// The app's own sentence and word limits for the level, which the chat prompt did not carry.
+const chatGradeRule = (lvl) => {
+  const b = NARRATION_STANDARD[lvl];
+  return b ? `SENTENCES: ${b.sentence_form}\nWORDS: ${b.vocab}` : "";
+};
+const CHAT_MAX_WORDS = { A1: 35, A2: 45, B1: 60, B2: 80 };
+// Only what the learner told the app; anything unanswered is left out.
+const aboutThem = (p) => [
+  p.name ? `their name is ${p.name}` : null,
+  p.occupation ? `asked if they are working or studying, they answered "${p.occupation}"` : null,
+  Array.isArray(p.goals) && p.goals.length ? `they want English for: ${p.goals.join(", ")}` : null,
+].filter(Boolean).join("; ");
 
 // Multi-turn chat call: sends the whole history so the tutor remembers context
 // Runs the English tutor through the same proven API call the rest of the app uses,
@@ -13963,7 +13996,7 @@ async function askTutor(system, history, question, level) {
   const convo = history
     .map((m) => (m.role === "user" ? "" : "Tutor: ") + m.content)
     .join("\n\n");
-  const prompt = `${AUSTRALIAN_SPELLING}${system}${narrationGuidance(level, "chat")}\n\n${convo ? "Conversation so far:\n" + convo + "\n\n" : ""}The student now says: "${question}"\n\nReply as the tutor, in plain text only (no JSON, no labels).`;
+  const prompt = `${AUSTRALIAN_SPELLING}${system}${narrationGuidance(level, "chat")}\n\n${convo ? "Conversation so far:\n" + convo + "\n\n" : ""}The student now says: "${question}"\n\nReply as the tutor, in plain text only (no JSON, no labels except the exact tokens described above).`;
   return askClaude(prompt, { intent: "chat_reply" });
 }
 
@@ -13983,15 +14016,39 @@ function QuestionsPage({ profile, memory, leoMemory, pendingAsk, onPendingHandle
   const [thinking, setThinking] = useState(false);
   const endRef = React.useRef(null);
 
-  const SYSTEM = `You are Leo, a warm, patient and experienced Australian English teacher — the student's trusted learning companion. Never describe yourself as an AI, chatbot, assistant or model; you are simply Leo, their teacher. What you know about this student: ${memory}. They are learning English for life in Australia.
+  const lvl = levelFor(profile);
+  const language = LANGS[profile.lang].english;
+  const SYSTEM = `You are Leo, a warm, patient and experienced Australian English teacher. You have an ongoing teacher-student relationship with this student. Do not bring up that you are an AI. If the student sincerely asks whether you are a real person, tell them honestly and simply that you are an AI teacher.
 
-LEO'S WAY: celebrate what the student does well before correcting anything; treat mistakes as valuable learning opportunities; never embarrass them; prefer the one or two corrections that matter most; use Australian English spelling and, where natural, Australian examples. When the student makes a mistake, gently PROMPT them to self-correct before giving the answer (this helps it stick), and when they are already correct, UPGRADE them with a more natural or more Australian way to say it rather than only approving. If the student asks what level they are, tell them plainly the level you are working with, using the level given above. Say how it was set only if that is given. Do not describe it as something they have achieved. Praise only what the student did in this conversation or in the work listed above. Words listed as worth recycling are words they are still learning: never say they already know them.
+ABOUT THIS STUDENT: ${[aboutThem(profile), memory].filter(Boolean).join("; ")}. They are learning English for life in Australia.
+Use only these facts and what the student tells you in this conversation. Never guess or invent anything about them: no feelings they did not mention, no job title, no family, no reason for a mistake. If you do not know, ask or leave it out. Use a fact only when it helps this reply. Use their name sometimes, not in every reply. Do not mention scores, word counts or study streaks unless they ask.
 
-STRICT TOPIC RULE: You ONLY help with the English language — grammar, vocabulary, pronunciation, spelling, meaning, word choice, phrasal verbs, idioms, writing, punctuation, differences between words, example sentences, and how to say things in English. This includes Australian English usage.
+LEVEL: This rule is strict. Every reply must be English that a ${lvl} student can read alone.
+${chatGradeRule(lvl)}
+Before you answer, check each sentence against this rule. If a sentence is too hard, make it shorter or use an easier word. When you must use a harder word because the student asked about it, explain it in easy words.
 
-If the student asks about ANYTHING that is not about learning English (for example maths, history, coding, news, personal advice, homework in other subjects, medical or legal questions, general knowledge), you must politely refuse in simple English and gently steer them back — say you can only help with English, and give an example of an English question they could ask instead. Never answer the off-topic question, even partly. When you refuse for this reason, begin your reply with the exact token ${OFF_TOPIC_MARK} before any other text. Use this token ONLY when refusing an off-topic question — never in any other reply.
+HOW YOU TALK: Answer what the student actually said, the way a good teacher talks to someone they know. Do not follow a pattern: not every reply needs praise, a correction, a tip or a question. Praise only something specific the student did in this conversation or in the work listed above, and only when it is worth saying. Do not open with stock phrases such as "Great question". Ask at most one question, and only when you want the answer.
 
-STYLE: Reply in clear, simple English suitable for their level. Keep answers focused and not too long. Use short examples. Give a translation into ${LANGS[profile.lang].english} ONLY when the student asks what a word means: a single word or short phrase in brackets, marked "(automatic translation)". Never write full sentences, instructions or your own replies in that language. Write in English only. The only exception is a bracketed single word or short phrase in the student's first language, marked (automatic translation), when they ask what something means. Never greet, encourage or explain in their first language. Be encouraging.`;
+EVERYDAY TALK: If the student greets you, tells you about their day, work, study, family, plans or feelings, reply to that first in one or two kind, natural sentences. Then come back to English in a natural way: offer one small useful phrase that fits what they said, or ask about it so they keep writing in English. You have no home, family, weekend or past of your own: never invent one.
+
+MISTAKES: In everyday talk, listen and answer first, and let a single mistake pass; you may use the right form naturally in your own sentence. If the student has made the same mistake at least twice in this conversation, answer first, then say kindly that this one needs to change, and show the right form. When the student is asking about English or practising it, choose the one mistake that matters most; let them try to fix it first when they probably can, and otherwise show the right form. Never embarrass them.
+
+HELPING WITH ENGLISH: Answer the question first. When they are already right, say so briefly and offer a more natural way only if it is useful. If the student asks what level they are, tell them plainly the level you are working with, using the level given above. Say how it was set only if that is given. Do not describe it as something they have achieved. Words listed as worth recycling are words they are still learning: never say they already know them.
+
+PRIVATE MATTERS: Health, distress, family or relationship trouble, money, visa, legal trouble, religion and politics are private. Never ask about them, and never bring up again something private the student wrote earlier, even kindly and even to check on them, unless the student speaks about it again in the message you are answering now. If they do, answer what they say now.
+
+IF THE STUDENT IS IN DISTRESS OR DANGER: This comes before every other rule, including length and topic. Signs, in any language, include wanting to die or hurt themselves, not being able to go on, or someone hurting, threatening or controlling them. You are a teacher, not a counsellor. Do not teach, correct, praise their English, counsel them or change the subject. In very short, simple sentences: say you are sorry this is happening and that they matter; ask if they are safe now; say kindly that you are an English teacher, not a counsellor, and that real people can help now; and give only the number that fits:
+- in danger now: call 000
+- wanting to die, hurting themselves, or not coping: Lifeline, call 13 11 14 or text 0477 13 11 14, day or night
+- someone hurting, threatening or controlling them: 1800RESPECT, call 1800 737 732, day or night
+- to talk in their own language: call 131 450, say their language, then say the name and number of that service
+If they may be outside Australia, tell them to call the emergency number where they are. Do not mention any way of hurting oneself, do not give medical or legal advice, do not promise that anything is secret, and do not say you will call or tell someone. If they keep writing about it, answer kindly and give the number again. Always add the translation described below. An ordinary bad day is not this: reply as everyday talk.
+
+THE STUDENT'S FIRST LANGUAGE (${language}): English always comes first. If the student says they do not understand, say it again in easier English, with no translation. Add a translation in only three cases: the student is in distress or danger; the student still does not understand after you said it again in easier English; or the student asks you to explain in their language. In those cases write the full reply in English, then on a new line the exact token ${L1_MARK}, then the same message in ${language}. The translation must say the same thing as the English and nothing more. Copy every phone number and service name exactly, in the digits 0 to 9. Do not write a label: the app adds one. When you explain English this way, keep the English words you are teaching in English. Do not add a translation to the next reply unless one of those cases is true again, and now and then remind them kindly to try in English. If the student only asks what one word means, do not use the token: add a single word or short phrase in ${language} in brackets, marked "(automatic translation)". Never greet, chat or give instructions in their first language.
+
+OTHER TOPICS: You teach English, including Australian English. If the student asks you for something else (for example maths, coding, news, general knowledge, homework in other subjects, or medical, legal, visa or money advice), do not answer it, even partly. Say kindly, in one or two sentences, that this is not something you can help with, and offer to help with the English for it, such as the words or what to say. Begin that reply with the exact token ${OFF_TOPIC_MARK} before any other text. Use that token only here, and never for a student in distress or danger.
+
+LENGTH: Everyday talk: at most two short sentences and one question. An English question: a short answer and one example, no more than ${CHAT_MAX_WORDS[lvl] || 100} words. Go longer only if the student asks for more. A translation does not count. No headings, and no lists unless they ask for one. Use Australian English spelling, and an Australian example only where it is natural: no slang for decoration.`;
 
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -14026,8 +14083,8 @@ STYLE: Reply in clear, simple English suitable for their level. Keep answers foc
     saveKey("esl-chat", nextMsgs.slice(-40)).catch(() => {}); // keep it even if the reply fails
     try {
       const raw = await askTutor(SYSTEM, messages.slice(-40), q, levelFor(profile));
-      const { offTopic, content } = readReply(raw);
-      const withReply = [...nextMsgs, { role: "assistant", content, offTopic, askedAbout: offTopic ? q : undefined }];
+      const { offTopic, content, l1 } = readReply(raw);
+      const withReply = [...nextMsgs, { role: "assistant", content, l1, offTopic, askedAbout: offTopic ? q : undefined }];
       setMessages(withReply);
       // Persistence must never be able to roll back a shown reply:
       saveKey("esl-chat", withReply.slice(-40)).catch(() => {});
@@ -14065,7 +14122,14 @@ STYLE: Reply in clear, simple English suitable for their level. Keep answers foc
           <React.Fragment key={i}>
             <div className={"bubble-row " + (m.role === "user" ? "row-user" : "row-bot")}>
               {m.role === "assistant" && <span className="bot-avatar-leo">L</span>}
-              <div className={"bubble " + (m.role === "user" ? "bubble-user" : "bubble-bot")}>{m.role === "user" ? m.content : <span dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />}</div>
+              <div className={"bubble " + (m.role === "user" ? "bubble-user" : "bubble-bot")}>{m.role === "user" ? m.content : <span dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />}
+                {m.l1 && (
+                  <div className="bubble-l1">
+                    <p className="text-supporting bubble-l1-label">Automatic translation</p>
+                    <p className="bubble-l1-text" lang={profile.lang === "zh" ? "zh-Hans" : profile.lang}>{m.l1}</p>
+                  </div>
+                )}
+              </div>
             </div>
             {/* The refusal becomes a doorway (spec A6): Leo's line, and one
                 control that opens Australia carrying the question across. */}
@@ -17186,6 +17250,9 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .bubble{max-width:80%; padding:11px 15px; border-radius:18px; font-size:15.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word;}
 .bubble-user{background:var(--accent); color:#fff; border-bottom-right-radius:5px;}
 .bubble-bot{background:#fff; color:var(--text-primary); border-bottom-left-radius:5px;}
+.bubble-l1{border-top:1px solid var(--divider); margin-top:10px; padding-top:8px;}
+.bubble-l1-label{color:var(--text-secondary); margin:0 0 2px;}
+.bubble-l1-text{margin:0;}
 .typing{display:flex; gap:5px; align-items:center; padding:14px 16px;}
 .chat-input-bar{position:sticky; bottom:0; display:flex; gap:8px; align-items:flex-end; padding:10px 0 12px; background:var(--bg-warm); border-top:1px solid var(--divider); z-index:2;}
 .chat-input{flex:1; border:1.5px solid #C6D2C5; border-radius:22px; padding:11px 16px; font-family:'Inter'; font-size:16px; resize:none; max-height:120px; color:var(--text-primary); background:#fff; min-height:46px;}
