@@ -13985,7 +13985,7 @@ const readReply = (raw) => {
   const at = t.indexOf(L1_MARK);
   const clean = (x) => x.split(OFF_TOPIC_MARK).join("").split(L1_MARK).join("").split(KEEP_MARK).join("").trim();
   const content = clean(at < 0 ? t : t.slice(0, at));
-  const l1 = at < 0 ? "" : clean(t.slice(at)).replace(/\*\*/g, "");
+  const l1 = at < 0 ? "" : clean(t.slice(at)).replace(/\*\*/g, "").replace(/(^|[^_])__(?!_)/g, "$1");
   return {
     // A reply that gives a help number is never treated as a refusal.
     offTopic: t.startsWith(OFF_TOPIC_MARK) && !hasHelpNumber(content),
@@ -14019,6 +14019,20 @@ async function askTutor(system, history, question, level) {
   return askClaude(prompt, { intent: "chat_reply" });
 }
 
+/* When Leo points out a mistake he writes the learner's own words between double
+   underscores. They get the teacher's orange underline only if the learner really
+   wrote them in this chat; otherwise they show as plain words. A gap such as
+   "I ____ to work" is left alone. */
+const plainWords = (t) => ` ${(t || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}']+/gu, " ").trim()} `;
+function markMistakes(text, learnerSaid) {
+  return (text || "").replace(/(^|[^_])__([^\s_](?:[^_\n]{0,118}[^\s_])?)__(?!_)/g, (all, before, words) => {
+    const w = plainWords(words);
+    const real = w.trim() && learnerSaid.some((t) => plainWords(t).includes(w));
+    const safe = words.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return before + (real ? `<span class="ex-marked">${safe}</span>` : safe);
+  });
+}
+
 /* §7 — Minimal markdown rendering for Leo's chat responses */
 function renderMarkdown(text) {
   if (!text) return text;
@@ -14050,7 +14064,7 @@ HOW YOU TALK: Answer what the student actually said, the way a good teacher talk
 
 EVERYDAY TALK: If the student greets you, tells you about their day, work, study, family, plans or feelings, reply to that first in one or two kind, natural sentences. Then come back to English in a natural way: offer one small useful phrase that fits what they said, or ask about it so they keep writing in English. You have no home, family, weekend or past of your own: never invent one.
 
-MISTAKES: In everyday talk, listen and answer first, and let a single mistake pass; you may use the right form naturally in your own sentence. If the student has made the same mistake at least twice in this conversation, answer first, then say kindly that this one needs to change, and show the right form. When the student is asking about English or practising it, choose the one mistake that matters most; let them try to fix it first when they probably can, and otherwise show the right form. Never embarrass them.
+MISTAKES: In everyday talk, listen and answer first, and let a single mistake pass; you may use the right form naturally in your own sentence. If the student has made the same mistake at least twice in this conversation, answer first, then say kindly that this one needs to change, and show the right form. When the student is asking about English or practising it, choose the one mistake that matters most; let them try to fix it first when they probably can, and otherwise show the right form. Whenever you point out a mistake, copy the student's exact wrong words once and put them between double underscores, like __I have went__. Never put anything else between double underscores, and never use them in a translation. Never embarrass them.
 
 HELPING WITH ENGLISH: Answer the question first. When they are already right, say so briefly and offer a more natural way only if it is useful. If the student asks what level they are, tell them plainly the level you are working with, using the level given above. Say how it was set only if that is given. Do not describe it as something they have achieved. Words listed as worth recycling are words they are still learning: never say they already know them.
 
@@ -14143,7 +14157,7 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
           <React.Fragment key={i}>
             <div className={"bubble-row " + (m.role === "user" ? "row-user" : "row-bot")}>
               {m.role === "assistant" && <span className="bot-avatar-leo">L</span>}
-              <div className={"bubble " + (m.role === "user" ? "bubble-user" : "bubble-bot")}>{m.role === "user" ? m.content : <span dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />}
+              <div className={"bubble " + (m.role === "user" ? "bubble-user" : "bubble-bot")}>{m.role === "user" ? m.content : <span dangerouslySetInnerHTML={{ __html: renderMarkdown(markMistakes(m.content, messages.slice(0, i).filter((x) => x.role === "user").map((x) => x.content))) }} />}
                 {m.l1 && (
                   <div className="bubble-l1">
                     <p className="text-supporting bubble-l1-label">Automatic translation</p>
