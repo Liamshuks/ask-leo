@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { X } from "lucide-react";
 
 /* §3e — sentence frames as persistent chips above the input.
    At A1 the frames are scaffolding and must survive the whole
@@ -15,7 +16,7 @@ export function FrameChips({ frames, onInsert }) {
           <button key={i} className="frame-chip" onClick={() => onInsert(f.frame || f)}>{f.frame || f}</button>
         ))}
       </div>
-      <button className="frame-chips-x" onClick={() => setDismissed(true)} aria-label="Hide the sentence frames">&times;</button>
+      <button className="frame-chips-x" onClick={() => setDismissed(true)} aria-label="Hide the sentence frames"><X size={20} aria-hidden="true" /></button>
     </div>
   );
 }
