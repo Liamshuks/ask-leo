@@ -13774,7 +13774,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
           <h3>Teacher lessons</h3>
           <p className="muted small">Lessons written by Leo — ready to go, no waiting.</p>
           {availableAuthored.map((al) => (
-            <button key={al.metadata.id} className="ghost-btn wide" style={{ marginTop: 8, textAlign: "left" }}
+            <button key={al.metadata.id} className="ghost-btn wide lesson-pick" style={{ marginTop: 8, textAlign: "left" }}
               onClick={() => startAuthored(al)}>
               🏖️ {al.metadata.title}
               <span className="muted small" style={{ display: "block", marginTop: 2 }}>{al.metadata.cefr} · {al.metadata.topic}</span>
@@ -17271,6 +17271,9 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .primary-btn:not(:where(.al-panel *,.home-screen *)):disabled{box-shadow:none;}
 .primary-btn:not(:where(.al-panel *,.home-screen *)):not(:disabled):active{box-shadow:inset 0 2px 5px rgba(0,0,0,.18), 0 1px 1px rgba(var(--accent-rgb),.3);}
 .lp-play,.vocab-save-btn:not(.vocab-save-btn-saved){box-shadow:var(--lift);}
+/* Phone fixes: lesson name above its details; space above Next. */
+.ghost-btn.lesson-pick{flex-direction:column; align-items:flex-start; gap:2px;}
+.ex-item > .primary-btn{margin-top:var(--space-4);}
 /* Today's main button joins the family (owner, 27 Dec 2026). */
 .primary-btn.tc-cta{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 2px 3px rgba(var(--accent-rgb),.25), 0 14px 26px -12px rgba(var(--accent-rgb),.65);}
 .primary-btn.tc-cta:active{box-shadow:inset 0 2px 5px rgba(0,0,0,.18), 0 1px 1px rgba(var(--accent-rgb),.3);}
