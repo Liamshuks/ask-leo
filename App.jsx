@@ -6519,7 +6519,7 @@ function McqQuiz({ questions, vocab, onVocabTap, onDone, onAdvance }) {
       </div>
       {!settled && <ShowMeLink onShow={showMe} shown={shown} />}
       {settled && (
-        <div>
+        <div className="ex-after">
           {shown
             ? <CorrectAnswerReveal answer={q.answer} note={q.note} />
             : <LeoFeedback ok={wasCorrect}>{wasCorrect ? q.note : <>The answer is <strong className="ex-answer">{q.answer}</strong>. {q.note}</>}</LeoFeedback>}
@@ -6773,7 +6773,7 @@ function WarmUpChoice({ activity, vocab, onVocabTap, onDone }) {
         ))}
       </div>
       {chosen && (
-        <div>
+        <div className="ex-after">
           <LeoFeedback ok={ok}>{activity.note}</LeoFeedback>
           <button className="primary-btn" onClick={() => onDone(ok)}>Next</button>
         </div>
@@ -17274,7 +17274,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .lp-play,.vocab-save-btn:not(.vocab-save-btn-saved){box-shadow:var(--lift);}
 /* Phone fixes: lesson name above its details; space above Next. */
 .ghost-btn.lesson-pick{flex-direction:column; align-items:flex-start; gap:2px;}
-.ex-item > .primary-btn{margin-top:var(--space-4);}
+.ex-item > .primary-btn, .ex-after > .primary-btn{margin-top:var(--space-4);}
 /* Today's main button joins the family (owner, 27 Dec 2026). */
 .primary-btn.tc-cta{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 2px 3px rgba(var(--accent-rgb),.25), 0 14px 26px -12px rgba(var(--accent-rgb),.65);}
 .primary-btn.tc-cta:active{box-shadow:inset 0 2px 5px rgba(0,0,0,.18), 0 1px 1px rgba(var(--accent-rgb),.3);}
