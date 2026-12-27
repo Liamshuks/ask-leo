@@ -10189,8 +10189,16 @@ function GrammarBoard({ boards, grammar, vocab, onVocabTap }) {
 }
 
 /* ---------- Stage 7: Summary — praise, growth, mission, tomorrow ---------- */
-function SummarySection({ bp, section, vocab, onVocabTap, onFinish }) {
+function SummarySection({ bp, section, vocab, onVocabTap, onFinish, nothingDone }) {
   const s = section;
+  // No part finished: nothing to praise or sum up, so Leo claims nothing.
+  if (nothingDone) return (
+    <div className="summary-flow">
+      <h3 className="summary-heading" data-leo-focus="">That's all for today</h3>
+      <p className="text-leo">You can try the next lesson when you're ready.</p>
+      <button className="primary-btn wide" style={{ marginTop: "var(--space-5)" }} onClick={onFinish}>Finish lesson</button>
+    </div>
+  );
   return (
     <div className="summary-flow">
       {/* §2.2.1 Drawn tick */}
@@ -13491,6 +13499,11 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       prior.skill && prior.skill.passage ? `The reading/listening passage used today was: "${prior.skill.passage.slice(0, 250)}"` : "",
     ].filter(Boolean).join("\n");
     const perf = base.perf || {};
+    // No part finished: no closing reflection to write, so no AI call.
+    if (stageId === "summary" && Object.keys(perf).length === 0) {
+      await mergeSection(stageId, {});
+      return {};
+    }
     const perfLine = `Performance: vocab ${perf.vocab || "not attempted"}, comprehension ${perf.skill || "not attempted"}, grammar ${perf.grammar || "not attempted"}, speaking turns ${perf.speak || 0}`;
     // Grounding data for the summary: the actual speaking conversation and the vocabulary set.
     // Without these, the model invents exchanges and characters that never happened.
@@ -13900,6 +13913,9 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     </div>
   );
 
+  // A part that was skipped or not finished leaves nothing in perf.
+  const nothingDone = Object.keys(lesson.perf || {}).length === 0;
+
   return (
     <div>
       {/* lessonBodyRef wraps ONLY the actual lesson content. AskLeoButton
@@ -13922,7 +13938,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
             ))}
           </div>
         )}
-        {STAGE_BRIDGE_TEXT[stage.id] && <p className="leo-accent text-leo" style={{ marginTop: "var(--space-5)", marginBottom: "var(--space-3)" }}>{STAGE_BRIDGE_TEXT[stage.id]}</p>}
+        {STAGE_BRIDGE_TEXT[stage.id] && !(stage.id === "summary" && nothingDone) && <p className="leo-accent text-leo" style={{ marginTop: "var(--space-5)", marginBottom: "var(--space-3)" }}>{STAGE_BRIDGE_TEXT[stage.id]}</p>}
 
         {needsAI && (!section || sectionLoading) && !(section && section.skipped) && <LeoLoader label="I'm preparing this part…" level={profile.level} />}
 
@@ -13944,7 +13960,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         {stage.id === "speak" && <SpeakingSection {...stageProps} memory={memory} onDone={(n, transcript) => advance({ speak: n, speakingTranscript: transcript })} />}
         {stage.id === "skill" && section && !section.skipped && <SkillSection {...stageProps} section={section} onDone={(c, t) => advance({ skill: `${c}/${t}` })} />}
         {stage.id === "grammar" && section && !section.skipped && <GrammarSection {...stageProps} section={section} onDone={(c, t) => advance({ grammar: `${c}/${t}` })} onExerciseChange={setCurrentExerciseContext} />}
-        {stage.id === "summary" && section && <SummarySection bp={bp} section={section} vocab={vocabWords} onVocabTap={handleVocabTap} onFinish={finish} />}
+        {stage.id === "summary" && section && <SummarySection bp={bp} section={section} vocab={vocabWords} onVocabTap={handleVocabTap} onFinish={finish} nothingDone={nothingDone} />}
       </div>
 
       <AskLeoButton stageId={stage.id} stageLabel={stage.label} bp={bp} profile={profile} currentExerciseContext={currentExerciseContext} lessonBodyRef={lessonBodyRef} selectToAsk={true} />
