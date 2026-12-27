@@ -8544,6 +8544,9 @@ function ChooseFormExercise({ exercise, onDone, onExerciseChange }) {
       note: item.note ?? null,
       hint: item.hint ?? null,
     });
+    // Leaving this item (next item, next exercise, end or skip): Leo stops
+    // being told about it.
+    return () => onExerciseChange?.(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item]);
   if (q.finished || !item) {
