@@ -4092,6 +4092,23 @@ async function saveKey(key, value) {
   }
 }
 
+/* Today's lesson. If there is none, a lesson left part-way yesterday moves to
+   today, so stopping in the evening never loses it. The old copy is cleared
+   only once the new one is safely saved. */
+async function loadTodaysLesson() {
+  const key = "esl-task:" + todayStr();
+  const saved = await loadKey(key, undefined);
+  if (saved !== undefined) return saved; // includes a lesson cleared on purpose
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const oldKey = "esl-task:" + localDay(d);
+  const old = await loadKey(oldKey, null);
+  if (!old || !old.blueprint || !(old.stage > 0) || (old.status && old.status.done)) return null;
+  await saveKey(key, old);
+  if (await loadKey(key, null)) await saveKey(oldKey, null);
+  return old;
+}
+
 /* Wipe all student-specific data from storage. Called when a NEW or
    DIFFERENT student's session is established, so a student never inherits
    another student's word bank, lesson history, diary, or Leo's memories.
@@ -5103,7 +5120,7 @@ function ContinueLessonBanner({ onOpen }) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const saved = await loadKey("esl-task:" + todayStr(), null);
+      const saved = await loadTodaysLesson();
       if (cancelled || !saved || !saved.blueprint) return;
       const done = !!(saved.status && saved.status.done);
       if (done || !(saved.stage > 0)) return;
@@ -13057,7 +13074,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
 
   useEffect(() => {
     (async () => {
-      const saved = await loadKey("esl-task:" + todayStr(), null);
+      const saved = await loadTodaysLesson();
       if (saved && saved.blueprint) {
         setLesson(saved);
         const done = !!(saved.status && saved.status.done);
