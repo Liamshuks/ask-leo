@@ -4193,7 +4193,10 @@ function scheduleMemoryPush(studentId) {
   _memoryPushTimer = setTimeout(() => pushStudentMemory(studentId), 2000);
 }
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+/* A date as YYYY-MM-DD on the learner's own clock. toISOString() is UTC, which
+   in Sydney is still yesterday until 10 or 11 in the morning. */
+const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const todayStr = () => localDay(new Date());
 
 /* ---------------- Leo's learning memory (Phase 4/5/6) ----------------
    A small, additive store that lets Leo remember what happened, rather
@@ -4717,8 +4720,8 @@ function computeStreak(dates) {
   const set = new Set(dates);
   let streak = 0;
   const d = new Date();
-  if (!set.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1);
-  while (set.has(d.toISOString().slice(0, 10))) {
+  if (!set.has(localDay(d))) d.setDate(d.getDate() - 1);
+  while (set.has(localDay(d))) {
     streak++;
     d.setDate(d.getDate() - 1);
   }
@@ -11663,7 +11666,7 @@ function buildTeacherContext({ profile, levelFrom, memoryStore, words, heard, di
     ? memoryStore.lessonsCompleted : (memoryStore.lessonLog || []).length;
   const firstDate = memoryStore.firstLessonDate
     || ((memoryStore.lessonLog || [])[(memoryStore.lessonLog || []).length - 1] || {}).date || todayStr();
-  const daysSinceFirst = totalLessons ? Math.max(1, Math.floor((Date.now() - new Date(firstDate).getTime()) / 86400000)) : 0;
+  const daysSinceFirst = totalLessons ? Math.max(1, Math.floor((new Date(todayStr()).getTime() - new Date(firstDate).getTime()) / 86400000)) : 0;
   const scenariosDone = [...new Set((memoryStore.lessonLog || []).map((l) => l.scenario).filter(Boolean))];
   const tp = diaryPages[todayStr()];
   const todayDiary = tp && (tp.notes || tp.skillsDetail || tp.homework) ? (tp.notes || tp.skillsDetail || tp.homework).slice(0, 200) : "";
