@@ -14043,10 +14043,24 @@ function renderMarkdown(text) {
     .replace(/\n/g, '<br />');
 }
 
+/* Fixed help text. No AI: it opens even when Leo cannot reply. */
+function HelpNow() {
+  return (
+    <div className="chat-help" id="chat-help">
+      <p><strong>In danger now?</strong> Call <a href="tel:000">000</a> for police, fire or ambulance.</p>
+      <p><strong>Life feels too hard?</strong> Lifeline: call <a href="tel:131114">13 11 14</a> or text <a href="sms:0477131114">0477 13 11 14</a>, day or night.</p>
+      <p><strong>Is someone hurting you, or are you afraid of someone?</strong> 1800RESPECT: call <a href="tel:1800737732">1800 737 732</a>, day or night.</p>
+      <p><strong>Another language?</strong> Call <a href="tel:131450">131 450</a>. Say your language. Then say the name and number of the service.</p>
+      <p>These services are not part of Ask Leo.</p>
+    </div>
+  );
+}
+
 function QuestionsPage({ profile, memory, leoMemory, pendingAsk, onPendingHandled, markActivity, onOpenAustralia }) {
   const [messages, setMessages] = useState([]); // {role, content}
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const endRef = React.useRef(null);
 
   const lvl = levelFor(profile);
@@ -14126,10 +14140,10 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
       markActivity();
     } catch (e) {
       // A2.1 (owner-approved 2026-12-10): the learner never sees the raw
-      // status/type/message — that stays in the console. The chat bubble
-      // reuses the same calm line already shown by ask_leo_reply on failure.
+      // status/type/message — that stays in the console. The line is neutral
+      // on purpose: Leo has not read the message, and it may be a hard one.
       console.error("[Ask Leo] send failed — full error:", e);
-      const withError = [...nextMsgs, { role: "assistant", content: "I couldn't reply just then — but I heard you. Let's keep going." }];
+      const withError = [...nextMsgs, { role: "assistant", content: "I can't reply right now. Please try again." }];
       setMessages(withError);
       saveKey("esl-chat", withError.slice(-40)).catch(() => {});
     }
@@ -14146,6 +14160,8 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
       <div className="chat-banner">
         <span>💬 Ask Leo anything about <strong>English</strong> — grammar, words, pronunciation, spelling. Leo only helps with English!</span>
         {messages.length > 0 && <button className="clear-chat" onClick={clearChat}>Clear</button>}
+        <button type="button" className="link-btn chat-help-btn" aria-expanded={helpOpen} aria-controls="chat-help" onClick={() => setHelpOpen((o) => !o)}>Need help now?</button>
+        {helpOpen && <HelpNow />}
       </div>
 
       <div className="chat-scroll">
@@ -17272,6 +17288,13 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chat-wrap{max-width:760px; margin:0 auto;}
 .chat-banner{display:flex; align-items:center; gap:8px; background:var(--accent-light); border-radius:12px; padding:10px 14px; font-size:13.5px; color:var(--text-primary); margin-bottom:10px; position:sticky; top:0; z-index:2;}
 .chat-banner strong{color:var(--accent);}
+.chat-banner{flex-wrap:wrap;}
+.chat-banner > span{flex:1 1 60%;}
+.chat-help-btn{flex-basis:100%; min-height:44px; padding:0; text-align:left;}
+.chat-help{flex-basis:100%; max-height:50vh; overflow-y:auto; font-size:16px; line-height:1.6;}
+.chat-help p{margin:0 0 10px;}
+.chat-help strong{color:var(--text-primary);}
+.chat-help a{display:inline-block; padding:6px 0; font-weight:600; color:var(--accent); white-space:nowrap;}
 .clear-chat{margin-left:auto; background:#fff; border-radius:8px; padding:4px 10px; font-size:12.5px; color:var(--accent); cursor:pointer; font-family:'Inter'; flex-shrink:0;}
 .chat-scroll{display:flex; flex-direction:column; gap:12px; padding:6px 2px 16px; min-height:40vh;}
 .chat-empty{text-align:center; padding:20px 6px;}
