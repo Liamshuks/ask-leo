@@ -13783,19 +13783,6 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
           </div>
         )}
       </Card>
-      {availableAuthored.length > 0 && (
-        <Card>
-          <h3>Teacher lessons</h3>
-          <p className="muted small">Lessons written by Leo — ready to go, no waiting.</p>
-          {availableAuthored.map((al) => (
-            <button key={al.metadata.id} className="ghost-btn wide lesson-pick" style={{ marginTop: 8, textAlign: "left" }}
-              onClick={() => startAuthored(al)}>
-              🏖️ {al.metadata.title}
-              <span className="muted small" style={{ display: "block", marginTop: 2 }}>{al.metadata.cefr} · {al.metadata.topic}</span>
-            </button>
-          ))}
-        </Card>
-      )}
     </div>
     );
   }
