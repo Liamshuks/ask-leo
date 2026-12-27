@@ -14066,6 +14066,18 @@ const HELP_TEXT = [
   "These services are not part of Ask Leo.",
 ].join("\n\n");
 
+/* The translation stays closed until the student taps. It starts open under a
+   reply that gives a help number, so nobody has to find it in a crisis. */
+function ChatTranslation({ text, lang, language, startOpen }) {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <div className="bubble-l1">
+      <button type="button" className="link-btn bubble-l1-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>Automatic translation · {language}</button>
+      {open && <p className="bubble-l1-text" lang={lang}>{text}</p>}
+    </div>
+  );
+}
+
 function QuestionsPage({ profile, memory, leoMemory, pendingAsk, onPendingHandled, markActivity, onOpenAustralia }) {
   const [messages, setMessages] = useState([]); // {role, content}
   const [input, setInput] = useState("");
@@ -14183,10 +14195,7 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
               {m.role === "assistant" && <span className="bot-avatar-leo">L</span>}
               <div className={"bubble " + (m.role === "user" ? "bubble-user" : "bubble-bot")}>{m.role === "user" ? m.content : <span dangerouslySetInnerHTML={{ __html: renderMarkdown(markMistakes(m.content, messages.slice(0, i).filter((x) => x.role === "user").map((x) => x.content))) }} />}
                 {m.l1 && (
-                  <div className="bubble-l1">
-                    <p className="text-supporting bubble-l1-label">Automatic translation</p>
-                    <p className="bubble-l1-text" lang={profile.lang === "zh" ? "zh-Hans" : profile.lang}>{m.l1}</p>
-                  </div>
+                  <ChatTranslation text={m.l1} lang={profile.lang === "zh" ? "zh-Hans" : profile.lang} language={LANGS[profile.lang].native} startOpen={hasHelpNumber(m.content || "")} />
                 )}
               </div>
             </div>
@@ -17310,7 +17319,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .bubble-user{background:var(--accent); color:#fff; border-bottom-right-radius:5px;}
 .bubble-bot{background:#fff; color:var(--text-primary); border-bottom-left-radius:5px;}
 .bubble-l1{border-top:1px solid var(--divider); margin-top:10px; padding-top:8px;}
-.bubble-l1-label{color:var(--text-secondary); margin:0 0 2px;}
+.bubble-l1-btn{min-height:44px; padding:0; text-align:left;}
 .bubble-l1-text{margin:0;}
 .typing{display:flex; gap:5px; align-items:center; padding:14px 16px;}
 .chat-input-bar{position:sticky; bottom:0; display:flex; gap:8px; align-items:flex-end; padding:10px 0 12px; background:var(--bg-warm); border-top:1px solid var(--divider); z-index:2;}
