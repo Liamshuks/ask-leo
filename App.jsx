@@ -16720,13 +16720,13 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* ---- Warm-up activities ---- */
 .wu-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 12px;}
 .wu-badge{display:inline-block; background:var(--accent-light); color:var(--text-primary); border-radius:99px; padding:4px 11px; font-size:12px; font-weight:700; letter-spacing:.2px;}
-.wu-text{white-space:pre-line; background:var(--accent-light); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:11px 13px; margin:0 0 12px; font-size:14.5px; line-height:1.55;}
+.wu-text{white-space:pre-line; background:var(--accent-light); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:11px 13px; margin:0 0 12px; font-size:16px; line-height:1.55;}
 .wu-build{min-height:56px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:11px; border-radius:12px; background:rgba(233,239,231,.45); margin-bottom:10px;}
 .wu-build-lines{flex-direction:column; align-items:stretch;}
 .wu-build-empty{font-size:13.5px; opacity:.5;}
 .wu-pool{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
 .wu-pool.wu-build-lines{flex-direction:column;}
-.wu-chip{background:var(--bg-card); border:1.5px solid var(--edge); border-radius:14px; box-shadow:var(--lift); padding:9px 13px; font-family:'Inter'; font-size:14px; font-weight:500; color:var(--text-primary); cursor:pointer; text-align:left; min-height:42px; transition:border-color .15s, background .15s, transform .1s;}
+.wu-chip{background:var(--bg-card); border:1.5px solid var(--edge); border-radius:14px; box-shadow:var(--lift); padding:9px 13px; font-family:'Inter'; font-size:17px; font-weight:500; color:var(--text-primary); cursor:pointer; text-align:left; min-height:48px; transition:border-color .15s, background .15s, transform .1s;}
 .wu-chip:not(:disabled):hover{border-color:var(--accent); background:var(--accent-light);}
 .wu-chip:not(:disabled):active{transform:scale(.96);}
 .wu-chip:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px;}
@@ -16738,7 +16738,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .quiz-progress span{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .4s cubic-bezier(.4,0,.2,1);}
 
 .mcq-opts{display:flex; flex-direction:column; gap:8px; margin:10px 0;}
-.mcq-opt{text-align:left; background:var(--bg-card); border:1.5px solid var(--edge); box-shadow:var(--lift); border-radius:16px; padding:14px 16px; font-size:17px; cursor:pointer; color:var(--text-primary); min-height:56px; display:flex; align-items:center; transition:background .3s ease, border-color .3s ease;}
+.mcq-opt{text-align:left; background:var(--bg-card); border:1.5px solid var(--edge); box-shadow:var(--lift); border-radius:16px; padding:14px 16px; font-size:18px; cursor:pointer; color:var(--text-primary); min-height:56px; display:flex; align-items:center; transition:background .3s ease, border-color .3s ease;}
 .mcq-opt:focus-visible,.mqa-opt:focus-visible,.ex-chip:focus-visible,.cm-word:focus-visible,.sig-word:focus-visible,.frame-chip:focus-visible,.speak-btn:focus-visible,.lp-play:focus-visible,.ex-showme:focus-visible,.sh-skip:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px;}
 /* §2c.2 — no error-red in exercise space. The correct option greens
    (the teacher's colour, teaching); the student's wrong choice simply
@@ -16750,7 +16750,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .mcq-muted{opacity:.4; border-color:var(--divider); box-shadow:none;}
 .speak-thread{display:flex; flex-direction:column; gap:10px; margin-bottom:12px; max-height:44vh; overflow-y:auto;}
 .speak-turn{display:flex; gap:8px; align-items:flex-start;}
-.speak-turn p{margin:0; padding:9px 12px; border-radius:12px; font-size:15px; line-height:1.5;}
+.speak-turn p{margin:0; padding:9px 12px; border-radius:12px; font-size:17px; line-height:1.5;}
 .speak-leo p{background:var(--accent-light); color:var(--text-primary);}
 .speak-you{justify-content:flex-end;}
 .speak-you p{background:#fff; border:1px solid var(--divider);}
@@ -16766,7 +16766,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .pron-row{border-bottom:1px solid var(--divider); padding:8px 0;}
 .pron-word{font-family:'Inter',sans-serif; font-size:17px; color:var(--text-primary); font-weight:600;}
 .pron-try{margin:12px 0;}
-.passage{background:#fff; border:1px solid var(--divider); border-radius:12px; padding:14px; font-size:15px; line-height:1.65; white-space:pre-line;}
+.passage{background:#fff; border:1px solid var(--divider); border-radius:12px; padding:14px; font-size:17px; line-height:1.65; white-space:pre-line;}
 .listen-box{margin-bottom:10px;}
 .gram-form{font-family:'Inter',sans-serif; font-size:14px; font-weight:400; background:var(--accent-light); border-radius:8px; padding:2px 8px; color:var(--text-primary);}
 .grammar-card{display:flex; flex-direction:column; gap:var(--space-3);}
@@ -16815,12 +16815,12 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* ===== Phase 3 — tap exercise types (§2b.1, §2b.6) ===== */
 .ex-item{padding-bottom:var(--space-4);}
 .ex-ex-title{font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--text-tertiary); margin:0 0 var(--space-3);}
-.ex-sentence{font-size:17px; font-weight:400; color:var(--text-primary); text-align:center; line-height:1.8; margin:var(--space-4) 0;}
+.ex-sentence{font-size:clamp(20px, 6.2vw, 24px); font-weight:500; letter-spacing:-.01em; color:var(--text-primary); text-align:center; line-height:1.6; margin:var(--space-4) 0;}
 /* The gap: an underline the student can see the size of. */
 .ex-gap{display:inline-block; width:8ch; border-bottom:2px solid var(--text-tertiary); vertical-align:baseline;}
 /* Chips: the tap IS the decision — no confirm step. */
 .ex-chips{display:flex; flex-wrap:wrap; gap:var(--space-3); justify-content:center; margin-top:var(--space-4);}
-.ex-chip{min-height:52px; font-size:16px; font-weight:500; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--edge); border-radius:18px; box-shadow:var(--lift); padding:10px 20px; cursor:pointer;}
+.ex-chip{min-height:56px; min-width:80px; font-size:20px; font-weight:600; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--edge); border-radius:18px; box-shadow:var(--lift); padding:10px 20px; cursor:pointer;}
 .ex-chip:hover{border-color:var(--accent);}
 /* §2c.2 — the student's wrong choice de-emphasises. No red, no strike. */
 .ex-chip-muted{opacity:.4; cursor:default;}
@@ -16835,15 +16835,15 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* §2a.4's rule at work: orange points AT what changes. */
 .ex-marked{border-bottom:2px solid var(--marker-orange); padding-bottom:1px;}
 /* Inline input: a sentence with a blank, not a form field. */
-.ex-inline-input{width:7ch; font-size:17px; font-family:inherit; color:var(--text-primary); text-align:center; background:none; border:none; border-bottom:2px solid var(--divider); padding:2px 4px; outline:none;}
+.ex-inline-input{width:7ch; font-size:inherit; font-weight:inherit; font-family:inherit; color:var(--text-primary); text-align:center; background:none; border:none; border-bottom:2px solid var(--divider); padding:2px 4px; outline:none;}
 .ex-inline-input:focus{border-bottom-color:var(--accent);}
 /* The hint is a whisper under the gap — never a placeholder, so it
    survives the student starting to type. */
-.ex-hint{font-size:13px; font-style:italic; color:var(--text-tertiary); text-align:center; margin:-8px 0 var(--space-4);}
+.ex-hint{font-size:15px; font-style:italic; color:var(--text-tertiary); text-align:center; margin:-8px 0 var(--space-4);}
 .ex-actions{display:flex; justify-content:center; margin-top:var(--space-4);}
 
 /* ===== Phase 5 — types 3 and 5 (§2b.3, §2b.5) ===== */
-.ex-instruction{font-size:15px; color:var(--text-secondary); text-align:center; margin:0 0 var(--space-3);}
+.ex-instruction{font-size:16px; color:var(--text-secondary); text-align:center; margin:0 0 var(--space-3);}
 /* §2b.3 assembly line — looks increasingly like a sentence. */
 .wo-line{display:flex; flex-wrap:wrap; align-items:center; gap:2px; min-height:56px; background:var(--bg-card); border:1.5px dashed var(--divider); border-radius:10px; padding:8px 12px;}
 .wo-line-ok{border-style:solid; border-color:var(--accent);}
@@ -16856,15 +16856,15 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .wo-tile{min-height:44px; font-size:16px; font-weight:500; color:var(--text-primary); background:var(--accent-light); border:none; border-radius:10px; padding:10px 16px; cursor:pointer; font-family:inherit;}
 /* §2b.5 — a sentence lightly cut apart. Not buttons, not tiles. */
 .cm-sentence{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:var(--space-4) 0;}
-.cm-word{font-size:17px; font-weight:400; color:var(--text-primary); background:transparent; border:1.5px solid var(--edge); border-radius:12px; padding:8px 12px; min-height:44px; cursor:pointer; font-family:inherit;}
+.cm-word{font-size:20px; font-weight:500; color:var(--text-primary); background:transparent; border:1.5px solid var(--edge); border-radius:12px; padding:8px 12px; min-height:44px; cursor:pointer; font-family:inherit;}
 .cm-word:disabled{cursor:default;}
 /* Orange marks LOCATION — exactly as a teacher circles a word. */
 .cm-word-marked{border-color:var(--marker-orange); border-width:2px; color:var(--marker-orange);}
 /* The payoff frame: orange mark → green repair, on the same object. */
 .cm-word-healed{border-color:transparent; color:var(--accent); font-weight:600;}
 .cm-word-pressed{border-color:var(--text-tertiary);}
-.cm-beat{font-size:15px; color:var(--accent); text-align:center; margin:var(--space-3) 0;}
-.cm-hint{font-size:15px; color:var(--text-secondary); text-align:center; margin:var(--space-3) 0;}
+.cm-beat{font-size:17px; color:var(--accent); text-align:center; margin:var(--space-3) 0;}
+.cm-hint{font-size:16px; color:var(--text-secondary); text-align:center; margin:var(--space-3) 0;}
 @media(prefers-reduced-motion:reduce){.cm-beat,.wo-line{animation:none;}}
 
 /* ===== Phase 6 — conversation surface (§2b.8, §3e) ===== */
@@ -16873,7 +16873,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .frame-chips{display:flex; align-items:center; gap:8px; margin-bottom:var(--space-2);}
 .frame-chips-row{display:flex; gap:8px; overflow-x:auto; flex:1; padding-bottom:2px; scrollbar-width:none;}
 .frame-chips-row::-webkit-scrollbar{display:none;}
-.frame-chip{flex-shrink:0; min-height:36px; font-size:14px; font-weight:500; color:var(--text-primary); background:var(--accent-light); border:none; border-radius:8px; padding:8px 12px; cursor:pointer; white-space:nowrap; font-family:inherit;}
+.frame-chip{flex-shrink:0; min-height:44px; font-size:16px; font-weight:500; color:var(--text-primary); background:var(--accent-light); border:none; border-radius:14px; padding:8px 12px; cursor:pointer; white-space:nowrap; font-family:inherit;}
 /* 36px chip inside a 44px hit area (§4.5). */
 .frame-chips-x{flex-shrink:0; min-width:44px; min-height:44px; background:none; border:none; color:var(--text-tertiary); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1;}
 
@@ -16956,7 +16956,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* ===== Phase 10 + structural fix CSS ===== */
 /* match_question_answer */
 .mqa-rights{display:flex; flex-direction:column; gap:var(--space-3); margin-top:var(--space-4);}
-.mqa-opt{min-height:56px; font-size:17px; font-weight:400; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--edge); box-shadow:var(--lift); border-radius:16px; padding:12px 16px; cursor:pointer; text-align:left; font-family:inherit;}
+.mqa-opt{min-height:56px; font-size:18px; font-weight:400; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--edge); box-shadow:var(--lift); border-radius:16px; padding:12px 16px; cursor:pointer; text-align:left; font-family:inherit;}
 .mqa-opt:hover{border-color:var(--accent);}
 .mqa-correct{border-color:var(--accent); background:var(--accent-light); font-weight:600; color:var(--accent);}
 .mqa-chosen{opacity:.4;}
@@ -16964,17 +16964,17 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* sort_into_groups */
 .sig-pool{display:flex; flex-wrap:wrap; gap:8px; margin:var(--space-4) 0;}
 .sig-pool-item{position:relative;}
-.sig-word{font-size:15px; font-weight:500; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--edge); border-radius:16px; padding:8px 14px; min-height:44px; cursor:pointer; font-family:inherit;}
+.sig-word{font-size:17px; font-weight:500; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--edge); border-radius:16px; padding:8px 14px; min-height:44px; cursor:pointer; font-family:inherit;}
 .sig-word-open{background:var(--accent); color:#fff; border-color:var(--accent);}
 .sig-picker{position:absolute; top:100%; left:0; z-index:10; display:flex; flex-direction:column; gap:4px; background:var(--bg-card); border:1.5px solid var(--accent); border-radius:16px; box-shadow:var(--lift); padding:6px; min-width:max-content; margin-top:4px;}
-.sig-group-btn{font-size:13px; font-weight:600; color:var(--accent); background:none; border:none; cursor:pointer; padding:10px 12px; border-radius:12px; min-height:44px; text-align:left;}
+.sig-group-btn{font-size:16px; font-weight:600; color:var(--accent); background:none; border:none; cursor:pointer; padding:10px 12px; border-radius:12px; min-height:44px; text-align:left;}
 .sig-group-btn:hover{background:var(--accent-light);}
 .sig-buckets{display:flex; gap:var(--space-4); flex-wrap:wrap; margin-top:var(--space-4); padding-top:var(--space-4); border-top:1px solid var(--divider);}
 .sig-bucket{flex:1; min-width:80px;}
 .sig-bucket-live .gram-section-label{color:var(--accent);}
-.sig-placed{background:var(--bg-card); border:1.5px solid var(--edge); font-size:14px; margin-bottom:4px; display:block; width:100%;}
-.sig-correct{background:var(--accent-light); color:var(--accent); font-weight:600; border-radius:6px; padding:4px 8px; font-size:14px; display:inline-block; margin:2px;}
-.sig-wrong{background:var(--bg-card); color:var(--text-secondary); border-radius:6px; padding:4px 8px; font-size:14px; display:inline-block; margin:2px;}
+.sig-placed{background:var(--bg-card); border:1.5px solid var(--edge); font-size:16px; margin-bottom:4px; display:block; width:100%;}
+.sig-correct{background:var(--accent-light); color:var(--accent); font-weight:600; border-radius:6px; padding:4px 8px; font-size:16px; display:inline-block; margin:2px;}
+.sig-wrong{background:var(--bg-card); color:var(--text-secondary); border-radius:6px; padding:4px 8px; font-size:16px; display:inline-block; margin:2px;}
 
 .grammar-form-box{background:var(--accent-light); border-radius:10px; padding:12px 16px; margin:4px 0; line-height:1.6;}
 .grammar-form-box .gram-form{background:none; padding:0;}
@@ -17126,7 +17126,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .mission-box{display:flex; gap:12px; align-items:flex-start; background:#FFF7E6; border:1.5px solid var(--color-warning); border-radius:12px; padding:13px 15px;}
 .mission-icon{font-size:22px; line-height:1;}
 .rev-options{display:flex; flex-direction:column; gap:9px; margin-top:6px;}
-.rev-option{text-align:left; background:#fff; border:1.5px solid var(--edge); border-radius:16px; box-shadow:var(--lift); padding:12px 15px; font-family:'Inter'; font-size:15px; font-weight:400; color:var(--text-primary); cursor:pointer;}
+.rev-option{text-align:left; background:#fff; border:1.5px solid var(--edge); border-radius:16px; box-shadow:var(--lift); padding:12px 15px; font-family:'Inter'; font-size:17px; font-weight:400; color:var(--text-primary); cursor:pointer;}
 .rev-option:hover:not(:disabled){border-color:var(--accent);}
 .rev-option:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px;}
 .rev-right{border-color:#28A05A; background:#EAF6EE; color:#1B7A42; font-weight:700;}
@@ -17284,11 +17284,11 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .reform{font-style:italic; color:var(--text-primary); margin:4px 0 8px;}
 .tip{margin-top:6px;}
 .text-input{width:100%; border-radius:10px; padding:10px 13px; font-family:'Inter'; font-size:15px; margin-bottom:10px; background:#fff; color:var(--text-primary);}
-.text-input:not(:where(.al-panel *,.home-screen *)){border:1.5px solid var(--edge); border-radius:14px; min-height:48px;}
+.text-input:not(:where(.al-panel *,.home-screen *)){border:1.5px solid var(--edge); border-radius:14px; min-height:48px; font-size:17px;}
 .text-input:focus{outline:2px solid var(--accent); border-color:var(--accent);}
 .search-row{display:flex; gap:8px; margin-bottom:14px;}
 .search-row .text-input{margin-bottom:0;}
-.q-sentence{font-family:'Inter',sans-serif; font-size:17px; font-weight:600; color:var(--text-primary); margin-bottom:8px;}
+.q-sentence{font-family:'Inter',sans-serif; font-size:20px; line-height:1.45; font-weight:600; color:var(--text-primary); margin-bottom:8px;}
 .dict-word{font-size:22px;}
 .ipa{font-family:'Inter'; font-weight:400; font-size:15px; color:var(--accent); margin-left:6px;}
 .pos{font-size:12px; background:var(--accent-light); border-radius:6px; padding:2px 7px; color:var(--text-primary); margin-left:6px; font-family:'Inter'; font-weight:500; vertical-align:middle;}
@@ -17299,19 +17299,19 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
    the drawn tick; the wrong-moment is marked by the correct answer in
    green. Neither is marked by red, and neither is carried by colour
    alone (§4.5) — the tick and the words carry it. */
-.ok{display:flex; align-items:flex-start; gap:8px; color:var(--text-primary); font-weight:500; margin-top:var(--space-3); border-left:3px solid var(--accent); padding-left:var(--space-3); font-size:16px; line-height:1.6; animation:fadeIn 200ms ease-out 150ms both;}
-.bad{display:flex; align-items:flex-start; gap:8px; color:var(--text-primary); font-weight:500; margin-top:var(--space-3); border-left:3px solid var(--accent); padding-left:var(--space-3); font-size:16px; line-height:1.6; animation:fadeIn 200ms ease-out 150ms both;}
+.ok{display:flex; align-items:flex-start; gap:8px; color:var(--text-primary); font-weight:500; margin-top:var(--space-3); border-left:3px solid var(--accent); padding-left:var(--space-3); font-size:17px; line-height:1.6; animation:fadeIn 200ms ease-out 150ms both;}
+.bad{display:flex; align-items:flex-start; gap:8px; color:var(--text-primary); font-weight:500; margin-top:var(--space-3); border-left:3px solid var(--accent); padding-left:var(--space-3); font-size:17px; line-height:1.6; animation:fadeIn 200ms ease-out 150ms both;}
 .lf-text{flex:1;}
 .ex-tick{flex-shrink:0; margin-top:1px;}
 /* The correct answer, wherever language lives — the teacher's colour. */
 .ex-answer{color:var(--accent); font-weight:600;}
-.ex-reveal{margin-top:var(--space-3); border-left:3px solid var(--accent); padding-left:var(--space-3); font-size:16px; line-height:1.6; color:var(--text-primary); animation:fadeIn 200ms ease-out 150ms both;}
+.ex-reveal{margin-top:var(--space-3); border-left:3px solid var(--accent); padding-left:var(--space-3); font-size:17px; line-height:1.6; color:var(--text-primary); animation:fadeIn 200ms ease-out 150ms both;}
 .ex-reveal-note{color:var(--text-secondary);}
 /* §2b.0 — chrome: N of M plus the dot row the student already knows. */
 .ex-chrome{display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); margin-bottom:var(--space-3);}
-.ex-count{font-size:13px; font-weight:500; color:var(--text-secondary); margin:0;}
+.ex-count{font-size:14px; font-weight:500; color:var(--text-secondary); margin:0;}
 /* §2b.0 — the "I don't know" path. Quiet by design: available, never advertised. */
-.ex-showme{display:block; margin:var(--space-3) auto 0; background:none; border:none; font-size:13px; color:var(--text-secondary); text-decoration:underline; cursor:pointer; padding:12px 16px; min-height:44px;}
+.ex-showme{display:block; margin:var(--space-3) auto 0; background:none; border:none; font-size:16px; color:var(--text-secondary); text-decoration:underline; cursor:pointer; padding:12px 16px; min-height:44px;}
 .ex-showme:hover{color:var(--accent);}
 .word-pool{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;}
 .word-tile{background:#fff; border:1.5px solid var(--accent); color:var(--text-primary); border-radius:16px; padding:12px 16px; font-family:'Inter'; font-weight:700; font-size:15px; box-shadow:var(--lift); cursor:pointer;}
