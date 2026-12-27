@@ -5682,7 +5682,8 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
   };
   const dirty = detailDraft !== (page.skillsDetail || "") || homeworkDraft !== page.homework || notesDraft !== page.notes;
   const savePage = async () => {
-    await update({ skillsDetail: detailDraft, homework: homeworkDraft, notes: notesDraft }, true);
+    // Changed writing: the old feedback was about the old words, so it goes.
+    await update({ skillsDetail: detailDraft, homework: homeworkDraft, notes: notesDraft, ...(notesDraft !== page.notes ? { feedback: null } : {}) }, true);
     // Committed: drop the draft so it can never shadow the saved page.
     delete draftsRef.current[current];
     await saveKey(DRAFTS_KEY, draftsRef.current);
@@ -5710,6 +5711,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
         { intent: "diary_feedback" }
       );
       const fb = parseJSON(raw);
+      setFixShownFor(null); // new feedback: the answer starts hidden again
       await update({ notes: notesDraft, feedback: fb }, true);
       if (fb.errorTypes && fb.errorTypes.length) await addErrors(fb.errorTypes);
       leoMemory.recordDiaryFeedback({ praise: fb.praise, tip: fb.tip, errorTypes: fb.errorTypes || [] });
@@ -5798,7 +5800,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
             onChange={(e) => setNotesDraft(e.target.value)}
           />
           {notesDraft.length > 1500 && <p className="diary-help">Only the first 1,500 characters are used for feedback.</p>}
-          {notesDraft.trim() && !page.feedback && (
+          {notesDraft.trim() && (!page.feedback || notesDraft !== page.notes) && (
             <div className="save-row">
               <button className="ghost-btn" onClick={inviteFeedback} disabled={busy === "feedback"}>
                 {busy === "feedback" ? <Spinner label="Leo is reading…" /> : <><Sparkles size={14} /> Ask Leo for feedback</>}
