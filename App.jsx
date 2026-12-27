@@ -5652,6 +5652,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
   const goto = (delta) => {
     const n = dates[i + delta];
     if (!n) return;
+    writeDraft(latestRef.current); // turning the page straight after typing keeps the last words
     setDir(delta > 0 ? "left" : "right");
     setCurrent(n);
   };
