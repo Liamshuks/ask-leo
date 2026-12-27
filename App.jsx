@@ -13504,7 +13504,8 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       await mergeSection(stageId, {});
       return {};
     }
-    const perfLine = `Performance: vocab ${perf.vocab || "not attempted"}, comprehension ${perf.skill || "not attempted"}, grammar ${perf.grammar || "not attempted"}, speaking turns ${perf.speak || 0}`;
+    const done = (v) => (v ? "finished" : "not finished");
+    const perfLine = `Performance: vocab ${done(perf.vocab)}, comprehension ${done(perf.skill)}, grammar ${done(perf.grammar)}, speaking turns ${perf.speak || 0}. You are not given scores: say nothing about how many answers were right or what the student understood.`;
     // Grounding data for the summary: the actual speaking conversation and the vocabulary set.
     // Without these, the model invents exchanges and characters that never happened.
     const speakingTranscript = Array.isArray(perf.speakingTranscript) && perf.speakingTranscript.length > 0
@@ -13529,7 +13530,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         data.questions = validateQuestions(data.questions);
         if (data.questions.length < 3) throw new Error("grammar section invalid");
       } else {
-        raw = await askClaude(`${AUSTRALIAN_SPELLING}You are Leo, an experienced ELICOS teacher, writing the closing reflection for today's lesson.\nContext: ${bp.context}\nObjective: ${bp.communicativeObjective}\nEmotional objective: ${bp.emotionalObjective || "build confidence"}\nToday's objective — what the lesson aimed at, NOT an achievement to certify: ${bp.learningOutcome}\nMemorable moment: ${bp.memorableMoment || ""}\nPredicted difficulties: ${(bp.predictedDifficulties || []).join("; ")}\nTomorrow: ${bp.tomorrowConnection || ""}\nStudent: ${memory}\n${perfLine}${vocabList}${speakingTranscript}\n${priorCtx}\n\nWrite a closing summary as a teacher who genuinely cares.\n\n${SUMMARY_HONESTY_RULES}${summaryLengthBlock(bp.cefr)}\n\nThey should close feeling: "${bp.emotionalObjective || "more confident"}".\nRespond ONLY with JSON, no fences: {"praise":"","summary":"","strength":"","improvement":"","connection":"","tomorrowPreview":""}${narrationGuidance(bp.cefr, "framing")}`,
+        raw = await askClaude(`${AUSTRALIAN_SPELLING}You are Leo, an experienced ELICOS teacher, writing the closing reflection for today's lesson.\nContext: ${bp.context}\nObjective: ${bp.communicativeObjective}\nEmotional objective: ${bp.emotionalObjective || "build confidence"}\nToday's objective — what the lesson aimed at, NOT an achievement to certify: ${bp.learningOutcome}\nMemorable moment: ${bp.memorableMoment || ""}\nPredicted difficulties: ${(bp.predictedDifficulties || []).join("; ")}\nTomorrow: ${bp.tomorrowConnection || ""}\nStudent: ${memory.replace(/, where they scored \d+\/\d+/, "")}\n${perfLine}${vocabList}${speakingTranscript}\n${priorCtx}\n\nWrite a closing summary as a teacher who genuinely cares.\n\n${SUMMARY_HONESTY_RULES}${summaryLengthBlock(bp.cefr)}\n\nThey should close feeling: "${bp.emotionalObjective || "more confident"}".\nRespond ONLY with JSON, no fences: {"praise":"","summary":"","strength":"","improvement":"","connection":"","tomorrowPreview":""}${narrationGuidance(bp.cefr, "framing")}`,
           { intent: "lesson_summary" });
         data = parseJSON(raw);
         if (!data.praise) throw new Error("summary invalid");
