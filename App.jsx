@@ -14158,7 +14158,7 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
   return (
     <div className="chat-wrap">
       <div className="chat-banner">
-        <span>💬 Ask Leo anything about <strong>English</strong> — grammar, words, pronunciation, spelling. Leo only helps with English!</span>
+        <span>Leo is your AI English teacher.</span>
         {messages.length > 0 && <button className="clear-chat" onClick={clearChat}>Clear</button>}
         <button type="button" className="link-btn chat-help-btn" aria-expanded={helpOpen} aria-controls="chat-help" onClick={() => setHelpOpen((o) => !o)}>Need help now?</button>
         {helpOpen && <HelpNow />}
@@ -14200,11 +14200,11 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
         <textarea
           className="chat-input"
           rows={1}
-          placeholder="Ask Leo an English question…"
+          placeholder="Write to Leo…"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-          aria-label="Type your English question"
+          aria-label="Write to Leo"
         />
         <button className="chat-send" onClick={() => send()} disabled={!input.trim() || thinking} aria-label="Send question">
           <Send size={18} />
