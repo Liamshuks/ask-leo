@@ -13945,7 +13945,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   }
 
   if (phase === "done") {
-    const resetLesson = async () => { setLesson(null); await saveKey("esl-task:" + todayStr(), null); setPhase("chooser"); };
+    const resetLesson = async () => { setOpenChoice(""); setSkillStep(false); setPicked([]); setMoreMode(false); setTopic(""); setLesson(null); await saveKey("esl-task:" + todayStr(), null); setPhase("chooser"); };
     const goHome = () => { setLesson(null); onExit(); };
     /* Bug fix (Leo's live walkthrough): tapping through to this screen
        sometimes produced a blank white page with no way forward — the
