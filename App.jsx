@@ -11702,8 +11702,9 @@ const LESSON_STAGES = [
   { id: "summary", label: "Summary" },
 ];
 
-/* A lesson the learner asked for has only the skills they ticked, in DESIGN's
-   order, and then the offer of more exercises. */
+/* A lesson the learner asked for has the warm-up, then only the skills they
+   ticked in the standard teaching order, the offer of more exercises, and the
+   usual summary. */
 const SKILL_CHOICES = [
   { key: "reading",       name: "Reading",       id: "reading" },
   { key: "listening",     name: "Listening",     id: "listening" },
@@ -11712,12 +11713,18 @@ const SKILL_CHOICES = [
   { key: "grammar",       name: "Grammar",       id: "grammar" },
   { key: "vocabulary",    name: "Vocabulary",    id: "vocab" },
 ];
+const SKILL_ORDER = ["vocabulary", "pronunciation", "speaking", "reading", "listening", "grammar"];
 const stagesFor = (bp) => {
-  const picked = bp && Array.isArray(bp.skills) ? SKILL_CHOICES.filter((c) => bp.skills.includes(c.key)) : [];
+  const picked = bp && Array.isArray(bp.skills)
+    ? SKILL_ORDER.filter((k) => bp.skills.includes(k)).map((k) => SKILL_CHOICES.find((c) => c.key === k))
+    : [];
   return picked.length
-    ? picked.map((c) => ({ id: c.id, label: c.name })).concat({ id: "more", label: "More exercises" })
+    ? [LESSON_STAGES[0], ...picked.map((c) => ({ id: c.id, label: c.name })),
+       { id: "more", label: "More exercises" }, LESSON_STAGES[LESSON_STAGES.length - 1]]
     : LESSON_STAGES;
 };
+/* No part finished. In a skills lesson the warm-up alone is not a part. */
+const noParts = (bp, perf) => Object.keys(perf || {}).filter((k) => !(bp && bp.skills && k === "intro")).length === 0;
 const skillNames = (keys) => SKILL_CHOICES.filter((c) => keys.includes(c.key)).map((c) => c.name).join(", ");
 
 /* ---------- LessonPage: planner -> blueprint -> staged teaching ---------- */
@@ -13573,18 +13580,26 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     ].filter(Boolean).join("\n");
     const perf = base.perf || {};
     // No part finished: no closing reflection to write, so no AI call.
-    if (stageId === "summary" && Object.keys(perf).length === 0) {
+    if (stageId === "summary" && noParts(bp, perf)) {
       await merge(stageId, {});
       return {};
     }
     const done = (v) => (v ? "finished" : "not finished");
-    const perfLine = `Performance: vocab ${done(perf.vocab)}, comprehension ${done(perf.skill)}, grammar ${done(perf.grammar)}, speaking turns ${perf.speak || 0}. You are not given scores: say nothing about how many answers were right or what the student understood.`;
+    // A skills lesson reports only the parts the student chose.
+    const chose = (...keys) => !bp.skills || keys.some((k) => bp.skills.includes(k));
+    const parts = [
+      chose("vocabulary") && `vocab ${done(perf.vocab)}`,
+      chose("reading", "listening") && `comprehension ${done(perf.skill)}`,
+      chose("grammar") && `grammar ${done(perf.grammar)}`,
+      chose("speaking") && `speaking turns ${perf.speak || 0}`,
+    ].filter(Boolean).join(", ") || "pronunciation practice";
+    const perfLine = `Performance: ${parts}. You are not given scores: say nothing about how many answers were right or what the student understood.`;
     // Grounding data for the summary: the actual speaking conversation and the vocabulary set.
     // Without these, the model invents exchanges and characters that never happened.
     const speakingTranscript = Array.isArray(perf.speakingTranscript) && perf.speakingTranscript.length > 0
       ? "\nSpeaking transcript (what actually happened — refer ONLY to this):\n" + perf.speakingTranscript.map(t => (t.role === "leo" ? "Leo: " : "Student: ") + t.text).join("\n")
       : "";
-    const vocabList = Array.isArray(bp.vocabulary) && bp.vocabulary.length > 0
+    const vocabList = chose("vocabulary") && Array.isArray(bp.vocabulary) && bp.vocabulary.length > 0
       ? "\nToday's vocabulary set: " + bp.vocabulary.map(v => v.word).join(", ")
       : "";
     try {
@@ -13725,7 +13740,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   const record = async () => {
     const perf = lesson.perf || {};
     const own = bp.skills;                                  // a skills lesson
-    if (own && Object.keys(perf).length === 0) return;      // nothing done, nothing kept
+    if (own && noParts(bp, perf)) return;                   // nothing done, nothing kept
     const taught = !own || !!perf.vocab;
     const parse = (s) => { const m = /(\d+)\/(\d+)/.exec(s || ""); return m ? [+m[1], +m[2]] : [0, 0]; };
     const [c1, t1] = parse(perf.vocab); const [c2, t2] = parse(perf.skill); const [c3, t3] = parse(perf.grammar);
@@ -13957,7 +13972,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       unitRec = null; store = null; justCompleted = false; completedUnit = null;
     }
     // A part that was skipped or not finished leaves nothing in perf.
-    const nothingDone = !!(lesson && lesson.perf) && Object.keys(lesson.perf).length === 0;
+    const nothingDone = !!(lesson && lesson.perf) && noParts(lesson.blueprint, lesson.perf);
     return (
       <div>
         <SectionTitle>Leo’s Lesson</SectionTitle>
@@ -14016,15 +14031,16 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   const stage = stages[lesson.stage];
   const own = !!bp.skills;
   const stageCount = own ? stages.length - 1 : stages.length;   // "more" is not a part
+  const stageAt = own && stage.id === "summary" ? lesson.stage - 1 : lesson.stage;
   const section = lesson.sections[stage.id];
   const needsAI = ["skill", "reading", "listening", "grammar", "summary"].includes(stage.id);
   /* §1.3 — resolve this stage's header once and hand it to every
      stage component, so the eyebrow/title/purpose treatment is
      identical across all seven and cannot drift. */
   const stageHeader = bp.stageHeaders
-    ? { ...stageHeaderFor(bp, stage.id, stage.label), stageIndex: lesson.stage, totalStages: stageCount }
+    ? { ...stageHeaderFor(bp, stage.id, stage.label), stageIndex: stageAt, totalStages: stageCount }
     : null;
-  const stageProps = { bp, vocab: vocabWords, onVocabTap: handleVocabTap, onSkip: skip, header: stageHeader, stageIndex: lesson.stage, totalStages: stageCount,
+  const stageProps = { bp, vocab: vocabWords, onVocabTap: handleVocabTap, onSkip: skip, header: stageHeader, stageIndex: stageAt, totalStages: stageCount,
     /* Personalisation seat generalised (structural mismatch fix 4):
        the original seat passed only studentCountry, hardcoded to
        profile.country. The three new lessons also need studentJob
@@ -14048,7 +14064,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       <SectionTitle>Leo's Lesson</SectionTitle>
       <ResumeInterstitial
         stageLabel={stage.label}
-        stageIndex={lesson.stage}
+        stageIndex={stageAt}
         totalStages={stageCount}
         onContinue={() => setResuming(false)}
       />
@@ -14056,7 +14072,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   );
 
   // A part that was skipped or not finished leaves nothing in perf.
-  const nothingDone = Object.keys(lesson.perf || {}).length === 0;
+  const nothingDone = noParts(bp, lesson.perf);
 
   return (
     <div>
@@ -14077,15 +14093,18 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         {/* §1.3 — when the stage renders an authored header (which
             carries its own eyebrow, title, purpose and dots), the outer
             title and dot row would duplicate it. */}
-        {!stageHeader && <SectionTitle sub={stage.id === "more" ? bp.context : `${bp.context} · ${stage.label} · ${lesson.stage + 1} of ${stageCount}`}>Leo's Lesson</SectionTitle>}
+        {!stageHeader && <SectionTitle sub={stage.id === "more" ? bp.context : `${bp.context} · ${stage.label} · ${stageAt + 1} of ${stageCount}`}>Leo's Lesson</SectionTitle>}
         {!stageHeader && stage.id !== "more" && (
           <div className="step-dots" style={{ marginTop: "var(--space-2)" }}>
-            {stages.slice(0, stageCount).map((s, i) => (
-              <span key={s.id} className={"step-dot" + (i < lesson.stage ? " step-dot-done" : i === lesson.stage ? " step-dot-current" : "")} />
+            {stages.filter((s) => s.id !== "more").map((s, i) => (
+              <span key={s.id} className={"step-dot" + (i < stageAt ? " step-dot-done" : i === stageAt ? " step-dot-current" : "")} />
             ))}
           </div>
         )}
-        {!own && STAGE_BRIDGE_TEXT[stage.id] && !(stage.id === "summary" && nothingDone) && <p className="leo-accent text-leo" style={{ marginTop: "var(--space-5)", marginBottom: "var(--space-3)" }}>{STAGE_BRIDGE_TEXT[stage.id]}</p>}
+        {STAGE_BRIDGE_TEXT[stage.id === "reading" || stage.id === "listening" ? "skill" : stage.id]
+          && !(own && stage.id === "pron" && !bp.skills.includes("vocabulary"))
+          && !(own && stage.id === "grammar" && !bp.skills.includes("reading") && !bp.skills.includes("listening"))
+          && !(stage.id === "summary" && nothingDone) && <p className="leo-accent text-leo" style={{ marginTop: "var(--space-5)", marginBottom: "var(--space-3)" }}>{STAGE_BRIDGE_TEXT[stage.id === "reading" || stage.id === "listening" ? "skill" : stage.id]}</p>}
 
         {needsAI && (!section || sectionLoading) && !(section && section.skipped) && <LeoLoader label="I'm preparing this part…" level={profile.level} />}
 
@@ -14118,7 +14137,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
           <Card>
             <p className="input-label">Would you like more exercises?</p>
             <button className="ghost-btn wide" style={{ marginTop: 10, justifyContent: "center" }} onClick={moreExercises}>Yes, more exercises</button>
-            <button className="ghost-btn wide" style={{ marginTop: 12, justifyContent: "center" }} onClick={finish}>No, finish the lesson</button>
+            <button className="ghost-btn wide" style={{ marginTop: 12, justifyContent: "center" }} onClick={() => advance()}>No, finish the lesson</button>
           </Card>
         )}
         {stage.id === "grammar" && section && !section.skipped && <GrammarSection {...stageProps} section={section} onDone={(c, t) => advance({ grammar: `${c}/${t}` })} onExerciseChange={setCurrentExerciseContext} />}
