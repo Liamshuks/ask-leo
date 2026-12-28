@@ -13296,7 +13296,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     // ═══ STEP 0: Determine unit (sequencer runs first, §B.5) ═══
     const { unitRecord, lessonInUnit, isFirstLesson, isConsolidating } = getUnitAssignment(leoMemory.store);
     console.log(`[Sequencer] Unit ${unitRecord.unit}: ${unitRecord.theme}, lesson ${lessonInUnit}, first=${isFirstLesson}, consolidating=${isConsolidating}`);
-    setCurrentUnitRecord(unitRecord);  // Task 3: available for loading preview immediately
+    setCurrentUnitRecord(requests.context ? null : unitRecord);  // Task 3: available for loading preview immediately
 
     // ═══ STEP 1: Build teacher context ═══
     const teacherCtx = buildTeacherContext({
@@ -13308,13 +13308,15 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     });
 
     // ═══ STEP 2: Build unit context (§A.2) ═══
-    const unitContext = buildUnitContext(unitRecord, lessonInUnit, leoMemory.store);
+    const unitContext = requests.context
+      ? `\n═══ TODAY'S LESSON: A TOPIC THE STUDENT ASKED FOR ═══\n\nThis lesson is not part of a course unit. Build the whole lesson around the thing the student named. Choose a real Australian situation where people actually talk about it. Choose ONE communicative objective and ONE grammar point that suit the student's level and come naturally from that topic. Every question, word, example sentence, reading line and speaking prompt must make sense in real life.\n`
+      : buildUnitContext(unitRecord, lessonInUnit, leoMemory.store);
 
     // ═══ STEP 3: Build unit blocks for the blueprint prompt ═══
     const recycleItems = buildRecycleList(unitRecord, leoMemory.store);
-    const unitVocabBlock = `\nUNIT VOCABULARY — this lesson draws from a unit pool, not from scratch.\nCORE (teach to every student): ${unitRecord.coreVocab.join(", ")}\nEXTENSION (teach only when the personalisation test passes for this student): ${unitRecord.extensionVocab.join(", ")}\nChoose 4–8 items from the core pool for today's lesson. Extension items enter only when the six-step personalisation test (below) passes. The vocab selection standard still governs every item — definition test, composition rules, proper-noun rules all apply.\n`;
+    const unitVocabBlock = requests.context ? "" : `\nUNIT VOCABULARY — this lesson draws from a unit pool, not from scratch.\nCORE (teach to every student): ${unitRecord.coreVocab.join(", ")}\nEXTENSION (teach only when the personalisation test passes for this student): ${unitRecord.extensionVocab.join(", ")}\nChoose 4–8 items from the core pool for today's lesson. Extension items enter only when the six-step personalisation test (below) passes. The vocab selection standard still governs every item — definition test, composition rules, proper-noun rules all apply.\n`;
     const personalisationTestBlock = `\nPERSONALISATION TEST — run on every vocabulary item before teaching it.\nFor each item in the unit's vocabulary set, silently run these six steps:\n1. Do I hold specific information about this student that could replace this item? (Check the STUDENT PROFILE above.) If not → standard item.\n2. Is the replacement a REAL thing in their life — something THEY named, not something I inferred? If inferred → standard.\n3. Would the replacement sit at or below A1? If above level → standard item, move the personalisation into the example sentence.\n4. Is it frequent enough in their life to deserve a slot? Something met weekly earns a slot. Something met once does not.\n5. Does the set still teach this unit's grammar after the substitution?\n6. Does the set still hold the right number of items with a sensible spread of parts of speech? If not, restore standard items.\nWhen a substitution succeeds, teach the specific with the category attached: Priceline — it's a chemist.\nEvery fallback is silent. The student is never told that something could not be personalised.\n`;
-    const recyclingBlock = recycleItems.length ? `\nRECYCLING — language from earlier units that appears in today's lesson.\nThese words and structures were taught in earlier units. The student has seen them before. They are NOT new vocabulary — do not give them cards, do not define them, do not highlight them, do not teach them. They appear in your reading text, your dialogue, your examples, your practice stems, and your mission BECAUSE THE SITUATION CALLS FOR THEM.\n${recycleItems.map(r => `From Unit ${r.unit} (${r.theme}): ${r.items.join(", ")} [${r.type}]`).join("\n")}\nHOW TO RECYCLE WELL:\n- Use recycled words in the reading passage and dialogue naturally.\n- Use recycled grammar in example sentences.\n- The mission should create a situation where recycled language is useful alongside today's new language.\nHOW NOT TO RECYCLE:\n- Do not define recycled words again.\n- Do not put recycled words on vocabulary cards.\n- Do not draw attention to recycled words. Leo weaves; he does not annotate.\n- Do not force recycled words into sentences where they do not fit.\n` : "";
+    const recyclingBlock = recycleItems.length && !requests.context ? `\nRECYCLING — language from earlier units that appears in today's lesson.\nThese words and structures were taught in earlier units. The student has seen them before. They are NOT new vocabulary — do not give them cards, do not define them, do not highlight them, do not teach them. They appear in your reading text, your dialogue, your examples, your practice stems, and your mission BECAUSE THE SITUATION CALLS FOR THEM.\n${recycleItems.map(r => `From Unit ${r.unit} (${r.theme}): ${r.items.join(", ")} [${r.type}]`).join("\n")}\nHOW TO RECYCLE WELL:\n- Use recycled words in the reading passage and dialogue naturally.\n- Use recycled grammar in example sentences.\n- The mission should create a situation where recycled language is useful alongside today's new language.\nHOW NOT TO RECYCLE:\n- Do not define recycled words again.\n- Do not put recycled words on vocabulary cards.\n- Do not draw attention to recycled words. Leo weaves; he does not annotate.\n- Do not force recycled words into sentences where they do not fit.\n` : "";
     const reqLines = [
       requests.context ? `The student has asked to work on: "${requests.context}"` : "",
       requests.grammar ? `They want to practise: "${requests.grammar}"` : "",
@@ -13342,7 +13344,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     const avoidFormats = Array.isArray(lastFormats) ? lastFormats.join(", ") : "";
 
     const topicLine = requests.context
-      ? `\nREQUESTED TOPIC: the student asked for the topic named in the needs assessment. The situation, reading and vocabulary must be about it. Leave out unit words that do not fit it. Write the lesson in English.\n`
+      ? `\nREQUESTED TOPIC: the student asked for the topic named in the needs assessment. Keep it about the thing they named; do not turn it into a different situation. The situation, reading and vocabulary must be about it. Choose 4–8 vocabulary words that belong to that topic. The first vocabulary word is the everyday Australian word for what they asked about (for flip flops: thongs), and the reading uses it. Write the lesson in English.\n`
       : "";
     let currentStage = "init";
     // [Perf] load-speed instrumentation (sub-pass 1) — per-stage ms + cumulative, console only, zero control-flow effect.
@@ -13445,6 +13447,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       // mobile limit). Authored lessons bypass this function entirely and may
       // include more items — matchVocab controls which subset appears in matching.
       blueprint.vocabulary = blueprint.vocabulary.slice(0, 8);
+      if (requests.context) blueprint.requestedTopic = true;  // not a course unit: finish() leaves the unit as it was
 
       // ---- FIRST RENDER (sub-pass 2b) ----
       // The blueprint has passed validation: it is already a complete, teachable
@@ -13706,7 +13709,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
 
     // ═══ SEQUENCER ADVANCEMENT (Phase 3, Part A) ═══
     // Update unit tracking fields and advance the sequencer.
-    leoMemory.updateMemory && leoMemory.updateMemory((prev) => {
+    !bp.requestedTopic && leoMemory.updateMemory && leoMemory.updateMemory((prev) => {
       const unitNum = prev.currentUnit || 1;
       // 1. Update canDosAddressed from blueprint
       const prevCanDos = (prev.unitCanDosAddressed && prev.unitCanDosAddressed[unitNum]) || [];
