@@ -17089,6 +17089,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .summary-heading{font-family:'Inter',sans-serif; font-size:22px; font-weight:600; color:var(--text-primary); margin:var(--space-3) 0;}
 .summary-praise{text-align:left; margin:var(--space-4) 0;}
 .summary-built{text-align:left; margin:var(--space-4) 0;}
+.summary-flow p.text-leo, .summary-flow .mission-box, .summary-flow .lesson-tomorrow{margin:var(--space-4) 0;}
 .sc-tick-wrap{display:flex; justify-content:center;}
 .sc-tick{width:52px; height:52px;}
 @media(prefers-reduced-motion:reduce){.summary-flow [style*="animationDelay"]{animation:none !important; opacity:1 !important;}}
