@@ -4867,8 +4867,9 @@ function shuffleOnce(arr) {
    .drawn-rule-line media query — the interval still advances every 8s
    regardless, so the line keeps changing; only the entrance transform and
    the stroke-draw animation are suppressed. No new CSS needed here. */
-function PlanningWaitCycle() {
-  const [order] = React.useState(() => shuffleOnce(PLANNING_WAIT_LINES));
+function PlanningWaitCycle({ skills }) {
+  const [order] = React.useState(() => shuffleOnce(!skills ? PLANNING_WAIT_LINES : PLANNING_WAIT_LINES.filter((l) =>
+    (skills.includes("grammar") || !l.includes("grammar")) && (skills.includes("speaking") || !l.includes("speak")))));
   const [idx, setIdx] = React.useState(0);
   React.useEffect(() => {
     const t = setInterval(() => setIdx((i) => (i + 1) % order.length), 8000);
@@ -5139,8 +5140,8 @@ function ContinueLessonBanner({ onOpen }) {
       if (cancelled || !saved || !saved.blueprint) return;
       const done = !!(saved.status && saved.status.done);
       if (done || !(saved.stage > 0)) return;
-      const stage = LESSON_STAGES[saved.stage];
-      setPending({ stageLabel: (stage && stage.label) || "your lesson" });
+      const stage = stagesFor(saved.blueprint)[saved.stage];
+      setPending({ stageLabel: (stage && stage.id !== "more" && stage.label) || "your lesson" });
     })();
     return () => { cancelled = true; };
   }, []);
@@ -11701,6 +11702,24 @@ const LESSON_STAGES = [
   { id: "summary", label: "Summary" },
 ];
 
+/* A lesson the learner asked for has only the skills they ticked, in DESIGN's
+   order, and then the offer of more exercises. */
+const SKILL_CHOICES = [
+  { key: "reading",       name: "Reading",       id: "reading" },
+  { key: "listening",     name: "Listening",     id: "listening" },
+  { key: "speaking",      name: "Speaking",      id: "speak" },
+  { key: "pronunciation", name: "Pronunciation", id: "pron" },
+  { key: "grammar",       name: "Grammar",       id: "grammar" },
+  { key: "vocabulary",    name: "Vocabulary",    id: "vocab" },
+];
+const stagesFor = (bp) => {
+  const picked = bp && Array.isArray(bp.skills) ? SKILL_CHOICES.filter((c) => bp.skills.includes(c.key)) : [];
+  return picked.length
+    ? picked.map((c) => ({ id: c.id, label: c.name })).concat({ id: "more", label: "More exercises" })
+    : LESSON_STAGES;
+};
+const skillNames = (keys) => SKILL_CHOICES.filter((c) => keys.includes(c.key)).map((c) => c.name).join(", ");
+
 /* ---------- LessonPage: planner -> blueprint -> staged teaching ---------- */
 /* ---------- Leo's Teaching Brain: build a rich teacher context ---------- */
 // Gathers everything Leo knows about this student into structured teaching
@@ -13065,6 +13084,10 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   const [topic, setTopic] = useState("");
   const [topicHelp, setTopicHelp] = useState(false);  // typed words matched DISTRESS_WORDS
   const [askedTopic, setAskedTopic] = useState("");   // shown while that lesson is made
+  const [askedSkills, setAskedSkills] = useState(null);
+  const [skillStep, setSkillStep] = useState(false);  // topic given, now the skills
+  const [picked, setPicked] = useState([]);
+  const [moreMode, setMoreMode] = useState(false);    // more exercises on the same topic
   const [topicUnclear, setTopicUnclear] = useState(false);  // Leo could not tell what the typed words meant
   const [topicBlocked, setTopicBlocked] = useState(false);  // rude, discriminatory or sexual request
   const [sectionLoading, setSectionLoading] = useState(false);
@@ -13293,6 +13316,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   const plan = async (requests) => {
     _currentLessonId = "lesson-" + Date.now();
     setAskedTopic(requests.context || "");
+    setAskedSkills(requests.skills || null);
     setPhase("planning");
     // ═══ STEP 0: Determine unit (sequencer runs first, §B.5) ═══
     const { unitRecord, lessonInUnit, isFirstLesson, isConsolidating } = getUnitAssignment(leoMemory.store);
@@ -13385,6 +13409,8 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       if (flag) {
         // No lesson. Back to the box with the student's words still in it.
         setAskedTopic("");
+        setSkillStep(false);
+        setMoreMode(false);
         setTopicUnclear(flag === "UNCLEAR");
         setTopicHelp(flag === "DISTRESS");
         setTopicBlocked(flag === "BLOCKED");
@@ -13449,6 +13475,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       // include more items — matchVocab controls which subset appears in matching.
       blueprint.vocabulary = blueprint.vocabulary.slice(0, 8);
       if (requests.context) blueprint.requestedTopic = true;  // not a course unit: finish() leaves the unit as it was
+      if (requests.context && requests.skills) { blueprint.skills = requests.skills; blueprint.topicWords = requests.context; }
 
       // ---- FIRST RENDER (sub-pass 2b) ----
       // The blueprint has passed validation: it is already a complete, teachable
@@ -13483,10 +13510,10 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       const usedFormats = validateWarmUp(blueprint.warmUpActivities).map((a) => a.type);
       saveKey("esl-lastwarmup", usedFormats);
 
-      Promise.all([
-        prefetchSection("skill").then(() => perfMark("skill-prefetch")),
-        prefetchSection("grammar").then(() => perfMark("grammar-prefetch")),
-      ]).catch((e) => { console.error("[Prefetch] parallel prefetch failed", { error: e }); });
+      Promise.all(stagesFor(blueprint).map((s) => s.id)
+        .filter((id) => ["skill", "reading", "listening", "grammar"].includes(id))
+        .map((id) => prefetchSection(id).then(() => perfMark(id + "-prefetch")))
+      ).catch((e) => { console.error("[Prefetch] parallel prefetch failed", { error: e }); });
     } catch (e) {
       // Everything the next person needs, in one structured object. Not a
       // concatenated string: the raw error must stay inspectable in the console.
@@ -13534,12 +13561,15 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     const left = leftRef.current;
     const merge = async (id, d) => { if (left === leftRef.current) await mergeSection(id, d); };
     const base = lessonRef.current;
-    const bp = base && base.blueprint;
-    if (!bp) throw new Error("no blueprint");
+    if (!base || !base.blueprint) throw new Error("no blueprint");
+    const own = stageId === "reading" || stageId === "listening";
+    const kind = own ? "skill" : stageId;
+    const bp = own ? { ...base.blueprint, mainSkill: stageId } : base.blueprint;
     // Build context from earlier sections so builders reference what came before
     const prior = base.sections || {};
+    const read = prior.skill || prior.reading || prior.listening;
     const priorCtx = [
-      prior.skill && prior.skill.passage ? `The reading/listening passage used today was: "${prior.skill.passage.slice(0, 250)}"` : "",
+      read && read.passage ? `The reading/listening passage used today was: "${read.passage.slice(0, 250)}"` : "",
     ].filter(Boolean).join("\n");
     const perf = base.perf || {};
     // No part finished: no closing reflection to write, so no AI call.
@@ -13559,7 +13589,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       : "";
     try {
       let raw, data;
-      if (stageId === "skill") {
+      if (kind === "skill") {
         const notes = bp._teacherNotes ? `Leo's teaching notes: ${bp._teacherNotes.slice(0, 300)}` : "";
         raw = await askClaude(`${AUSTRALIAN_SPELLING}You are Leo, an experienced ELICOS teacher. ${notes}\nToday's lesson: "${bp.context}" (CEFR ${bp.cefr})${volumeBlock(bp.cefr)}.\nCommunicative objective: ${bp.communicativeObjective}\nToday's key vocabulary: ${(bp.vocabulary || []).slice(0,4).map(v=>v.word).join(", ")}\nGrammar focus: ${bp.grammar.point}\n${bp.authenticMaterial ? "Authentic material to base this on: " + bp.authenticMaterial : ""}\nFinal task students are preparing for: ${bp.finalTask || bp.communicativeObjective}\n\nWrite a short ${bp.mainSkill === "listening" ? "listening transcript — a natural conversation between real Australians with hesitations, natural responses. Do NOT label speakers (no 'Tourist:', 'Barista:' etc.) — just present the lines naturally as they would sound" : "reading text — something the student would genuinely encounter in Australia (a message, notice, menu, email, form)"} of 80-150 words. It MUST use at least 3 of today's vocabulary items and model the grammar point naturally. It should prepare students for the final communicative task.\nThen write five comprehension questions moving from gist to detail, each with four options.\n${EXERCISE_DISCLAIMER}Respond ONLY with JSON, no fences: {"passage":"the text","questions":[{"stem":"","options":["four options"],"answer":"exact text of correct option","note":"one warm teaching line"}]}`,
           { intent: "skill_section" });
@@ -13579,7 +13609,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         if (!data.praise) throw new Error("summary invalid");
       }
       // QA: Leo tests the exercise before the student sees it
-      const qaProblems = validateSection(stageId, data, bp);
+      const qaProblems = validateSection(kind, data, bp);
       if (qaProblems.length) {
         console.warn(`[Leo QA] ${stageId} failed self-test:`, qaProblems.join("; "), "— regenerating");
         // One retry with explicit feedback. askClaude is stateless, so the
@@ -13587,7 +13617,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         // vocabulary and the exact JSON shape it must return.
         const retryShape = stageId === "summary"
           ? `{"praise":"","summary":"","strength":"","improvement":"","connection":"","tomorrowPreview":""}`
-          : stageId === "skill"
+          : kind === "skill"
             ? `{"passage":"the text","questions":[{"stem":"","options":["four options"],"answer":"exact text of correct option","note":"one warm teaching line"}]}`
             : `{"grammarPoint":"${bp.grammar && bp.grammar.point}","questions":[{"stem":"","options":["four options"],"answer":"exact text of correct option","note":"one warm teaching line that names the rule"}]}`;
         const retryGuidance = stageId === "summary"
@@ -13599,7 +13629,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
           const retryData = parseJSON(retryRaw);
           if (retryData) {
             if (retryData.questions) retryData.questions = validateQuestions(retryData.questions);
-            const retryQa = validateSection(stageId, retryData, bp);
+            const retryQa = validateSection(kind, retryData, bp);
             if (retryQa.length === 0) data = retryData; // use the fixed version
           }
         } catch { /* keep the original if retry fails */ }
@@ -13638,7 +13668,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   const ensureSection = async (stageId) => {
     const base = lessonRef.current;
     if (!base || !base.blueprint || base.sections[stageId] || sectionLoading) return;
-    const needsAI = stageId === "skill" || stageId === "grammar" || stageId === "summary";
+    const needsAI = ["skill", "reading", "listening", "grammar", "summary"].includes(stageId);
     if (!needsAI) return; // intro/vocab/pron/speak consume the blueprint directly
     setSectionLoading(true);
     try {
@@ -13662,7 +13692,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
 
   useEffect(() => {
     if (phase !== "lesson" || !lesson) return;
-    const stageId = LESSON_STAGES[lesson.stage].id;
+    const stageId = stagesFor(lesson.blueprint)[lesson.stage].id;
     ensureSection(stageId);
   }, [phase, lesson && lesson.stage]);
 
@@ -13687,13 +13717,16 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     // blueprint while this closure was waiting, and a stale spread would quietly
     // undo it.
     const base = lessonRef.current || lesson;
-    const nextStage = Math.min(base.stage + 1, LESSON_STAGES.length - 1);
+    const nextStage = Math.min(base.stage + 1, stagesFor(base.blueprint).length - 1);
     await persist({ ...base, stage: nextStage, perf: { ...base.perf, ...(perfPatch || {}) } });
   };
   const skip = () => advance();
 
-  const finish = async () => {
+  const record = async () => {
     const perf = lesson.perf || {};
+    const own = bp.skills;                                  // a skills lesson
+    if (own && Object.keys(perf).length === 0) return;      // nothing done, nothing kept
+    const taught = !own || !!perf.vocab;
     const parse = (s) => { const m = /(\d+)\/(\d+)/.exec(s || ""); return m ? [+m[1], +m[2]] : [0, 0]; };
     const [c1, t1] = parse(perf.vocab); const [c2, t2] = parse(perf.skill); const [c3, t3] = parse(perf.grammar);
     await persist({ ...lesson, status: { done: true } });
@@ -13702,12 +13735,12 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     // Every word Leo taught enters the Word Bank, so the review can reach it.
     // All of bp.vocabulary, not just the matched subset: stage 2 chose these
     // eight deliberately, and the student met every one.
-    if (leoMemory.saveWords) await leoMemory.saveWords((bp.vocabulary || []).map((v) => v.word));
+    if (taught && leoMemory.saveWords) await leoMemory.saveWords((bp.vocabulary || []).map((v) => v.word));
     leoMemory.recordLesson({
-      scenario: bp.context, skill: bp.mainSkill, score: c1 + c2 + c3, total: (t1 + t2 + t3) || 1,
-      word: bp.vocabulary[0] && bp.vocabulary[0].word, mission: bp.mission || "", template: "BP",
-      tomorrowConnection: bp.tomorrowConnection,
-      memorableMoment: bp.memorableMoment, finalTask: bp.finalTask,
+      scenario: bp.context, skill: own ? skillNames(own) : bp.mainSkill, score: c1 + c2 + c3, total: (t1 + t2 + t3) || 1,
+      word: taught ? bp.vocabulary[0] && bp.vocabulary[0].word : undefined, mission: (!own && bp.mission) || "", template: "BP",
+      tomorrowConnection: own ? "" : bp.tomorrowConnection,
+      memorableMoment: own ? "" : bp.memorableMoment, finalTask: own ? "" : bp.finalTask,
     });
 
     // ═══ SEQUENCER ADVANCEMENT (Phase 3, Part A) ═══
@@ -13738,8 +13771,18 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       console.log("[Sequencer] advancement:", advancement);
       return { ...updated, ...advancement };
     });
+  };
 
-    setPhase("done");
+  const finish = async () => { await record(); setPhase("done"); };
+
+  const moreExercises = async () => {
+    await record();
+    setTopic(bp.topicWords || bp.context);
+    setPicked([]);
+    setMoreMode(true);
+    setSkillStep(true);
+    setOpenChoice("ask");
+    await chooseAnother(true);
   };
 
   /* -- Vocabulary card: blueprint words answer instantly from the blueprint itself;
@@ -13786,9 +13829,10 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   if (phase === "planning") return (<div><SectionTitle>Leo's Lesson</SectionTitle>
     {askedTopic ? (
       <div className="plan-reveal">
-        <p className="plan-line plan-d1" style={{ fontSize: 17, fontWeight: 500, color: "var(--text-primary)" }}>I'm making your lesson.</p>
+        <p className="plan-line plan-d1" style={{ fontSize: 17, fontWeight: 500, color: "var(--text-primary)" }}>{moreMode ? "I'm making more exercises." : "I'm making your lesson."}</p>
         <p className="plan-line plan-d2">{askedTopic.charAt(0).toUpperCase() + askedTopic.slice(1)}</p>
-        <div className="plan-line plan-d3" style={{ marginTop: "var(--space-5)" }}><PlanningWaitCycle /></div>
+        {askedSkills && <p className="plan-line plan-d2 muted">{skillNames(askedSkills)}</p>}
+        <div className="plan-line plan-d3" style={{ marginTop: "var(--space-5)" }}><PlanningWaitCycle skills={askedSkills} /></div>
       </div>
     ) : currentUnitRecord ? (
       <div className="plan-reveal">
@@ -13813,8 +13857,23 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       setTopicHelp(false);
       setTopicUnclear(false);
       setTopicBlocked(false);
-      plan({ context: words });
+      setPicked([]);
+      setSkillStep(true);
     };
+    const makeLesson = (e) => {
+      e.preventDefault();
+      const words = topic.trim();
+      if (!words || !picked.length) return;
+      plan({ context: words, skills: SKILL_CHOICES.map((c) => c.key).filter((k) => picked.includes(k)) });
+    };
+    const allPicked = picked.length === SKILL_CHOICES.length;
+    const skillBox = (key, name, checked, onChange) => (
+      <label key={key} className="lc-opt">
+        <input type="checkbox" checked={checked} onChange={onChange} />
+        <b aria-hidden="true"><Check size={18} strokeWidth={3} /></b>
+        <span>{name}</span>
+      </label>
+    );
     return (
     <div>
       <SectionTitle>Leo's Lesson</SectionTitle>
@@ -13826,11 +13885,26 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         </button>
         <button className="ghost-btn wide lesson-pick" style={{ marginBottom: 10, textAlign: "left" }} aria-expanded={openChoice === "ask"}
           onClick={() => setOpenChoice(openChoice === "ask" ? "" : "ask")}>💬 Ask Leo for a lesson</button>
-        {openChoice === "ask" && (
+        {openChoice === "ask" && skillStep && (
+          <form className="review-form" onSubmit={makeLesson}>
+            <p className="muted small" style={{ overflowWrap: "anywhere" }}>{topic.trim().charAt(0).toUpperCase() + topic.trim().slice(1)}</p>
+            <p className="input-label" id="skills-q">Which skills would you like to learn?</p>
+            <p className="muted small" style={{ marginBottom: 10 }}>You can tick more than one.</p>
+            <div className="lc-opts" role="group" aria-labelledby="skills-q">
+              {skillBox("all", "All skills", allPicked, () => setPicked(allPicked ? [] : SKILL_CHOICES.map((c) => c.key)))}
+              {SKILL_CHOICES.map((c) => skillBox(c.key, c.name, picked.includes(c.key),
+                () => setPicked((p) => (p.includes(c.key) ? p.filter((k) => k !== c.key) : [...p, c.key]))))}
+            </div>
+            <button type="submit" className="primary-btn wide" style={{ marginTop: 16 }} disabled={!picked.length}>{moreMode ? "Make my exercises" : "Make my lesson"}</button>
+            <button type="button" className="link-btn" style={{ display: "block", margin: "8px auto 10px", minHeight: 44 }}
+              onClick={() => { setSkillStep(false); setMoreMode(false); }}>Change the topic</button>
+          </form>
+        )}
+        {openChoice === "ask" && !skillStep && (
           <form className="review-form" onSubmit={askForLesson}>
             <label className="input-label" htmlFor="req-context">What would you like to learn today? Tell me, and I'll make you a lesson.</label>
             <input id="req-context" className="text-input" maxLength={200} placeholder="e.g. talking to my boss" value={topic} onChange={(e) => setTopic(e.target.value)} />
-            <button type="submit" className="primary-btn wide" style={{ marginTop: 10, marginBottom: 10 }} disabled={!topic.trim()}>Make my lesson</button>
+            <button type="submit" className="primary-btn wide" style={{ marginTop: 10, marginBottom: 10 }} disabled={!topic.trim()}>Next</button>
             {topicUnclear && <p role="status" style={{ marginBottom: 10 }}>I'm not sure what you mean. Can you tell me again? You can write in your own language.</p>}
             {topicBlocked && <p role="status" style={{ marginBottom: 10 }}>I can't make a lesson about that. Can you choose another topic?</p>}
             {topicHelp && <div role="alert" style={{ marginBottom: 10 }} dangerouslySetInnerHTML={{ __html: renderMarkdown(HELP_TEXT) }} />}
@@ -13926,11 +14000,11 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   }
 
   // Leave a lesson that has only just opened and go back to the three choices.
-  const chooseAnother = async () => {
+  const chooseAnother = async (keep) => {
     leftRef.current += 1;
     inFlightRef.current = {};
     setResuming(false);
-    setOpenChoice("");
+    if (keep !== true) { setOpenChoice(""); setSkillStep(false); setMoreMode(false); }
     setPhase("chooser");
     lessonRef.current = null;
     setLesson(null);
@@ -13938,16 +14012,19 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   };
 
   // phase === "lesson"
-  const stage = LESSON_STAGES[lesson.stage];
+  const stages = stagesFor(bp);
+  const stage = stages[lesson.stage];
+  const own = !!bp.skills;
+  const stageCount = own ? stages.length - 1 : stages.length;   // "more" is not a part
   const section = lesson.sections[stage.id];
-  const needsAI = stage.id === "skill" || stage.id === "grammar" || stage.id === "summary";
+  const needsAI = ["skill", "reading", "listening", "grammar", "summary"].includes(stage.id);
   /* §1.3 — resolve this stage's header once and hand it to every
      stage component, so the eyebrow/title/purpose treatment is
      identical across all seven and cannot drift. */
   const stageHeader = bp.stageHeaders
-    ? { ...stageHeaderFor(bp, stage.id, stage.label), stageIndex: lesson.stage, totalStages: LESSON_STAGES.length }
+    ? { ...stageHeaderFor(bp, stage.id, stage.label), stageIndex: lesson.stage, totalStages: stageCount }
     : null;
-  const stageProps = { bp, vocab: vocabWords, onVocabTap: handleVocabTap, onSkip: skip, header: stageHeader, stageIndex: lesson.stage, totalStages: LESSON_STAGES.length,
+  const stageProps = { bp, vocab: vocabWords, onVocabTap: handleVocabTap, onSkip: skip, header: stageHeader, stageIndex: lesson.stage, totalStages: stageCount,
     /* Personalisation seat generalised (structural mismatch fix 4):
        the original seat passed only studentCountry, hardcoded to
        profile.country. The three new lessons also need studentJob
@@ -13972,7 +14049,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
       <ResumeInterstitial
         stageLabel={stage.label}
         stageIndex={lesson.stage}
-        totalStages={LESSON_STAGES.length}
+        totalStages={stageCount}
         onContinue={() => setResuming(false)}
       />
     </div>
@@ -13993,22 +14070,22 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
           target incorrectly included the panel itself. */}
       <div ref={lessonBodyRef}>
         {lesson.stage === 0 && (
-          <button type="button" className="back-btn" style={{ marginBottom: 8 }} onClick={chooseAnother}>
+          <button type="button" className="back-btn" style={{ marginBottom: 8 }} onClick={() => chooseAnother()}>
             <ChevronLeft size={20} /> Choose another lesson
           </button>
         )}
         {/* §1.3 — when the stage renders an authored header (which
             carries its own eyebrow, title, purpose and dots), the outer
             title and dot row would duplicate it. */}
-        {!stageHeader && <SectionTitle sub={`${bp.context} · ${stage.label} · ${lesson.stage + 1} of ${LESSON_STAGES.length}`}>Leo's Lesson</SectionTitle>}
-        {!stageHeader && (
+        {!stageHeader && <SectionTitle sub={stage.id === "more" ? bp.context : `${bp.context} · ${stage.label} · ${lesson.stage + 1} of ${stageCount}`}>Leo's Lesson</SectionTitle>}
+        {!stageHeader && stage.id !== "more" && (
           <div className="step-dots" style={{ marginTop: "var(--space-2)" }}>
-            {LESSON_STAGES.map((s, i) => (
+            {stages.slice(0, stageCount).map((s, i) => (
               <span key={s.id} className={"step-dot" + (i < lesson.stage ? " step-dot-done" : i === lesson.stage ? " step-dot-current" : "")} />
             ))}
           </div>
         )}
-        {STAGE_BRIDGE_TEXT[stage.id] && !(stage.id === "summary" && nothingDone) && <p className="leo-accent text-leo" style={{ marginTop: "var(--space-5)", marginBottom: "var(--space-3)" }}>{STAGE_BRIDGE_TEXT[stage.id]}</p>}
+        {!own && STAGE_BRIDGE_TEXT[stage.id] && !(stage.id === "summary" && nothingDone) && <p className="leo-accent text-leo" style={{ marginTop: "var(--space-5)", marginBottom: "var(--space-3)" }}>{STAGE_BRIDGE_TEXT[stage.id]}</p>}
 
         {needsAI && (!section || sectionLoading) && !(section && section.skipped) && <LeoLoader label="I'm preparing this part…" level={profile.level} />}
 
@@ -14029,6 +14106,21 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         {stage.id === "pron" && <PronunciationSection {...stageProps} onDone={() => advance({ pron: "done" })} />}
         {stage.id === "speak" && <SpeakingSection {...stageProps} memory={memory} onDone={(n, transcript) => advance({ speak: n, speakingTranscript: transcript })} />}
         {stage.id === "skill" && section && !section.skipped && <SkillSection {...stageProps} section={section} onDone={(c, t) => advance({ skill: `${c}/${t}` })} />}
+        {(stage.id === "reading" || stage.id === "listening") && section && !section.skipped && (
+          <SkillSection key={stage.id} {...stageProps} section={section}
+            bp={{ ...bp, mainSkill: stage.id, listeningScript: undefined, listeningGapFill: undefined, readingExercises: undefined }}
+            onDone={(c, t) => {
+              const was = /(\d+)\/(\d+)/.exec((lesson.perf || {}).skill || "") || [0, 0, 0];
+              advance({ skill: `${c + +was[1]}/${t + +was[2]}` });
+            }} />
+        )}
+        {stage.id === "more" && (
+          <Card>
+            <p className="input-label">Would you like more exercises?</p>
+            <button className="ghost-btn wide" style={{ marginTop: 10, justifyContent: "center" }} onClick={moreExercises}>Yes, more exercises</button>
+            <button className="ghost-btn wide" style={{ marginTop: 12, justifyContent: "center" }} onClick={finish}>No, finish the lesson</button>
+          </Card>
+        )}
         {stage.id === "grammar" && section && !section.skipped && <GrammarSection {...stageProps} section={section} onDone={(c, t) => advance({ grammar: `${c}/${t}` })} onExerciseChange={setCurrentExerciseContext} />}
         {stage.id === "summary" && section && <SummarySection bp={bp} section={section} vocab={vocabWords} onVocabTap={handleVocabTap} onFinish={finish} nothingDone={nothingDone} />}
       </div>
@@ -17365,6 +17457,16 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .lp-play,.vocab-save-btn:not(.vocab-save-btn-saved){box-shadow:var(--lift);}
 /* Phone fixes: lesson name above its details; space above Next. */
 .ghost-btn.lesson-pick{flex-direction:column; align-items:flex-start; gap:2px;}
+/* Skill tick boxes (DESIGN, 28 Dec 2026): a tick, not colour alone. */
+.lc-opts{display:grid; gap:8px;}
+.lc-opt{position:relative; display:flex; align-items:center; gap:12px; min-height:56px; padding:10px 14px; box-sizing:border-box; border-radius:14px; border:1.5px solid var(--edge); background:var(--bg-card); font-size:16px; font-weight:600; cursor:pointer;}
+.lc-opt input{position:absolute; opacity:0;}
+.lc-opt b{flex:none; width:26px; height:26px; box-sizing:border-box; border-radius:8px; border:2px solid var(--accent); background:var(--bg-card); display:grid; place-items:center; color:#fff;}
+.lc-opt b svg{opacity:0;}
+.lc-opt:has(:checked){border-color:var(--accent); box-shadow:0 0 0 1px var(--accent);}
+.lc-opt:has(:checked) b{background:var(--accent);}
+.lc-opt:has(:checked) b svg{opacity:1;}
+.lc-opt:has(:focus-visible){outline:3px solid var(--leo-deep); outline-offset:2px;}
 .ex-item > .primary-btn, .ex-after > .primary-btn{margin-top:var(--space-4);}
 /* Today's main button joins the family (owner, 27 Dec 2026). */
 .primary-btn.tc-cta{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 2px 3px rgba(var(--accent-rgb),.25), 0 14px 26px -12px rgba(var(--accent-rgb),.65);}
