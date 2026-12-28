@@ -13061,8 +13061,10 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   // lifting it into state would re-render the entire lesson body on every
   // Ask Leo tap for no benefit.
   const lessonBodyRef = React.useRef(null);
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const [req, setReq] = useState({ context: "", grammar: "", vocabulary: "", skill: "", pronunciation: "" });
+  const [openChoice, setOpenChoice] = useState("");   // "" | "ask" | "shelf"
+  const [topic, setTopic] = useState("");
+  const [topicHelp, setTopicHelp] = useState(false);  // typed words matched DISTRESS_WORDS
+  const [askedTopic, setAskedTopic] = useState("");   // shown while that lesson is made
   const [sectionLoading, setSectionLoading] = useState(false);
   const [vocabCard, setVocabCard] = useState(null);
   const vocabCache = React.useRef({});
@@ -13287,6 +13289,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
 
   const plan = async (requests) => {
     _currentLessonId = "lesson-" + Date.now();
+    setAskedTopic(requests.context || "");
     setPhase("planning");
     // ═══ STEP 0: Determine unit (sequencer runs first, §B.5) ═══
     const { unitRecord, lessonInUnit, isFirstLesson, isConsolidating } = getUnitAssignment(leoMemory.store);
@@ -13754,7 +13757,13 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   );
   if (phase === "loading") return <LeoLoader label="I'm opening today's lesson…" level={profile.level} />;
   if (phase === "planning") return (<div><SectionTitle>Leo's Lesson</SectionTitle>
-    {currentUnitRecord ? (
+    {askedTopic ? (
+      <div className="plan-reveal">
+        <p className="plan-line plan-d1" style={{ fontSize: 17, fontWeight: 500, color: "var(--text-primary)" }}>I'm making your lesson.</p>
+        <p className="plan-line plan-d2">{askedTopic.charAt(0).toUpperCase() + askedTopic.slice(1)}</p>
+        <div className="plan-line plan-d3" style={{ marginTop: "var(--space-5)" }}><PlanningWaitCycle /></div>
+      </div>
+    ) : currentUnitRecord ? (
       <div className="plan-reveal">
         <p className="plan-line plan-d1" style={{ fontSize: 17, fontWeight: 500, color: "var(--text-primary)" }}>Today: {currentUnitRecord.theme.toLowerCase()}</p>
         <p className="plan-line plan-d2">Reading and listening practice</p>
@@ -13769,47 +13778,48 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   if (phase === "chooser") {
     // Authored lessons available to this student (future: filter by cefr, completion)
     const availableAuthored = AUTHORED_LESSONS.filter((l) => l.metadata && l.metadata.id && l.metadata.id !== "beach-safety-b1");
+    const askForLesson = (e) => {
+      e.preventDefault();
+      const words = topic.trim();
+      if (!words) return;
+      if (soundsLikeDistress(words)) { setTopicHelp(true); return; }
+      setTopicHelp(false);
+      plan({ context: words });
+    };
     return (
     <div>
       <SectionTitle>Leo's Lesson</SectionTitle>
       <Card>
         <div className="lesson-head leo-accent"><p className="lesson-greeting text-leo">How would you like to study today?</p></div>
-        <button className="primary-btn wide" style={{ marginBottom: 10 }} onClick={() => plan({})}>📚 Leo chooses today's lesson</button>
-        <button className="ghost-btn wide" onClick={() => setReviewOpen(!reviewOpen)}>🎓 I want to review something from today's class</button>
-        {reviewOpen && (
-          <div className="review-form">
-            <p className="muted small">Tell me as much or as little as you like — I'll plan the rest.</p>
-            <label className="input-label" htmlFor="req-context">Topic or situation (e.g. food, at the doctor)</label>
-            <input id="req-context" className="text-input" value={req.context} onChange={(e) => setReq({ ...req, context: e.target.value })} />
-            <label className="input-label" htmlFor="req-grammar">Grammar (e.g. present perfect)</label>
-            <input id="req-grammar" className="text-input" value={req.grammar} onChange={(e) => setReq({ ...req, grammar: e.target.value })} />
-            <label className="input-label" htmlFor="req-vocab">Vocabulary (e.g. words from today's class)</label>
-            <input id="req-vocab" className="text-input" value={req.vocabulary} onChange={(e) => setReq({ ...req, vocabulary: e.target.value })} />
-            <label className="input-label">Main skill</label>
-            <div className="btn-row">
-              {["reading", "listening"].map((s) => (
-                <button key={s} className={req.skill === s ? "primary-btn" : "ghost-btn"} onClick={() => setReq({ ...req, skill: req.skill === s ? "" : s })}>{s}</button>
-              ))}
-            </div>
-            <label className="input-label" htmlFor="req-pron">Pronunciation focus (optional)</label>
-            <input id="req-pron" className="text-input" value={req.pronunciation} onChange={(e) => setReq({ ...req, pronunciation: e.target.value })} />
-            <button className="primary-btn wide" style={{ marginTop: 10 }} onClick={() => plan(req)}>Plan my lesson</button>
-          </div>
+        <button className="ghost-btn wide lesson-pick" style={{ marginBottom: 10, textAlign: "left" }} onClick={() => plan({})}>
+          📚 Leo chooses today's lesson
+          <span className="muted small" style={{ display: "block", marginTop: 2 }}>A lesson created by Leo.</span>
+        </button>
+        <button className="ghost-btn wide lesson-pick" style={{ marginBottom: 10, textAlign: "left" }} aria-expanded={openChoice === "ask"}
+          onClick={() => setOpenChoice(openChoice === "ask" ? "" : "ask")}>💬 Ask Leo for a lesson</button>
+        {openChoice === "ask" && (
+          <form className="review-form" onSubmit={askForLesson}>
+            <label className="input-label" htmlFor="req-context">What would you like to learn today? Tell me, and I'll make you a lesson.</label>
+            <input id="req-context" className="text-input" maxLength={200} placeholder="e.g. talking to my boss" value={topic} onChange={(e) => setTopic(e.target.value)} />
+            <button type="submit" className="primary-btn wide" style={{ marginTop: 10, marginBottom: 10 }} disabled={!topic.trim()}>Make my lesson</button>
+            {topicHelp && <div role="alert" style={{ marginBottom: 10 }} dangerouslySetInnerHTML={{ __html: renderMarkdown(HELP_TEXT) }} />}
+          </form>
         )}
+        {availableAuthored.length > 0 && (
+          <button className="ghost-btn wide lesson-pick" style={{ textAlign: "left" }} aria-expanded={openChoice === "shelf"}
+            onClick={() => setOpenChoice(openChoice === "shelf" ? "" : "shelf")}>
+            📖 Leo's lesson shelf
+            <span className="muted small" style={{ display: "block", marginTop: 2 }}>Lessons Leo has ready for you.</span>
+          </button>
+        )}
+        {openChoice === "shelf" && availableAuthored.map((al) => (
+          <button key={al.metadata.id} className="ghost-btn wide lesson-pick" style={{ marginTop: 8, textAlign: "left" }}
+            onClick={() => startAuthored(al)}>
+            {al.metadata.title}
+            <span className="muted small" style={{ display: "block", marginTop: 2 }}>{al.metadata.cefr} · {al.metadata.topic}</span>
+          </button>
+        ))}
       </Card>
-      {availableAuthored.length > 0 && (
-        <Card>
-          <h3>Teacher lessons</h3>
-          <p className="muted small">Lessons written by Leo — ready to go, no waiting.</p>
-          {availableAuthored.map((al) => (
-            <button key={al.metadata.id} className="ghost-btn wide lesson-pick" style={{ marginTop: 8, textAlign: "left" }}
-              onClick={() => startAuthored(al)}>
-              {al.metadata.title}
-              <span className="muted small" style={{ display: "block", marginTop: 2 }}>{al.metadata.cefr} · {al.metadata.topic}</span>
-            </button>
-          ))}
-        </Card>
-      )}
     </div>
     );
   }
