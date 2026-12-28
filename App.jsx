@@ -13108,6 +13108,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   };
 
   const inFlightRef = React.useRef({});
+  const leftRef = React.useRef(0);  // counts lessons left unfinished, so late sections are dropped
   const reviewRef = React.useRef(null);
   const [reviewWait, setReviewWait] = useState(false);
   /* A lesson counts as reviewed when this session's background review has landed
@@ -13530,6 +13531,8 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
   const generateSection = (stageId, writeFallback) => {
     if (inFlightRef.current[stageId]) return inFlightRef.current[stageId];
     const run = (async () => {
+    const left = leftRef.current;
+    const merge = async (id, d) => { if (left === leftRef.current) await mergeSection(id, d); };
     const base = lessonRef.current;
     const bp = base && base.blueprint;
     if (!bp) throw new Error("no blueprint");
@@ -13541,7 +13544,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     const perf = base.perf || {};
     // No part finished: no closing reflection to write, so no AI call.
     if (stageId === "summary" && Object.keys(perf).length === 0) {
-      await mergeSection(stageId, {});
+      await merge(stageId, {});
       return {};
     }
     const done = (v) => (v ? "finished" : "not finished");
@@ -13601,7 +13604,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
           }
         } catch { /* keep the original if retry fails */ }
       }
-      await mergeSection(stageId, data);
+      await merge(stageId, data);
       return data;
     } catch (e) {
       // Never silent, and the stage is always named.
@@ -13619,7 +13622,7 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
         : stageId === "summary"
           ? { praise: "You worked on today's lesson.", summary: `Today you practised ${bp.context.charAt(0).toLowerCase() + bp.context.slice(1)}.`, strength: "", improvement: "Keep using today's phrases out loud.", connection: "Today's language belongs outside this app — use one line of it the next time you're in that situation.", tomorrowPreview: "We'll build on this again." }
           : null;
-      await mergeSection(stageId, fallback || { skipped: true });
+      await merge(stageId, fallback || { skipped: true });
       return fallback || { skipped: true };
     }
     })();
@@ -13922,6 +13925,18 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
     );
   }
 
+  // Leave a lesson that has only just opened and go back to the three choices.
+  const chooseAnother = async () => {
+    leftRef.current += 1;
+    inFlightRef.current = {};
+    setResuming(false);
+    setOpenChoice("");
+    setPhase("chooser");
+    lessonRef.current = null;
+    setLesson(null);
+    await saveKey("esl-task:" + todayStr(), null);
+  };
+
   // phase === "lesson"
   const stage = LESSON_STAGES[lesson.stage];
   const section = lesson.sections[stage.id];
@@ -13977,6 +13992,11 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
           .lesson-receding was correctly dimming its target, but its
           target incorrectly included the panel itself. */}
       <div ref={lessonBodyRef}>
+        {lesson.stage === 0 && (
+          <button type="button" className="back-btn" style={{ marginBottom: 8 }} onClick={chooseAnother}>
+            <ChevronLeft size={20} /> Choose another lesson
+          </button>
+        )}
         {/* §1.3 — when the stage renders an authored header (which
             carries its own eyebrow, title, purpose and dots), the outer
             title and dot row would duplicate it. */}
