@@ -4961,10 +4961,10 @@ const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frid
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const LESSON_PREP_LINES = {
-  'u1l1': "Today we start with how you say who you are — the first thing anyone asks.",
-  'u1l2': "Today we're on jobs — one small word decides whether it sounds right.",
-  'u2l1': "Today we're on how you talk about the people around you — the small words that show they're yours.",
-  'u2l2': "Today we're on how you say how many — brothers, sisters, kids, whoever's in your life.",
+  'u1l1': "Next in your course: your name and your country.",
+  'u1l2': "Next in your course: jobs.",
+  'u2l1': "Next in your course: family.",
+  'u2l2': "Next in your course: how many brothers, sisters and kids.",
 };
 const longDate = (d) => `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
 
