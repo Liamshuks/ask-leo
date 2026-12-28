@@ -5007,9 +5007,9 @@ function HomeGreeting({ name }) {
   }, []);
   return (
     <>
+      <p className="greet-date"><Calendar size={16} aria-hidden="true" className="greet-date-icon" />{longDate(now)} <span className="greet-clock">{clockTime(now)}</span></p>
       <p className="greet-time">{timeGreeting(now)}{name ? "," : "."}</p>
       {name && <p className="greet-name">{name}.</p>}
-      <p className="greet-date"><Calendar size={16} aria-hidden="true" className="greet-date-icon" />{longDate(now)} <span className="greet-clock">{clockTime(now)}</span></p>
     </>
   );
 }
@@ -5161,51 +5161,53 @@ function ContinueLessonBanner({ onOpen }) {
 }
 
 function HomeScreen({ profile, onOpen, animate, todayInfo, continuity, noticed, lessonPrepKey, gear }) {
-  const nextItem = DAILY_JOURNEY.find((item) => !item.isDone(todayInfo) && !(item.isGated && item.isGated(todayInfo)));
+  /* Today page (28 Dec 2026): the lesson is the main button, the diary and word
+     review sit side by side under it, and the page fits one phone screen. */
+  const items = ["task", "diary", "vocab"].map((key) => DAILY_JOURNEY.find((item) => item.key === key));
+  const nextItem = items.find((item) => !item.isDone(todayInfo) && !(item.isGated && item.isGated(todayInfo)));
   const prepLine = LESSON_PREP_LINES[lessonPrepKey];
   return (
     <div className="home-screen">
-      {/* Today header wash (8 Dec 2026): wordmark, gear, greeting and date on a
+      {/* Today header wash (8 Dec 2026): wordmark, gear, date and greeting on a
           soft themed panel. The wordmark keeps its fixed colours in every theme. */}
       <div className="home-wash">
         <div className="home-wash-top">
-          <WhiteboardLogo width={126} />
+          <WhiteboardLogo width={96} />
           {gear}
         </div>
         <div className="home-greet">
           <HomeGreeting name={profile.name} />
         </div>
-      </div>
-
-      <ContinueLessonBanner onOpen={onOpen} />
-
-      {/* Below the wash. Never a fallback line: each line is absent when there
-          is nothing specific to say. */}
-      <div className="home-below-wash">
+        {/* Never a fallback line: each line is absent when there is nothing
+            specific to say. */}
         {prepLine && <p className="home-prep-line">{prepLine}</p>}
         {continuity && <p className="greet-cont">{continuity}</p>}
       </div>
 
-      {/* Today card — active state (nextItem exists) */}
+      <ContinueLessonBanner onOpen={onOpen} />
+
       {nextItem && (
-        <div className="today-card">
-          {DAILY_JOURNEY.map((item) => {
-            const done = item.isDone(todayInfo);
-            const gated = item.isGated && item.isGated(todayInfo);
-            const Icon = item.icon;
-            return (
-              <button key={item.key} className={"tc-row" + (done ? " tc-row-done" : "") + (gated ? " tc-row-gated" : "")} disabled={gated}
-                onClick={() => onOpen(item.page)}
-                aria-label={done ? `${item.label} — done. Open again.` : item.label}>
-                <Icon size={20} className="tc-icon" />
-                <span className="tc-label">{item.label}</span>
-                {done && <span className="tc-done"><Check size={16} /> Done</span>}
-                {!done && gated && <span className="tc-gate">{item.gateLabel}</span>}
-              </button>
-            );
-          })}
-          <button className="primary-btn wide tc-cta" onClick={() => onOpen(nextItem.page)}>{nextItem.ctaLabel}</button>
-        </div>
+        <>
+          <button className={"primary-btn wide tc-cta" + (nextItem.key === "task" ? " tc-cta-lesson" : "")} onClick={() => onOpen(nextItem.page)}>{nextItem.ctaLabel}</button>
+          <div className="home-tiles">
+            {items.filter((item) => item !== nextItem).map((item) => {
+              const done = item.isDone(todayInfo);
+              const gated = item.isGated && item.isGated(todayInfo);
+              const Icon = item.icon;
+              return (
+                <button key={item.key} className={"tc-row" + (done ? " tc-row-done" : "") + (gated ? " tc-row-gated" : "")} disabled={gated}
+                  onClick={() => onOpen(item.page)}
+                  aria-label={done ? `${item.label} — done. Open again.` : item.label}>
+                  <Icon size={20} className="tc-icon" />
+                  <span className="tc-label">{item.label}
+                    {done && <span className="tc-done"><Check size={14} /> Done</span>}
+                    {!done && gated && <span className="tc-gate">{item.gateLabel}</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
 
       {/* Today card — all-done state (no nextItem) */}
@@ -16725,6 +16727,30 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
   font-family:'Inter',-apple-system,sans-serif; font-size:16px; font-weight:400; line-height:1.6;
   color:var(--text-primary); cursor:pointer;}
 .noticed-card:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+/* Today page, one screen (28 Dec 2026) */
+.home-screen .home-wash{padding:10px 16px 14px 20px; border-radius:0 0 24px 24px; margin-bottom:12px;}
+.home-screen .home-wash-top{margin-bottom:4px;}
+.home-screen .home-wash .greet-date{display:flex; width:fit-content; margin:0 0 8px; padding:3px 10px; font-size:13px;}
+.home-screen .greet-time,.home-screen .greet-name{display:inline; font-size:28px; font-weight:600; line-height:1.27; color:var(--text-primary);}
+.home-screen .greet-time{margin-right:.28em;}
+.home-screen .home-prep-line{color:var(--home-wash-text); line-height:1.45; margin:8px 0 0;}
+.home-screen .greet-cont{margin:8px 0 0; line-height:1.45; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+.home-screen .continue-banner{margin-top:0; margin-bottom:10px;}
+.home-screen:has(.continue-banner) .tc-cta-lesson{display:none;}
+.home-screen .tc-cta{margin-top:0; min-height:60px;}
+.home-tiles{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
+.home-tiles .tc-row{background:var(--bg-card); border:1px solid var(--divider); border-radius:14px; padding:8px 12px; min-height:56px; text-align:left;}
+.home-tiles .tc-label{font-size:15px; line-height:1.3;}
+.home-tiles .tc-done,.home-tiles .tc-gate{display:flex; font-size:13px;}
+.home-screen .today-card-done{padding:14px 16px;}
+.home-screen .noticed-card{margin-top:10px;}
+.home-screen:has(.continue-banner) .home-prep-line,.home-screen:has(.continue-banner) .greet-cont,.home-screen:has(.continue-banner) .noticed-card{display:none;}
+.home-screen .continue-banner{flex-direction:column; align-items:stretch;}
+.home-screen .noticed-card{padding:14px 16px; line-height:1.45;}
+@media (max-height:620px){
+.home-screen .greet-cont{-webkit-line-clamp:2;}
+.home-screen .noticed-card{display:none;}
+}
 .home-skyline{margin-top:var(--space-7); opacity:.45;}
 .home-skyline .sky-img{width:100%; max-width:none;}
 /* Whiteboard logo */
