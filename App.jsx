@@ -15601,7 +15601,6 @@ function ReviewPage({ profile, memory, leoMemory, words, heard, diaryPages, mark
     const parts = [];
     Object.keys(diaryPages || {}).sort().reverse().slice(0, 4).forEach((d) => {
       const p = diaryPages[d];
-      if (p && p.notes) parts.push(p.notes);
       if (p && p.skillsDetail) parts.push(p.skillsDetail);
     });
     return parts.join(" ").slice(0, 320);
