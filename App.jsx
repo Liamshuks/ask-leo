@@ -11755,7 +11755,7 @@ function buildTeacherContext({ profile, levelFrom, memoryStore, words, heard, di
   const daysSinceFirst = totalLessons ? Math.max(1, Math.floor((new Date(todayStr()).getTime() - new Date(firstDate).getTime()) / 86400000)) : 0;
   const scenariosDone = [...new Set((memoryStore.lessonLog || []).map((l) => l.scenario).filter(Boolean))];
   const tp = diaryPages[todayStr()];
-  const todayDiary = tp && (tp.notes || tp.skillsDetail || tp.homework) ? (tp.notes || tp.skillsDetail || tp.homework).slice(0, 200) : "";
+  const todayDiary = tp && (tp.skillsDetail || tp.homework) ? (tp.skillsDetail || tp.homework).slice(0, 200) : "";
 
   const lines = [
     `STUDENT PROFILE`,
