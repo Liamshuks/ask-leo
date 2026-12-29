@@ -2834,8 +2834,20 @@ function LeoReveal({ onDone }) {
   );
 }
 
+// Whole years since a yyyy-mm-dd date on the learner's own calendar, or null if it is not a believable date.
+function ageInYears(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const now = new Date();
+  let age = now.getFullYear() - y;
+  if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age -= 1;
+  return y < 1900 || age < 0 ? null : age;
+}
+
 function SignUpPage({ onBack, onLinkSent }) {
   const [email, setEmail] = useState("");
+  const [dob, setDob] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -2844,8 +2856,12 @@ function SignUpPage({ onBack, onLinkSent }) {
   const handleSend = async () => {
     setError("");
     if (!validateEmail(email)) { setError("Please enter a valid email address."); return; }
+    // Age check only: the date of birth is never saved or sent anywhere.
+    const age = ageInYears(dob);
+    if (age === null) { setError("Please enter your date of birth."); return; }
+    if (age < 18) { setError("Sorry, Ask Leo is only for people aged 18 and over at the moment."); return; }
     setBusy(true);
-    const err = await sendMagicLink(email);
+    const err = await sendMagicLink(email, true);
     setBusy(false);
     if (err) { setError("Something went wrong. Please try again."); console.error("[Auth] magic link failed", err); return; }
     onLinkSent(email);
@@ -2861,6 +2877,12 @@ function SignUpPage({ onBack, onLinkSent }) {
           <label className="input-label">Email</label>
           <input className="big-input" type="email" placeholder="your@email.com" value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }} />
+        </div>
+        <div style={{ textAlign: "left", marginTop: 12 }}>
+          <label className="input-label" htmlFor="signup-dob">Date of birth</label>
+          <input id="signup-dob" className="big-input" type="date" value={dob}
+            onChange={(e) => setDob(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }} />
         </div>
         {error && <p className="auth-error">{error}</p>}
@@ -2888,7 +2910,7 @@ function SignInPage({ onBack, onLinkSent }) {
     setBusy(true);
     const err = await sendMagicLink(email);
     setBusy(false);
-    if (err) { setError("Something went wrong. Please try again."); console.error("[Auth] magic link failed", err); return; }
+    if (err) { setError(/signups not allowed/i.test(err) ? "We couldn't find an account for that email. Go back and choose Create Account." : "Something went wrong. Please try again."); console.error("[Auth] magic link failed", err); return; }
     onLinkSent(email);
   };
 
@@ -4147,11 +4169,11 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // id through every one of its many call sites.
 let currentStudentId = null;
 
-async function sendMagicLink(email) {
+async function sendMagicLink(email, createAccount) {
   try {
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: { emailRedirectTo: (typeof window !== "undefined" ? window.location.origin : undefined) },
+      options: { emailRedirectTo: (typeof window !== "undefined" ? window.location.origin : undefined), shouldCreateUser: createAccount === true },
     });
     return error ? error.message : null;
   } catch (e) {
