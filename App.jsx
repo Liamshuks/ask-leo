@@ -9887,7 +9887,7 @@ function SortIntoGroupsExercise({ exercise, onDone }) {
 
   return (
     <div className="ex-item">
-      <ExerciseChrome index={pool.length} total={items.length} label="Sorted" />
+      <p className="muted small" aria-live="polite">Sorted {items.length - pool.length} of {items.length}</p>
       <p className="ex-instruction">{exercise.instruction || "Tap a word, then tap the right group."}</p>
       {/* Pool: words waiting to be sorted. */}
       <div className="sig-pool" data-leo-focus="">
@@ -17393,6 +17393,8 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .sig-word{font-size:17px; font-weight:500; color:var(--text-primary); background:var(--bg-card); border:1.5px solid var(--edge); border-radius:16px; padding:8px 14px; min-height:44px; cursor:pointer; font-family:inherit;}
 .sig-word-open{background:var(--accent); color:#fff; border-color:var(--accent);}
 .sig-picker{position:absolute; top:100%; left:0; z-index:10; display:flex; flex-direction:column; gap:4px; background:var(--bg-card); border:1.5px solid var(--accent); border-radius:16px; box-shadow:var(--lift); padding:6px; min-width:max-content; margin-top:4px;}
+.sig-pool-item:has(.sig-picker){flex-basis:100%;}
+.sig-pool-item .sig-picker{position:static; width:max-content; max-width:100%;}
 .sig-group-btn{font-size:16px; font-weight:600; color:var(--accent); background:none; border:none; cursor:pointer; padding:10px 12px; border-radius:12px; min-height:44px; text-align:left;}
 .sig-group-btn:hover{background:var(--accent-light);}
 .sig-buckets{display:flex; gap:var(--space-4); flex-wrap:wrap; margin-top:var(--space-4); padding-top:var(--space-4); border-top:1px solid var(--divider);}
