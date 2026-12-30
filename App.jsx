@@ -13870,8 +13870,11 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
 
     // ═══ SEQUENCER ADVANCEMENT (Phase 3, Part A) ═══
     // Update unit tracking fields and advance the sequencer.
+    const shelf = AUTHORED_LESSONS.find((l) => l.metadata && l.metadata.id === bp.id);
     !bp.requestedTopic && leoMemory.updateMemory && leoMemory.updateMemory((prev) => {
       const unitNum = prev.currentUnit || 1;
+      // A shelf lesson from another place in the course is practice, not progress.
+      if (shelf && shelf.metadata.unit != null && (shelf.metadata.unit !== unitNum || shelf.metadata.lessonInUnit !== (prev.lessonInUnit || 1))) return prev;
       // 1. Update canDosAddressed from blueprint
       const prevCanDos = (prev.unitCanDosAddressed && prev.unitCanDosAddressed[unitNum]) || [];
       const newCanDos = Array.isArray(bp.canDosAddressed) ? bp.canDosAddressed : [];
