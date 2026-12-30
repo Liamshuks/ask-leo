@@ -5915,6 +5915,15 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
           {homeworkDraft.length > 1500 && <p className="diary-help">Only the first 1,500 characters are used for feedback.</p>}
         </section>
 
+        {(leoMemory.store.lessonLog || []).some((l) => l.date === current) && (
+          <section className="diary-section" aria-labelledby="lbl-practised">
+            <h4 id="lbl-practised" className="diary-label">What we practised</h4>
+            {(leoMemory.store.lessonLog || []).filter((l) => l.date === current).map((l, i) => (
+              <p key={i} className="diary-help">{l.scenario}{l.skill ? ` (${l.skill})` : ""}</p>
+            ))}
+          </section>
+        )}
+
         {/* -------- My diary -------- */}
         <section className="diary-section" aria-labelledby="lbl-notes">
           <h4 id="lbl-notes" className="diary-label">📖 My diary</h4>
