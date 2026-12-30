@@ -2845,7 +2845,7 @@ function WelcomeLanding({ slide, setSlide, onSignUp, onSignIn }) {
     <div className="onboard">
       <div className="intro-page intro-left">
 <h2 className="intro-heading pop-in pop-d2">Learn English for your life in Australia.</h2>
-        <p className="intro-body pop-in pop-d3">Leo is an English teacher who adapts to you — your level, your goals, and what you find difficult.</p>
+        <p className="intro-body pop-in pop-d3">Leo is an English teacher who adapts to you: your level, your goals, and what you find difficult.</p>
         <button className="primary-btn wide pop-in pop-d7" onClick={() => setSlide(2)}>Next</button>
       </div>
     </div>
@@ -17905,8 +17905,8 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .intro-heading{font-family:'Inter',sans-serif; font-size:28px; font-weight:700; color:var(--accent); margin:14px 0 8px; line-height:1.25;}
 .intro-body{font-size:15.5px; color:var(--text-primary); opacity:.75; margin-bottom:18px; max-width:380px; line-height:1.55;}
 .intro-left{align-items:flex-start; text-align:left;}
-.intro-left .intro-heading{font-size:36px; line-height:1.14; letter-spacing:-.02em; margin:0 0 16px;}
-.intro-left .intro-heading::before{content:""; display:block; width:44px; height:5px; border-radius:3px; background:var(--accent); margin-bottom:28px;}
+.intro-left .intro-heading{font-size:30px; line-height:1.14; letter-spacing:-.02em; margin:0 0 16px;}
+.intro-left .intro-heading::before{content:""; display:block; width:44px; height:5px; border-radius:3px; background:var(--marker-orange); margin-bottom:28px;}
 .intro-left .intro-body{font-size:19px; line-height:1.55; max-width:none;}
 .intro-left .primary-btn.wide,.intro-left .ghost-btn.wide{min-height:56px; border-radius:16px; justify-content:center; font-size:16px;}
 .intro-left .ghost-btn.wide{border:1.5px solid var(--accent);}
