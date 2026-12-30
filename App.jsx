@@ -43,6 +43,85 @@ const LANGS = {
   fil: { native: "Filipino", english: "Tagalog", hello: "Kumusta" },
   th: { native: "ไทย", english: "Thai", hello: "สวัสดี" },
 };
+/* The twelve above are the big buttons; these sit in the "Another language" list. */
+const MAIN_LANG_CODES = Object.keys(LANGS);
+Object.assign(LANGS, {
+  "am": { native: "አማርኛ", english: "Amharic" },
+  "ar": { native: "العربية", english: "Arabic" },
+  "hy": { native: "Հայերեն", english: "Armenian" },
+  "az": { native: "Azərbaycanca", english: "Azerbaijani" },
+  "bn": { native: "বাংলা", english: "Bengali" },
+  "bs": { native: "Bosanski", english: "Bosnian" },
+  "bg": { native: "Български", english: "Bulgarian" },
+  "my": { native: "မြန်မာ", english: "Burmese" },
+  "yue": { native: "廣東話", english: "Cantonese" },
+  "hr": { native: "Hrvatski", english: "Croatian" },
+  "cs": { native: "Čeština", english: "Czech" },
+  "da": { native: "Dansk", english: "Danish" },
+  "prs": { native: "دری", english: "Dari" },
+  "din": { native: "Thuɔŋjäŋ", english: "Dinka" },
+  "nl": { native: "Nederlands", english: "Dutch" },
+  "dz": { native: "རྫོང་ཁ", english: "Dzongkha" },
+  "fi": { native: "Suomi", english: "Finnish" },
+  "ka": { native: "ქართული", english: "Georgian" },
+  "el": { native: "Ελληνικά", english: "Greek" },
+  "gu": { native: "ગુજરાતી", english: "Gujarati" },
+  "ha": { native: "Hausa", english: "Hausa" },
+  "haz": { native: "هزارگی", english: "Hazaragi" },
+  "he": { native: "עברית", english: "Hebrew" },
+  "hi": { native: "हिन्दी", english: "Hindi" },
+  "hmn": { native: "Hmoob", english: "Hmong" },
+  "hu": { native: "Magyar", english: "Hungarian" },
+  "id": { native: "Bahasa Indonesia", english: "Indonesian" },
+  "it": { native: "Italiano", english: "Italian" },
+  "kn": { native: "ಕನ್ನಡ", english: "Kannada" },
+  "kar": { native: "ကညီကျိာ်", english: "Karen" },
+  "kk": { native: "Қазақша", english: "Kazakh" },
+  "km": { native: "ខ្មែរ", english: "Khmer" },
+  "rw": { native: "Ikinyarwanda", english: "Kinyarwanda" },
+  "rn": { native: "Ikirundi", english: "Kirundi" },
+  "ku": { native: "Kurdî", english: "Kurdish" },
+  "ky": { native: "Кыргызча", english: "Kyrgyz" },
+  "lo": { native: "ລາວ", english: "Lao" },
+  "mk": { native: "Македонски", english: "Macedonian" },
+  "ms": { native: "Bahasa Melayu", english: "Malay" },
+  "ml": { native: "മലയാളം", english: "Malayalam" },
+  "mr": { native: "मराठी", english: "Marathi" },
+  "mn": { native: "Монгол", english: "Mongolian" },
+  "ne": { native: "नेपाली", english: "Nepali" },
+  "om": { native: "Afaan Oromoo", english: "Oromo" },
+  "ps": { native: "پښتو", english: "Pashto" },
+  "fa": { native: "فارسی", english: "Persian" },
+  "pl": { native: "Polski", english: "Polish" },
+  "pa": { native: "ਪੰਜਾਬੀ", english: "Punjabi" },
+  "ro": { native: "Română", english: "Romanian" },
+  "ru": { native: "Русский", english: "Russian" },
+  "sm": { native: "Gagana Samoa", english: "Samoan" },
+  "sr": { native: "Српски", english: "Serbian" },
+  "si": { native: "සිංහල", english: "Sinhala" },
+  "sk": { native: "Slovenčina", english: "Slovak" },
+  "so": { native: "Soomaali", english: "Somali" },
+  "sw": { native: "Kiswahili", english: "Swahili" },
+  "ta": { native: "தமிழ்", english: "Tamil" },
+  "te": { native: "తెలుగు", english: "Telugu" },
+  "tet": { native: "Tetun", english: "Tetum" },
+  "bo": { native: "བོད་སྐད", english: "Tibetan" },
+  "ti": { native: "ትግርኛ", english: "Tigrinya" },
+  "to": { native: "Lea faka-Tonga", english: "Tongan" },
+  "uk": { native: "Українська", english: "Ukrainian" },
+  "ur": { native: "اردو", english: "Urdu" },
+  "uz": { native: "Oʻzbekcha", english: "Uzbek" },
+  "vi": { native: "Tiếng Việt", english: "Vietnamese" }
+});
+const NO_L1 = "none";
+LANGS[NO_L1] = { native: "English", english: "not stated" };
+/* A typed language is stored as "x-Name" and added here when first seen. */
+function ensureLang(code) {
+  if (!code || LANGS[code]) return;
+  const name = code.startsWith("x-") ? code.slice(2) : code;
+  LANGS[code] = { native: name, english: name };
+}
+
 
 const LEVELS = [
   ["A1", "Beginner"], ["A2", "Elementary"], ["B1", "Intermediate"],
@@ -6110,7 +6189,7 @@ function VocabCardSheet({ card, lesson, onClose, onSave, isSaved, lang, variety 
             <>
               <p className="vocab-def">{data.definition}</p>
 
-              {lang && LANGS[lang] && !(glossNow && glossNow.status === "failed") && (
+              {lang && lang !== NO_L1 && LANGS[lang] && !(glossNow && glossNow.status === "failed") && (
                 <div className="vocab-gloss">
                   {glossNow && glossNow.status === "done" ? (
                     <>
@@ -14312,12 +14391,37 @@ const HELP_TEXT = [
 
 /* The translation stays closed until the student taps. It starts open under a
    reply that gives a help number, so nobody has to find it in a crisis. */
+function AnotherLanguage({ value, onPick }) {
+  const [typing, setTyping] = useState(false);
+  const [name, setName] = useState("");
+  const others = Object.keys(LANGS).filter((c) => !MAIN_LANG_CODES.includes(c) && c !== NO_L1 && !c.startsWith("x-"))
+    .sort((a, b) => LANGS[a].english.localeCompare(LANGS[b].english));
+  return (
+    <div style={{ marginTop: "var(--space-3)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+      <label className="text-supporting" htmlFor="other-lang">Another language</label>
+      <select id="other-lang" className="text-input" value={others.includes(value) ? value : ""}
+        onChange={(e) => { if (e.target.value === "type") setTyping(true); else if (e.target.value) onPick(e.target.value); }}>
+        <option value="">Choose from the list</option>
+        {others.map((c) => <option key={c} value={c}>{LANGS[c].english} · {LANGS[c].native}</option>)}
+        <option value="type">My language is not here</option>
+      </select>
+      {typing && (
+        <form style={{ display: "flex", gap: "var(--space-2)" }} onSubmit={(e) => { e.preventDefault(); const n = name.trim().replace(/[^\p{L}\p{M} ()'-]/gu, "").slice(0, 30); if (n) onPick("x-" + n); }}>
+          <input className="text-input" aria-label="Type your language" placeholder="Type your language" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
+          <button className="primary-btn" type="submit">Continue</button>
+        </form>
+      )}
+      <button type="button" className="ghost-btn" onClick={() => onPick(NO_L1)}>Continue in English only</button>
+    </div>
+  );
+}
+
 function ChatTranslation({ text, lang, language, startOpen }) {
   const [open, setOpen] = useState(startOpen);
   return (
     <div className="bubble-l1">
       <button type="button" className="link-btn bubble-l1-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>Automatic translation · {language}</button>
-      {open && <p className="bubble-l1-text" lang={lang}>{text}</p>}
+      {open && <p className="bubble-l1-text" dir="auto" lang={lang && lang.startsWith("x-") ? undefined : lang}>{text}</p>}
     </div>
   );
 }
@@ -15309,7 +15413,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
         {obDots}
         <p className="text-leo" style={{ marginBottom: "var(--space-4)" }}>What is your first language?</p>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-          {Object.entries(LANGS).map(([code, l]) => (
+          {MAIN_LANG_CODES.map((c) => [c, LANGS[c]]).map(([code, l]) => (
             <button key={code}
               className={"card" + (lang === code ? " leo-card" : "")}
               style={{ textAlign: "left", cursor: "pointer", padding: "14px 16px", border: lang === code ? undefined : "1px solid var(--text-tertiary)" }}
@@ -15318,6 +15422,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
               <span className="text-supporting" style={{ marginLeft: 8 }}>{l.english}</span>
             </button>
           ))}
+          <AnotherLanguage value={lang} onPick={(code) => { ensureLang(code); setLang(code); setTimeout(next, 300); }} />
         </div>
       </div>
     </div>
@@ -16056,6 +16161,8 @@ export default function App() {
         <button className="primary-btn" onClick={() => window.location.reload()}>Try again</button>
       </div></div>
     );
+
+  ensureLang(profile && profile.lang);
 
   if (profile === undefined || placementDone === undefined)
     return <div className="app"><style>{CSS}</style><div className="onboard"><LeoLoader label="Getting things ready…" /></div></div>;
