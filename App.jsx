@@ -4286,6 +4286,7 @@ async function keepUnsynced(remote) {
   ]);
   if ((store.lessonsCompleted || 0) >= ((remote.memoryStore || {}).lessonsCompleted || 0)) remote.memoryStore = store;
   if (profile) remote.profile = profile;
+  remote.heard = await loadKey("esl-heard", []);
   const have = new Set(words.map((w) => w.word.toLowerCase()));
   remote.words = [...words, ...(remote.words || []).filter((w) => !have.has(w.word.toLowerCase()))].slice(0, WORD_BANK_CAP);
   remote.diaryPages = { ...(remote.diaryPages || {}), ...pages };
@@ -4309,7 +4310,8 @@ async function pushStudentMemory(studentId) {
       loadKey("esl-diary-pages", {}),
       loadKey("esl-activity", []),
     ]);
-    const blob = { memoryStore, profile, words, diaryPages, activity };
+    const heard = await loadKey("esl-heard", []);
+    const blob = { memoryStore, profile, words, diaryPages, activity, heard };
     const { error } = await supabase
       .from("student_memory")
       .upsert({ student_id: studentId, memory_json: blob, updated_at: new Date().toISOString() }, { onConflict: "student_id" });
@@ -14719,7 +14721,7 @@ function HeardPage({ profile, heard, setHeard, markActivity, onAskLeo, leoMemory
     if (!input.trim()) return;
     const item = { id: Date.now(), phrase: input.trim(), date: todayStr(), info: null };
     const next = [item, ...heard].slice(0, HEARD_CAP); // bound growth — see HEARD_CAP
-    setHeard(next); await saveKey("esl-heard", next); await markActivity();
+    setHeard(next); await saveKey("esl-heard", next); if (currentStudentId) scheduleMemoryPush(currentStudentId); await markActivity();
     leoMemory.touchWord(item.phrase); // H3: enters Leo's vocabulary memory at "new" mastery
     setInput("");
     explain(item, next);
@@ -14735,14 +14737,14 @@ function HeardPage({ profile, heard, setHeard, markActivity, onAskLeo, leoMemory
       const info = parseJSON(raw);
       const base = list || heard;
       const nx = base.map((h) => (h.id === item.id ? { ...h, info } : h));
-      setHeard(nx); await saveKey("esl-heard", nx);
+      setHeard(nx); await saveKey("esl-heard", nx); if (currentStudentId) scheduleMemoryPush(currentStudentId);
     } catch { alert("I'm having trouble with that one — tap it to try again."); }
     setBusyId(null);
   };
 
   const remove = async (id) => {
     const next = heard.filter((h) => h.id !== id);
-    setHeard(next); await saveKey("esl-heard", next);
+    setHeard(next); await saveKey("esl-heard", next); if (currentStudentId) scheduleMemoryPush(currentStudentId);
   };
 
   return (
@@ -16094,6 +16096,7 @@ export default function App() {
         if (remoteMemory.words !== undefined) { setWords(remoteMemory.words); saveKey("esl-words", remoteMemory.words); }
         if (remoteMemory.diaryPages !== undefined) { setDiaryPages(remoteMemory.diaryPages); saveKey("esl-diary-pages", remoteMemory.diaryPages); }
         if (remoteMemory.activity !== undefined) { setActivity(remoteMemory.activity); saveKey("esl-activity", remoteMemory.activity); }
+        if (remoteMemory.heard !== undefined) { setHeard(remoteMemory.heard); saveKey("esl-heard", remoteMemory.heard); }
         if ((await loadKey("esl-unsynced", null)) === studentId) scheduleMemoryPush(studentId);
       }
     } else if (isDifferentStudent || !cachedId) {
