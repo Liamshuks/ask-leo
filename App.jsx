@@ -4196,6 +4196,23 @@ async function fetchStudentMemory(studentId) {
   }
 }
 
+// Folds this device's unsent changes into the row just fetched (edits it in
+// place). Words, diary pages and activity are only ever added to, so combining
+// them loses nothing. Position and history: whichever has more lessons.
+async function keepUnsynced(remote) {
+  if (!("memoryStore" in remote)) return;
+  const [store, profile, words, pages, activity] = await Promise.all([
+    loadMemoryStore(), loadKey("esl-profile", null), loadKey("esl-words", []),
+    loadKey("esl-diary-pages", {}), loadKey("esl-activity", []),
+  ]);
+  if ((store.lessonsCompleted || 0) >= ((remote.memoryStore || {}).lessonsCompleted || 0)) remote.memoryStore = store;
+  if (profile) remote.profile = profile;
+  const have = new Set(words.map((w) => w.word.toLowerCase()));
+  remote.words = [...words, ...(remote.words || []).filter((w) => !have.has(w.word.toLowerCase()))].slice(0, WORD_BANK_CAP);
+  remote.diaryPages = { ...(remote.diaryPages || {}), ...pages };
+  remote.activity = [...new Set([...(remote.activity || []), ...activity])].sort().slice(-90);
+}
+
 // Reads all five synced pieces fresh from localStorage at push time, rather
 // than taking a snapshot when scheduled. If a profile write and a word-save
 // both happen inside the same debounce window, a snapshot would only carry
@@ -4204,6 +4221,7 @@ async function fetchStudentMemory(studentId) {
 // separate calls triggered it.
 async function pushStudentMemory(studentId) {
   if (!studentId) return;
+  const seq = _memoryPushSeq;
   try {
     const [memoryStore, profile, words, diaryPages, activity] = await Promise.all([
       loadMemoryStore(),
@@ -4217,6 +4235,7 @@ async function pushStudentMemory(studentId) {
       .from("student_memory")
       .upsert({ student_id: studentId, memory_json: blob, updated_at: new Date().toISOString() }, { onConflict: "student_id" });
     if (error) console.error("[Supabase] pushStudentMemory failed", error);
+    else if (seq === _memoryPushSeq) await saveKey("esl-unsynced", null);
   } catch (e) {
     console.error("[Supabase] pushStudentMemory threw", e);
   }
@@ -4228,8 +4247,11 @@ async function pushStudentMemory(studentId) {
 // that a closed tab rarely loses anything — most updates are followed by
 // more app activity, not an immediate close.
 let _memoryPushTimer = null;
+let _memoryPushSeq = 0;
 function scheduleMemoryPush(studentId) {
   if (!studentId) return;
+  _memoryPushSeq += 1;
+  saveKey("esl-unsynced", studentId);
   clearTimeout(_memoryPushTimer);
   _memoryPushTimer = setTimeout(() => pushStudentMemory(studentId), 2000);
 }
@@ -15953,6 +15975,7 @@ export default function App() {
         if (remoteMemory.words !== undefined) { setWords(remoteMemory.words); saveKey("esl-words", remoteMemory.words); }
         if (remoteMemory.diaryPages !== undefined) { setDiaryPages(remoteMemory.diaryPages); saveKey("esl-diary-pages", remoteMemory.diaryPages); }
         if (remoteMemory.activity !== undefined) { setActivity(remoteMemory.activity); saveKey("esl-activity", remoteMemory.activity); }
+        if ((await loadKey("esl-unsynced", null)) === studentId) scheduleMemoryPush(studentId);
       }
     } else if (isDifferentStudent || !cachedId) {
       // No memory row exists yet AND this wasn't already the locally-active
