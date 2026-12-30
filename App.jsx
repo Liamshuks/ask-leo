@@ -15810,17 +15810,18 @@ function ReviewPage({ profile, memory, leoMemory, words, heard, diaryPages, mark
       </div>
     );
 
-  if (!questions.length) return (<div><SectionTitle>Word review</SectionTitle><Card><p className="text-leo leo-accent">I'm having trouble with that one — come back in a moment and we'll try again.</p></Card></div>);
-
   if (finished)
     return (
       <div>
         <SectionTitle>Word review</SectionTitle>
-        <Card className="center"> <h3>You scored {correct}/{questions.length}!</h3>
+        <Card className="center"> <h3>That's your review for today</h3>
+          {questions.length > 0 && <p>Words you worked with: {questions.map((x) => x.word).filter(Boolean).join(", ")}</p>}
           <p className="muted">Leo says: revisiting your own words is one of the best ways to remember them. See you tomorrow!</p>
         </Card>
       </div>
     );
+
+  if (!questions.length) return (<div><SectionTitle>Word review</SectionTitle><Card><p className="text-leo leo-accent">I'm having trouble with that one — come back in a moment and we'll try again.</p></Card></div>);
 
   const q = questions[idx];
   return (
@@ -15838,9 +15839,9 @@ function ReviewPage({ profile, memory, leoMemory, words, heard, diaryPages, mark
         </div>
         {chosen && (
           <div className="feedback">
-            <p className={chosen === q.answer ? "ok" : "bad"}>{chosen === q.answer ? <><Check size={15} /> Correct!</> : <><X size={15} /> The answer is “{q.answer}”.</>}</p>
+            <p className={chosen === q.answer ? "ok" : ""}>{chosen === q.answer ? "Yes, that's the word." : <>The word here is “{q.answer}”.</>}</p>
             {q.note && <p className="small tip">💡 {q.note}</p>}
-            <button className="primary-btn" style={{ marginTop: 8 }} onClick={next}>{idx + 1 < questions.length ? "Next word" : "Finish review 🎉"}</button>
+            <button className="primary-btn" style={{ marginTop: 8 }} onClick={next}>{idx + 1 < questions.length ? "Next word" : "Finish review"}</button>
           </div>
         )}
       </Card>
