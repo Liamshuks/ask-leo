@@ -5340,6 +5340,11 @@ function HomeScreen({ profile, onOpen, animate, todayInfo, continuity, noticed, 
         </div>
       )}
 
+      <div className="home-tiles">
+        <button className="tc-row" onClick={() => onOpen("heard")}><Mic size={20} className="tc-icon" /><span className="tc-label">Heard today</span></button>
+        <button className="tc-row" onClick={() => onOpen("dictionary")}><Book size={20} className="tc-icon" /><span className="tc-label">Dictionary</span></button>
+      </div>
+
       {noticed && (
         <button className="noticed-card" onClick={() => onOpen("progress")} aria-label="View your progress">{noticed}</button>
       )}
