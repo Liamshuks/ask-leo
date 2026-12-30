@@ -5371,6 +5371,7 @@ function ProgressPage({ stats, noticed, lessonLog, onGoToPlacement }) {
   const isNewStudent = !noticed && (!lessonLog || lessonLog.length === 0);
   const recentLessons = (lessonLog || []).slice(0, 10);
   const olderCount = Math.max(0, (lessonLog || []).length - 10);
+  const [openRow, setOpenRow] = useState(null);
 
   return (
     <div className="progress-page">
@@ -5399,10 +5400,20 @@ function ProgressPage({ stats, noticed, lessonLog, onGoToPlacement }) {
       {recentLessons.length > 0 && (
         <div className="prog-timeline">
           {recentLessons.map((lesson, i) => (
-            <div key={i} className="prog-tl-row">
-              <span className="prog-tl-date">{formatShortDate(lesson.date)}</span>
-              <span className="prog-tl-sep" aria-hidden="true">·</span>
-              <span className="prog-tl-title">{lesson.scenario || "Lesson"}</span>
+            <div key={i}>
+              <button type="button" className="prog-tl-row prog-tl-btn" aria-expanded={openRow === i} onClick={() => setOpenRow(openRow === i ? null : i)}>
+                <span className="prog-tl-date">{formatShortDate(lesson.date)}</span>
+                <span className="prog-tl-sep" aria-hidden="true">·</span>
+                <span className="prog-tl-title">{lesson.scenario || "Lesson"}</span>
+                <span aria-hidden="true">{openRow === i ? "–" : "+"}</span>
+              </button>
+              {openRow === i && (
+                <div className="prog-tl-detail">
+                  {lesson.skill && <p><strong>Practised:</strong> {lesson.skill}</p>}
+                  {lesson.word && <p><strong>A word from it:</strong> {lesson.word}</p>}
+                  {lesson.mission && <p><strong>To try:</strong> {lesson.mission}</p>}
+                </div>
+              )}
             </div>
           ))}
           {olderCount > 0 && (
@@ -17914,6 +17925,9 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .intro-heading{font-family:'Inter',sans-serif; font-size:28px; font-weight:700; color:var(--accent); margin:14px 0 8px; line-height:1.25;}
 .intro-body{font-size:15.5px; color:var(--text-primary); opacity:.75; margin-bottom:18px; max-width:380px; line-height:1.55;}
 .intro-left{align-items:flex-start; text-align:left;}
+.prog-tl-btn{width:100%; background:none; border:0; font:inherit; text-align:left; cursor:pointer; min-height:44px; align-items:center;}
+.prog-tl-btn .prog-tl-title{flex:1;}
+.prog-tl-detail{padding:0 0 10px 12px; font-size:14px;}
 .shelf-level{font-size:14px; color:var(--text-secondary); margin:16px 0 0;}
 .shelf-lesson{background:var(--accent-light);}
 .intro-left .intro-heading{font-size:30px; line-height:1.14; letter-spacing:-.02em; margin:0 0 16px;}
