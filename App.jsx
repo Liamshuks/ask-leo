@@ -4188,11 +4188,11 @@ async function fetchStudentMemory(studentId) {
       .select("memory_json")
       .eq("student_id", studentId)
       .maybeSingle();
-    if (error) { console.error("[Supabase] fetchStudentMemory failed", error); return null; }
+    if (error) { console.error("[Supabase] fetchStudentMemory failed", error); return undefined; }
     return data ? data.memory_json : null;
   } catch (e) {
     console.error("[Supabase] fetchStudentMemory threw", e);
-    return null;
+    return undefined;
   }
 }
 
@@ -15760,6 +15760,7 @@ export default function App() {
   // changes, so Back must find the step the student actually left from.
   const [landingSlide, setLandingSlide] = useState(0);
   const [showLeoReveal, setShowLeoReveal] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   // §4.2 — the logo draw IS the loading state. There is no separate boot
   // screen: showing a generic loader and then the brand spends the student's
   // first 1400ms on a pulsing bar and splits one wait across two images.
@@ -15913,6 +15914,17 @@ export default function App() {
     // overwritten with null — only a field that's PRESENT (even if its
     // value is null, e.g. no profile yet) is applied.
     const remoteMemory = await fetchStudentMemory(studentId);
+    if (remoteMemory === undefined && !(await loadKey("esl-profile", null))) {
+      // Could not load, and nothing on this device: not the same as a new student.
+      setLoadFailed(true);
+      setAuthUser(session.user);
+      return;
+    }
+    setLoadFailed(false);
+    // This device holds changes the server never received: keep them.
+    if (remoteMemory && (await loadKey("esl-unsynced", null)) === studentId) {
+      await keepUnsynced(remoteMemory);
+    }
     if (remoteMemory) {
       const isWrapped = typeof remoteMemory === "object" && "memoryStore" in remoteMemory;
       const remoteStore = isWrapped ? remoteMemory.memoryStore : remoteMemory;
@@ -16011,6 +16023,15 @@ export default function App() {
               {authView === "signin" && <SignInPage onBack={() => setAuthView("landing")} onLinkSent={(email) => setMagicLinkEmail(email)} />}
             </>}
       </div>
+    );
+
+  if (loadFailed)
+    return (
+      <div className="app"><style>{CSS}</style><div className="onboard">
+        <p>I couldn't load your lessons just now.</p>
+        <p>Check your internet, then try again.</p>
+        <button className="primary-btn" onClick={() => window.location.reload()}>Try again</button>
+      </div></div>
     );
 
   if (profile === undefined || placementDone === undefined)
