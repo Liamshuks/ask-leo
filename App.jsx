@@ -14644,7 +14644,7 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
         <Card>
           <h3 className="dict-word">{thes.word}</h3>
           {thes.synonyms?.length > 0 && <div className="thes-block"><span className="thes-label">Similar words</span><div className="tag-row">{thes.synonyms.map((s) => <button key={s} className="chip" onClick={() => search(s)}>{s}</button>)}</div></div>}
-          {thes.antonyms?.length > 0 && <div className="thes-block"><span className="thes-label">Opposite words</span><div className="tag-row">{thes.antonyms.map((s) => <span key={s} className="chip chip-plain">{s}</span>)}</div></div>}
+          {thes.antonyms?.length > 0 && <div className="thes-block"><span className="thes-label">Opposite words</span><div className="tag-row">{thes.antonyms.map((s) => <button key={s} className="chip" onClick={() => search(s)}>{s}</button>)}</div></div>}
           {thes.phrases?.length > 0 && <div className="thes-block"><span className="thes-label">Common phrases</span><ul className="help-list">{thes.phrases.map((p, i) => <li key={i}>{p}</li>)}</ul></div>}
           {thes.examples?.length > 0 && <div className="thes-block"><span className="thes-label">Examples</span>{thes.examples.map((e, i) => <p key={i} className="muted small">“{e}”</p>)}</div>}
         </Card>
