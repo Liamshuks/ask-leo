@@ -14045,13 +14045,22 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
             <span className="muted small" style={{ display: "block", marginTop: 2 }}>Lessons Leo has ready for you.</span>
           </button>
         )}
-        {openChoice === "shelf" && availableAuthored.map((al) => (
-          <button key={al.metadata.id} className="ghost-btn wide lesson-pick" style={{ marginTop: 8, textAlign: "left" }}
-            onClick={() => startAuthored(al)}>
-            {al.metadata.title}
-            <span className="muted small" style={{ display: "block", marginTop: 2 }}>{al.metadata.cefr} · {al.metadata.topic}</span>
-          </button>
-        ))}
+        {openChoice === "shelf" && ["A1", "A2", "B1", "B2", "C1"].map((lv) => {
+          const list = availableAuthored.filter((al) => al.metadata.cefr === lv);
+          if (!list.length) return null;
+          return (
+            <section key={lv} aria-label={lv + " lessons"}>
+              <h3 className="shelf-level">{lv}</h3>
+              {list.map((al) => (
+                <button key={al.metadata.id} className="ghost-btn wide lesson-pick shelf-lesson" style={{ marginTop: 8, textAlign: "left" }}
+                  onClick={() => startAuthored(al)}>
+                  {al.metadata.title}
+                  <span className="muted small" style={{ display: "block", marginTop: 2 }}>{al.metadata.topic}</span>
+                </button>
+              ))}
+            </section>
+          );
+        })}
       </Card>
     </div>
     );
@@ -17905,6 +17914,8 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .intro-heading{font-family:'Inter',sans-serif; font-size:28px; font-weight:700; color:var(--accent); margin:14px 0 8px; line-height:1.25;}
 .intro-body{font-size:15.5px; color:var(--text-primary); opacity:.75; margin-bottom:18px; max-width:380px; line-height:1.55;}
 .intro-left{align-items:flex-start; text-align:left;}
+.shelf-level{font-size:14px; color:var(--text-secondary); margin:16px 0 0;}
+.shelf-lesson{background:var(--accent-light);}
 .intro-left .intro-heading{font-size:30px; line-height:1.14; letter-spacing:-.02em; margin:0 0 16px;}
 .intro-left .intro-heading::before{content:""; display:block; width:44px; height:5px; border-radius:3px; background:var(--marker-orange); margin-bottom:28px;}
 .intro-left .intro-body{font-size:19px; line-height:1.55; max-width:none;}
