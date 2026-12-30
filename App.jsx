@@ -1597,7 +1597,7 @@ const AUTHORED_LESSONS = [
 
     context: "Meeting a new workmate on your first day, talking about jobs",
     communicativeObjective: "Say what you do \u2014 your job \u2014 using 'a' and 'an': I'm a student. She's an engineer.",
-    explanation: "Welcome back! Last time you said your name, your country and how you feel.\nToday \u2014 your JOB. What you do.",
+    explanation: "Before this: your name, your country and how you feel.\nToday \u2014 your JOB. What you do.",
     mainSkill: "reading",
     mission: "This week, tell one person in English what you do.",
     learningOutcome: "You can say your job using 'a' and 'an', choosing correctly by the sound of the job word.",
@@ -1614,7 +1614,7 @@ const AUTHORED_LESSONS = [
     },
 
     stageHeaders: {
-      intro:   { eyebrow: "WELCOME",       title: "Welcome back",         purpose: "Last time: your name, country, feeling. Today: your job." },
+      intro:   { eyebrow: "WELCOME",       title: "Your job",             purpose: "Before: name, country, feeling. Today: your job." },
       warmup:  { eyebrow: "WARM-UP",       title: "What do you do?",      purpose: "A job, a guess, and your own answer." },
       vocab:   { eyebrow: "VOCABULARY",    title: "Seven jobs",           purpose: "Words for study, care work, and casual jobs." },
       pron:    { eyebrow: "PRONUNCIATION", title: "The loud part",        purpose: "Job words have their own rhythm. Find the loud part." },
@@ -1923,7 +1923,7 @@ const AUTHORED_LESSONS = [
 
     context: "Showing Leo a photo of your family",
     communicativeObjective: "Introduce the people in your life \u2014 say who someone is to you (my mum, my brother) and tell someone their name and job (Her name is Rosa. She's a nurse).",
-    explanation: "Welcome back! You can introduce yourself now \u2014 your name, country, job.\nToday \u2014 your PEOPLE. Your family.",
+    explanation: "Before this: your name, country and job.\nToday \u2014 your PEOPLE. Your family.",
     mainSkill: "reading",
     mission: "This week, tell one person in English about someone in your family.",
     learningOutcome: "You can introduce a family member using my/your/his/her, matching his/her to the owner's gender.",
@@ -1940,7 +1940,7 @@ const AUTHORED_LESSONS = [
     },
 
     stageHeaders: {
-      intro:   { eyebrow: "WELCOME",       title: "Welcome back",           purpose: "Last time: name, country, job. Today: your family." },
+      intro:   { eyebrow: "WELCOME",       title: "Your family",            purpose: "Before: name, country, job. Today: your family." },
       warmup:  { eyebrow: "WARM-UP",       title: "Who is this?",           purpose: "A family, a guess, and your own family." },
       vocab:   { eyebrow: "VOCABULARY",    title: "Seven family words",     purpose: "Mum, dad, and the people closest to you." },
       pron:    { eyebrow: "PRONUNCIATION", title: "This, they, brother",    purpose: "One tricky sound, three family words." },
@@ -2240,7 +2240,7 @@ const AUTHORED_LESSONS = [
 
     context: "A new friend asks about your family",
     communicativeObjective: "Say who is in your family and how many \u2014 tell someone what you've got (I've got a brother and two sisters) and understand them when they tell you theirs.",
-    explanation: "Welcome back! Last time \u2014 your family, with my, his and her.\nToday \u2014 how MANY. I've got a brother. You?",
+    explanation: "Before this: your family, with my, his and her.\nToday \u2014 how MANY. I've got a brother. You?",
     mainSkill: "reading",
     mission: "This week, tell one person in English how many brothers or sisters you've got.",
     learningOutcome: "You can say how many family members you have using have got / has got, with correct plurals.",
@@ -2257,7 +2257,7 @@ const AUTHORED_LESSONS = [
     },
 
     stageHeaders: {
-      intro:   { eyebrow: "WELCOME",       title: "Welcome back",          purpose: "Last time: your family, with my/his/her. Today: how many." },
+      intro:   { eyebrow: "WELCOME",       title: "Your family: how many", purpose: "Before: your family, with my/his/her. Today: how many." },
       warmup:  { eyebrow: "WARM-UP",       title: "How many?",             purpose: "Count a family, then count your own." },
       vocab:   { eyebrow: "VOCABULARY",    title: "Five more family words", purpose: "Husband, wife, partner, and grandparents." },
       pron:    { eyebrow: "PRONUNCIATION", title: "I've got, she's got",   purpose: "Two short forms, said fast and light." },
