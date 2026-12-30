@@ -5622,21 +5622,6 @@ function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
           Settings saves on direct tap, not onboarding's select-then-confirm
           flow — a returning student editing a live preference, not making
           a first-time decision. */}
-      <div className="settings-card">
-        <label className="settings-label">Lesson reminders</label>
-        <hr className="settings-divider" />
-        {reminderTime === null && (
-          <p className="settings-supporting" style={{ marginTop: 0, marginBottom: "var(--space-2)" }}>When would you like your reminder?</p>
-        )}
-        <div className="settings-chips">
-          {REMINDER_TIMES.map(([value, label]) => (
-            <button key={value} type="button"
-              className={"chip" + (reminderTime === value ? " chip-on" : "")}
-              onClick={() => saveProfile({ reminderTime: value })}>{label}</button>
-          ))}
-        </div>
-      </div>
-
       {/* NOTIFICATION DELIVERY — NOT YET IMPLEMENTED: requires service
           worker, push subscription, and backend scheduler. This card only
           stores the student's stated preference; nothing here requests
@@ -15275,7 +15260,7 @@ const SPOKEN_VARIETY = { zh: CHINESE_SPOKEN, "zh-Hant": CHINESE_SPOKEN }; // one
 // the substrate pronunciation teaching needs.
 const SPOKEN_VARIETY_LABEL = "Which of these do you speak at home?";
 
-const OB_STEPS = ["language", "welcome", "about-you", "interests", "notifications", "level"];
+const OB_STEPS = ["language", "welcome", "about-you", "interests", "level"];
 
 // Interests screen v5 (§3, §4.1). Four clusters of six, unlabelled — the
 // grouping is felt via spacing (--space-5 between, --space-2 within), never
