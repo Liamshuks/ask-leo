@@ -14528,7 +14528,7 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
 
       <div className="search-row">
         <input className="text-input" placeholder={tab === "dictionary" ? "e.g. achievement" : "e.g. happy"} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} />
-        <button className="primary-btn" onClick={search} disabled={loading}><Search size={16} /></button>
+        <button className="primary-btn" onClick={() => search()} disabled={loading}><Search size={16} /></button>
       </div>
       {loading && <Spinner label="Looking it up…" />}
       {error && <p className="bad">{error}</p>}
