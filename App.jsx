@@ -4227,7 +4227,7 @@ function SettingsPage({ profile, onProfileChange, onSignOut, onStartOver }) {
         <div className="settings-chips">
           {INTEREST_LABELS.map((item) => (
             <button key={item} type="button"
-              className={"chip" + ((p.interests || []).includes(item) ? " chip-on" : "")}
+              className={"chip chip-pick" + ((p.interests || []).includes(item) ? " chip-on" : "")}
               onClick={() => toggleSettingsInterest(item)}>{item}</button>
           ))}
         </div>
@@ -14097,7 +14097,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
             <label className="input-label" style={{ marginTop: "var(--space-3)" }}>{SPOKEN_VARIETY_LABEL}</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
               {spokenOpts.map(([k, lbl]) => (
-                <button key={k} className={"chip" + (spokenVariety === k ? " chip-on" : "")}
+                <button key={k} className={"chip chip-pick" + (spokenVariety === k ? " chip-on" : "")}
                   onClick={() => setSpokenVariety(spokenVariety === k ? null : k)}>{lbl}</button>
               ))}
             </div>
@@ -14112,7 +14112,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
         <label className="input-label">How long have you been in Australia?</label>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", marginBottom: "var(--space-3)" }}>
           {Q_SETTLEMENT.map((o) => (
-            <button key={o} className={"chip" + (settlement === o ? " chip-on" : "")}
+            <button key={o} className={"chip chip-pick" + (settlement === o ? " chip-on" : "")}
               onClick={() => setSettlement(settlement === o ? null : o)}>{o}</button>
           ))}
         </div>
@@ -14120,7 +14120,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
         <label className="input-label">What do you want English for?</label>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", marginBottom: "var(--space-3)" }}>
           {Q_GOALS.map((o) => (
-            <button key={o} className={"chip" + (goals.includes(o) ? " chip-on" : "")}
+            <button key={o} className={"chip chip-pick" + (goals.includes(o) ? " chip-on" : "")}
               onClick={() => toggleFrom(setGoals, o)}>{o}</button>
           ))}
         </div>
@@ -14128,7 +14128,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
         <label className="input-label">What's hardest for you right now?</label>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", marginBottom: "var(--space-3)" }}>
           {Q_HARDEST.map((o) => (
-            <button key={o} className={"chip" + (hardest.includes(o) ? " chip-on" : "")}
+            <button key={o} className={"chip chip-pick" + (hardest.includes(o) ? " chip-on" : "")}
               onClick={() => toggleFrom(setHardest, o)}>{o}</button>
           ))}
         </div>
@@ -14136,7 +14136,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
         <label className="input-label">Are you working or studying at the moment?</label>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
           {Q_OCCUPATION.map((o) => (
-            <button key={o} className={"chip" + (occupation === o ? " chip-on" : "")}
+            <button key={o} className={"chip chip-pick" + (occupation === o ? " chip-on" : "")}
               onClick={() => setOccupation(occupation === o ? null : o)}>{o}</button>
           ))}
         </div>
@@ -14234,7 +14234,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", marginTop: "var(--space-4)" }}>
           {REMINDER_TIMES.map(([value, label]) => (
             <button key={value} type="button"
-              className={"chip" + (reminderTime === value ? " chip-on" : "")}
+              className={"chip chip-pick" + (reminderTime === value ? " chip-on" : "")}
               onClick={() => setReminderTime(value)}>{label}</button>
           ))}
         </div>
@@ -16489,6 +16489,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 /* ---- The drawn circle: what the learner has chosen (owner ruling, 31 Dec 2026) ---- */
 @property --sweep{syntax:'<angle>'; inherits:false; initial-value:360deg;}
 .chip.chip-on,.skill-chip.skill-on{position:relative; background:transparent; border-color:transparent; color:var(--text-primary); font-weight:700;}
+.chip.chip-pick,.skill-chip{border-color:transparent; background:transparent;}
 .level-on .level-code{position:relative; background:var(--accent-light); color:var(--accent);}
 .skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{content:""; position:absolute; inset:-3px -4px; pointer-events:none; background:var(--accent);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); -webkit-mask-composite:source-in; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); mask-composite:intersect;
