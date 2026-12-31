@@ -13547,6 +13547,16 @@ function startRandomCircles() {
     if (!el.matches(chosen)) { if (el.hasAttribute("data-ring")) el.removeAttribute("data-ring"); }
     else if (!el.hasAttribute("data-ring")) el.setAttribute("data-ring", next());
   };
+  // Title lines: one of three lengths, never the same twice running for a title.
+  const lengths = new Map();
+  const measure = (el) => {
+    const before = lengths.get(el.textContent);
+    const options = [1, 2, 3].filter((n) => n !== before);
+    const pick = options[Math.floor(Math.random() * options.length)];
+    lengths.set(el.textContent, pick);
+    el.setAttribute("data-len", String(pick));
+  };
+  const titles = ".mk:not(.today-badge)";
   new MutationObserver((changes) => {
     changes.forEach((c) => {
       if (c.type === "attributes") { mark(c.target); return; }
@@ -13554,6 +13564,8 @@ function startRandomCircles() {
         if (n.nodeType !== 1) return;
         if (n.matches(chosen)) mark(n);
         n.querySelectorAll(chosen).forEach(mark);
+        if (n.matches(titles)) measure(n);
+        n.querySelectorAll(titles).forEach(measure);
       });
     });
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
@@ -16224,10 +16236,12 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .main{max-width:760px; margin:0 auto; padding:10px 18px 60px;}
 .section-title{margin:8px 0 14px;}
 /* ---- The marker line: drawn once under page headings (owner ruling, 31 Dec 2026) ---- */
-.mk{--mk-h:8px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 101 14' preserveAspectRatio='none'%3E%3Cpath transform='translate(0 1) rotate(-1.5 50 6)' d='M3 5C25 2.4 60 3.6 96 1.8C99 1.7 100 4.5 99 7C98.2 9.5 96 10.6 92 10.7C62 11.3 30 10 6 11C2 11.2 .5 8 1.5 5.8C2 5 2.5 5.2 3 5Z' fill='%23A8600D'/%3E%3C/svg%3E") no-repeat left bottom; background-size:100% var(--mk-h); padding-bottom:10px;
+.mk{--mk-h:8px; --mk-w:55%; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 101 14' preserveAspectRatio='none'%3E%3Cpath transform='translate(0 1) rotate(-1.5 50 6)' d='M3 5C25 2.4 60 3.6 96 1.8C99 1.7 100 4.5 99 7C98.2 9.5 96 10.6 92 10.7C62 11.3 30 10 6 11C2 11.2 .5 8 1.5 5.8C2 5 2.5 5.2 3 5Z' fill='%23A8600D'/%3E%3C/svg%3E") no-repeat left bottom; background-size:var(--mk-w) var(--mk-h); padding-bottom:10px;
   -webkit-box-decoration-break:clone; box-decoration-break:clone; animation:markerDraw .7s ease-out .2s both;}
-.today-badge.mk{--mk-h:5.5px; padding-bottom:8px;}
-@keyframes markerDraw{from{background-size:0% var(--mk-h);} to{background-size:100% var(--mk-h);}}
+.mk[data-len="1"]{--mk-w:35%;}
+.mk[data-len="3"]{--mk-w:75%;}
+.today-badge.mk{--mk-h:5.5px; --mk-w:100%; padding-bottom:8px;}
+@keyframes markerDraw{from{background-size:0% var(--mk-h);} to{background-size:var(--mk-w) var(--mk-h);}}
 @media (prefers-reduced-motion: reduce){.mk{animation:none;}}
 /* the line sits midway between the title and what follows */
 .section-title h2:has(+ .sub){margin-bottom:8px;}
