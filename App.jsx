@@ -13109,6 +13109,13 @@ function QuestionsPage({ profile, memory, leoMemory, pendingAsk, onPendingHandle
   const [entry, setEntry] = useState(null); // the word being checked
   const wordRef = React.useRef(null);
   const lookups = React.useRef(new Map());
+  const bank = React.useRef(words); // latest word bank, so two quick taps both get saved
+  bank.current = words;
+  useEffect(() => { if (!messages.length) setEntry(null); }, [messages.length]);
+  useEffect(() => { // keep the tapped word above the sheet
+    const el = wordRef.current;
+    if (entry && el && el.getBoundingClientRect().bottom > window.innerHeight * 0.35) el.scrollIntoView({ block: "start" });
+  }, [entry && entry.word]);
 
   const unpick = () => { if (wordRef.current) wordRef.current.classList.remove("picked"); };
   const closeWord = () => {
@@ -13129,8 +13136,9 @@ function QuestionsPage({ profile, memory, leoMemory, pendingAsk, onPendingHandle
       const data = parseJSON(await askClaude(dictionaryPrompt(profile.lang, word), { intent: "dictionary" }));
       lookups.current.set(key, data);
       setEntry((cur) => (cur && cur.word === word ? { word, data } : cur));
-      if (!words.find((w) => w.word.toLowerCase() === data.word.toLowerCase())) {
-        const next = [{ word: data.word, date: todayStr() }, ...words].slice(0, WORD_BANK_CAP);
+      if (!bank.current.find((w) => w.word.toLowerCase() === data.word.toLowerCase())) {
+        const next = [{ word: data.word, date: todayStr() }, ...bank.current].slice(0, WORD_BANK_CAP);
+        bank.current = next;
         setWords(next); await saveKey("esl-words", next);
         if (currentStudentId) scheduleMemoryPush(currentStudentId);
         if (leoMemory) leoMemory.touchWord(data.word);
@@ -13234,7 +13242,7 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
   };
 
   return (
-    <div className="chat-wrap">
+    <div className={"chat-wrap" + (entry ? " has-sheet" : "")}>
       <div className="chat-banner">
         <span>Leo is your AI English teacher.</span>
         {messages.length > 0 && <button className="clear-chat" onClick={clearChat}>Clear</button>}
@@ -16557,7 +16565,8 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chat-wrap .chat-input{border:0; border-bottom:2px solid var(--accent); border-radius:0; background:transparent; padding-left:0; font-size:19px;}
 .chat-wrap .chat-input:focus{outline:0; border-bottom-width:3px;}
 .chat-wrap .chat-send{background:transparent; color:var(--accent);}
-.tw{position:relative; cursor:pointer;}
+.chat-wrap.has-sheet{padding-bottom:55vh;}
+.tw{position:relative; cursor:pointer; scroll-margin-top:90px;}
 .tw.picked{white-space:nowrap;}
 .tw.picked.tw::after{inset:-4px -8px;}
 .tw:focus-visible{outline:2px solid var(--leo-deep); outline-offset:2px; border-radius:3px;}
