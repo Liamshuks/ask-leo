@@ -16181,12 +16181,12 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .main{max-width:760px; margin:0 auto; padding:10px 18px 60px;}
 .section-title{margin:8px 0 14px;}
 /* ---- The marker line: drawn once under page headings (owner ruling, 31 Dec 2026) ---- */
-.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.greet-name::after,p.greet-time:last-child::after,.today-badge::after{content:""; display:block; flex-basis:100%; width:72px; height:10px; margin-top:4px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 10'%3E%3Cpath d='M3 7 C 18 3, 40 3, 69 4' fill='none' stroke='%23A8600D' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left center;
+.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.greet-name::after,p.greet-time:last-child::after,.today-badge::after{content:""; display:block; flex-basis:100%; width:72px; height:8px; margin-top:4px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 101 14' preserveAspectRatio='none'%3E%3Cpath transform='translate(0 1) rotate(-1.5 50 6)' d='M3 5C25 2.4 60 3.6 96 1.8C99 1.7 100 4.5 99 7C98.2 9.5 96 10.6 92 10.7C62 11.3 30 10 6 11C2 11.2 .5 8 1.5 5.8C2 5 2.5 5.2 3 5Z' fill='%23A8600D'/%3E%3C/svg%3E") no-repeat left center; background-size:100% 100%;
   animation:markerDraw .7s ease-out .2s both;}
 .aus-detail-title{flex-wrap:wrap;}
 .today-badge::after{margin-left:auto; margin-right:auto;}
-.today-badge::after{width:48px; margin-top:0; background-size:contain;}
+.today-badge::after{width:48px; height:5.5px; margin-top:2px;}
 @keyframes markerDraw{from{clip-path:inset(0 100% 0 0);} to{clip-path:inset(0 0 0 0);}}
 @media (prefers-reduced-motion: reduce){.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.greet-name::after,p.greet-time:last-child::after,.today-badge::after{animation:none;}}
 .card{background:var(--bg-card); padding:20px; border-radius:18px; border:none; margin-bottom:12px;}
