@@ -4454,7 +4454,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
               const on = (page.skills || []).includes(s);
               return (
                 <button key={s} className={"skill-chip" + (on ? " skill-on" : "")} aria-pressed={on} onClick={() => toggleSkill(s)}>
-                  <span aria-hidden="true">{icon}</span> {s} {on && <Check size={15} />}
+                  <span aria-hidden="true">{icon}</span> {s}
                 </button>
               );
             })}
@@ -14167,7 +14167,6 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
                     onClick={() => toggleInterest(label)}>
                     <Icon size={44} className="int-icon" aria-hidden="true" />
                     <span className="int-label">{label}</span>
-                    {on && <Check size={16} className="int-tick" aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -14185,7 +14184,6 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
               className="int-freetext-collapsed-btn" onClick={openFreeText}>
               <Pencil size={44} className="int-icon int-freetext-pencil" aria-hidden="true" />
               <span className="int-label">{freeTextValue || "Something else"}</span>
-              {freeTextValue && <Check size={16} className="int-tick" aria-hidden="true" />}
             </button>
           ) : (
             <div className="int-freetext-expanded-content">
