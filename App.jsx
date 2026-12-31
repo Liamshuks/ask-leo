@@ -13515,6 +13515,42 @@ function AustraliaPage({ profile, memory, initialQuery }) {
    Renders nothing. Exists only as plumbing so future tasks can add children
    without modifying the app scaffold. Can be removed entirely without
    affecting any feature or identity element. */
+/* The drawn circle: each time something is chosen it gets one of seven shapes
+   at random. All seven are used before one comes round again. */
+function startRandomCircles() {
+  if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+  const chosen = ".chip-pick.chip-on, .skill-chip.skill-on, .int-card-on, .level-card.level-on";
+  let bag = [];
+  let last = 0;
+  const next = () => {
+    if (!bag.length) {
+      bag = [1, 2, 3, 4, 5, 6, 7];
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+      if (bag[bag.length - 1] === last) bag.unshift(bag.pop());
+    }
+    last = bag.pop();
+    return String(last);
+  };
+  const mark = (el) => {
+    if (!el.matches(chosen)) { if (el.hasAttribute("data-ring")) el.removeAttribute("data-ring"); }
+    else if (!el.hasAttribute("data-ring")) el.setAttribute("data-ring", next());
+  };
+  new MutationObserver((changes) => {
+    changes.forEach((c) => {
+      if (c.type === "attributes") { mark(c.target); return; }
+      c.addedNodes.forEach((n) => {
+        if (n.nodeType !== 1) return;
+        if (n.matches(chosen)) mark(n);
+        n.querySelectorAll(chosen).forEach(mark);
+      });
+    });
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+}
+startRandomCircles();
+
 /* ---------- Ask Leo logo ----------
    The logo is the wordmark "Ask Leo" ("Ask" and "Leo" both DM Sans 500, supplied
    by Design as outlines at optical size 14) with an orange marker swipe under
@@ -16486,12 +16522,12 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .level-on .level-code{background:var(--accent); color:#fff;}
 /* ---- The drawn circle: what the learner has chosen (owner ruling, 31 Dec 2026) ---- */
 .chip-pick,.skill-chip,.int-card,.level-card{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
-.chip-pick:nth-child(7n+2),.skill-chip:nth-child(7n+2),.int-card:nth-child(7n+2),.level-card:nth-child(7n+2){--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-3 40 30)' d='M60 8C40 3 10 9 5 30S24 56 44 55 76 46 76 29 62 6 30 6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
-.chip-pick:nth-child(7n+3),.skill-chip:nth-child(7n+3),.int-card:nth-child(7n+3),.level-card:nth-child(7n+3){--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(2.5 40 30)' d='M65 12C50 3 14 4 6 24S18 53 40 55 74 48 76 30 64 7 42 5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
-.chip-pick:nth-child(7n+4),.skill-chip:nth-child(7n+4),.int-card:nth-child(7n+4),.level-card:nth-child(7n+4){--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-2 40 30)' d='M58 7C36 4 9 11 5 29S20 52 42 53 75 47 75 28 55 8 28 11' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
-.chip-pick:nth-child(7n+5),.skill-chip:nth-child(7n+5),.int-card:nth-child(7n+5),.level-card:nth-child(7n+5){--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(3 40 30)' d='M63 10C46 5 16 3 7 23S17 54 43 56 78 42 74 24 54 3 36 7' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
-.chip-pick:nth-child(7n+6),.skill-chip:nth-child(7n+6),.int-card:nth-child(7n+6),.level-card:nth-child(7n+6){--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-1 40 30)' d='M61 11C50 5 23 3 11 16S3 45 27 53 68 55 75 37 66 9 38 6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
-.chip-pick:nth-child(7n+7),.skill-chip:nth-child(7n+7),.int-card:nth-child(7n+7),.level-card:nth-child(7n+7){--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(1.5 40 30)' d='M67 14C54 4 27 6 14 13S2 37 15 49 60 58 72 45 78 20 56 9 31 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
+[data-ring="2"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-3 40 30)' d='M60 8C40 3 10 9 5 30S24 56 44 55 76 46 76 29 62 6 30 6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
+[data-ring="3"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(2.5 40 30)' d='M65 12C50 3 14 4 6 24S18 53 40 55 74 48 76 30 64 7 42 5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
+[data-ring="4"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-2 40 30)' d='M58 7C36 4 9 11 5 29S20 52 42 53 75 47 75 28 55 8 28 11' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
+[data-ring="5"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(3 40 30)' d='M63 10C46 5 16 3 7 23S17 54 43 56 78 42 74 24 54 3 36 7' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
+[data-ring="6"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-1 40 30)' d='M61 11C50 5 23 3 11 16S3 45 27 53 68 55 75 37 66 9 38 6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
+[data-ring="7"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(1.5 40 30)' d='M67 14C54 4 27 6 14 13S2 37 15 49 60 58 72 45 78 20 56 9 31 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
 @property --sweep{syntax:'<angle>'; inherits:false; initial-value:360deg;}
 .chip.chip-on,.skill-chip.skill-on{position:relative; background:transparent; border-color:transparent; color:var(--text-primary); font-weight:700;}
 .chip.chip-pick,.skill-chip{border-color:transparent; background:transparent;}
