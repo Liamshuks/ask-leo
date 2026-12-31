@@ -13201,7 +13201,7 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
     try {
       if (tab === "dictionary") {
         const raw = await askClaude(
-          `Dictionary entry for an adult ESL student (first language: ${LANGS[profile.lang].english}). Word or phrase: "${q}". Respond ONLY with JSON, no fences:\n{"word":"the word","ipa":"IPA pronunciation","pos":"part of speech","cefr":"CEFR level A1-C2 if known, else empty string","definition":"clear definition in simple English","example":"one natural example sentence","collocations":["up to 4 common collocations or word partners"]}`,
+          `Dictionary entry for an adult ESL student (first language: ${LANGS[profile.lang].english}). Word or phrase: "${q}". Respond ONLY with JSON, no fences:\n{"word":"the word","ipa":"IPA pronunciation","pos":"part of speech","cefr":"CEFR level A1-C2 if known, else empty string","definition":"clear definition in simple English","examples":["two different natural example sentences"],"collocations":["up to 4 common collocations or word partners"]}`,
           { intent: "dictionary" }
         );
         const r = parseJSON(raw);
