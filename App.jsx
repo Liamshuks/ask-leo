@@ -43,8 +43,7 @@ const LANGS = {
   fil: { native: "Filipino", english: "Tagalog", hello: "Kumusta" },
   th: { native: "ไทย", english: "Thai", hello: "สวัสดี" },
 };
-/* The twelve above are the big buttons; these sit in the "Another language" list. */
-const MAIN_LANG_CODES = Object.keys(LANGS);
+/* Every language sits in one A to Z list. None is shown ahead of the others. */
 Object.assign(LANGS, {
   "am": { native: "አማርኛ", english: "Amharic" },
   "ar": { native: "العربية", english: "Arabic" },
@@ -12974,28 +12973,28 @@ const HELP_TEXT = [
 
 /* The translation stays closed until the student taps. It starts open under a
    reply that gives a help number, so nobody has to find it in a crisis. */
-function AnotherLanguage({ value, onPick }) {
-  const [typing, setTyping] = useState(false);
+function LanguagePicker({ value, onPick }) {
+  const [choice, setChoice] = useState(value && value !== NO_L1 && LANGS[value] ? value : "");
   const [name, setName] = useState("");
-  const others = Object.keys(LANGS).filter((c) => !MAIN_LANG_CODES.includes(c) && c !== NO_L1 && !c.startsWith("x-"))
+  const all = Object.keys(LANGS).filter((c) => c !== NO_L1 && (!c.startsWith("x-") || c === value))
     .sort((a, b) => LANGS[a].english.localeCompare(LANGS[b].english));
+  const typing = choice === "type";
+  const typed = name.trim().replace(/[^\p{L}\p{M} ()'-]/gu, "").slice(0, 30);
+  const ready = typing ? typed : choice;
   return (
-    <div style={{ marginTop: "var(--space-3)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-      <label className="text-supporting" htmlFor="other-lang">Another language</label>
-      <select id="other-lang" className="text-input" value={others.includes(value) ? value : ""}
-        onChange={(e) => { if (e.target.value === "type") setTyping(true); else if (e.target.value) onPick(e.target.value); }}>
-        <option value="">Choose from the list</option>
-        {others.map((c) => <option key={c} value={c}>{LANGS[c].english} · {LANGS[c].native}</option>)}
+    <form style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}
+      onSubmit={(e) => { e.preventDefault(); if (ready) onPick(typing ? "x-" + typed : choice); }}>
+      <select className="text-input" aria-label="Your first language" value={choice} onChange={(e) => setChoice(e.target.value)}>
+        <option value="">Choose your language</option>
+        {all.map((c) => <option key={c} value={c}>{LANGS[c].english === LANGS[c].native ? LANGS[c].english : `${LANGS[c].english} · ${LANGS[c].native}`}</option>)}
         <option value="type">My language is not here</option>
       </select>
       {typing && (
-        <form style={{ display: "flex", gap: "var(--space-2)" }} onSubmit={(e) => { e.preventDefault(); const n = name.trim().replace(/[^\p{L}\p{M} ()'-]/gu, "").slice(0, 30); if (n) onPick("x-" + n); }}>
-          <input className="text-input" aria-label="Type your language" placeholder="Type your language" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
-          <button className="primary-btn" type="submit">Continue</button>
-        </form>
+        <input className="text-input" aria-label="Type your language" placeholder="Type your language" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
       )}
-      <button type="button" className="ghost-btn" onClick={() => onPick(NO_L1)}>Continue in English only</button>
-    </div>
+      <button style={{ textAlign: "center", justifyContent: "center" }} className="primary-btn" type="submit" disabled={!ready}>Continue</button>
+      <button style={{ textAlign: "center", justifyContent: "center" }} type="button" className="ghost-btn" onClick={() => onPick(NO_L1)}>Continue in English only</button>
+    </form>
   );
 }
 
@@ -13996,16 +13995,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
         {obDots}
         <p className="text-leo" style={{ marginBottom: "var(--space-4)" }}>What is your first language?</p>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-          {MAIN_LANG_CODES.map((c) => [c, LANGS[c]]).map(([code, l]) => (
-            <button key={code}
-              className={"card" + (lang === code ? " leo-card" : "")}
-              style={{ textAlign: "left", cursor: "pointer", padding: "14px 16px", border: lang === code ? undefined : "1px solid var(--text-tertiary)" }}
-              onClick={() => { setLang(code); setTimeout(next, 300); }}>
-              <span style={{ fontWeight: 600 }}>{l.native}</span>
-              <span className="text-supporting" style={{ marginLeft: 8 }}>{l.english}</span>
-            </button>
-          ))}
-          <AnotherLanguage value={lang} onPick={(code) => { ensureLang(code); setLang(code); setTimeout(next, 300); }} />
+          <LanguagePicker value={lang} onPick={(code) => { ensureLang(code); setLang(code); setTimeout(next, 300); }} />
         </div>
       </div>
     </div>
