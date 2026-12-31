@@ -13029,11 +13029,116 @@ function ChatTranslation({ text, lang, language, startOpen }) {
   );
 }
 
-function QuestionsPage({ profile, memory, leoMemory, pendingAsk, onPendingHandled, markActivity, onOpenAustralia }) {
+function dictionaryPrompt(lang, q) {
+  return `Dictionary entry for an adult ESL student (first language: ${LANGS[lang].english}). Word or phrase: "${q}". Respond ONLY with JSON, no fences:\n{"word":"the word","ipa":"IPA pronunciation","pos":"part of speech","cefr":"CEFR level A1-C2 if known, else empty string","definition":"clear definition in simple English","examples":["two different natural example sentences"],"collocations":["up to 4 common collocations or word partners"]}`;
+}
+
+/* Leo's reply with every word tappable. One Tab stop per reply; the arrow keys
+   move between words and Enter checks one. */
+function LeoReply({ html, onWord }) {
+  const marked = React.useMemo(() => {
+    if (typeof DOMParser === "undefined") return html;
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const walker = doc.createTreeWalker(doc.body, 4);
+    const nodes = [];
+    while (walker.nextNode()) if (!walker.currentNode.parentElement.closest("a,button")) nodes.push(walker.currentNode);
+    let count = 0;
+    nodes.forEach((node) => {
+      const bits = node.textContent.split(/([A-Za-z]+(?:['\u2019-][A-Za-z]+)*)/);
+      if (bits.length === 1) return;
+      const frag = doc.createDocumentFragment();
+      bits.forEach((bit, i) => {
+        if (i % 2 === 0) { frag.appendChild(doc.createTextNode(bit)); return; }
+        const span = doc.createElement("span");
+        span.className = "tw";
+        span.setAttribute("tabindex", count++ ? "-1" : "0");
+        span.textContent = bit;
+        frag.appendChild(span);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    return doc.body.innerHTML;
+  }, [html]);
+
+  const onKeyDown = (e) => {
+    const el = e.target;
+    if (!el.classList.contains("tw")) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onWord(el); return; }
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const all = Array.from(e.currentTarget.querySelectorAll(".tw"));
+    const next = all[all.indexOf(el) + step];
+    if (next) { e.preventDefault(); el.tabIndex = -1; next.tabIndex = 0; next.focus(); }
+  };
+
+  return (
+    <span onClick={(e) => { if (e.target.classList.contains("tw")) onWord(e.target); }} onKeyDown={onKeyDown}
+      dangerouslySetInnerHTML={{ __html: marked }} />
+  );
+}
+
+/* The meaning of a tapped word, above the tab bar. */
+function WordSheet({ entry, onClose }) {
+  const closeRef = React.useRef(null);
+  useEffect(() => { if (closeRef.current) closeRef.current.focus({ preventScroll: true }); }, [entry.word]);
+  const data = entry.data;
+  const examples = data ? (data.examples && data.examples.length ? data.examples : [data.example]).filter(Boolean).slice(0, 2) : [];
+  return (
+    <div className="word-sheet" role="dialog" aria-label={"Meaning of " + entry.word} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
+      <button ref={closeRef} type="button" className="word-sheet-x" aria-label="Close" onClick={onClose}><X size={20} /></button>
+      <p className="word-sheet-word">{data ? data.word : entry.word} {data && <span className="pos">{data.pos}</span>}</p>
+      {entry.loading && <Spinner label="Looking it up…" />}
+      {entry.error && <p>Couldn't find that — please try again.</p>}
+      {data && (
+        <>
+          {data.ipa && <p className="dict-ipa">{data.ipa}</p>}
+          <p>{data.definition}</p>
+          {examples.map((e, i) => <p key={i} className="dict-ex">{e}</p>)}
+          <p className="word-sheet-saved">Saved to your word bank</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function QuestionsPage({ profile, memory, leoMemory, pendingAsk, onPendingHandled, markActivity, onOpenAustralia, words, setWords }) {
   const [messages, setMessages] = useState([]); // {role, content}
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const endRef = React.useRef(null);
+  const [entry, setEntry] = useState(null); // the word being checked
+  const wordRef = React.useRef(null);
+  const lookups = React.useRef(new Map());
+
+  const unpick = () => { if (wordRef.current) wordRef.current.classList.remove("picked"); };
+  const closeWord = () => {
+    unpick();
+    if (wordRef.current) wordRef.current.focus({ preventScroll: true });
+    wordRef.current = null;
+    setEntry(null);
+  };
+  const checkWord = async (el) => {
+    unpick();
+    el.classList.add("picked");
+    wordRef.current = el;
+    const word = el.textContent;
+    const key = word.toLowerCase();
+    if (lookups.current.has(key)) { setEntry({ word, data: lookups.current.get(key) }); return; }
+    setEntry({ word, loading: true });
+    try {
+      const data = parseJSON(await askClaude(dictionaryPrompt(profile.lang, word), { intent: "dictionary" }));
+      lookups.current.set(key, data);
+      setEntry((cur) => (cur && cur.word === word ? { word, data } : cur));
+      if (!words.find((w) => w.word.toLowerCase() === data.word.toLowerCase())) {
+        const next = [{ word: data.word, date: todayStr() }, ...words].slice(0, WORD_BANK_CAP);
+        setWords(next); await saveKey("esl-words", next);
+        if (currentStudentId) scheduleMemoryPush(currentStudentId);
+        if (leoMemory) leoMemory.touchWord(data.word);
+      }
+    } catch {
+      setEntry((cur) => (cur && cur.word === word && !cur.data ? { word, error: true } : cur));
+    }
+  };
 
   const lvl = levelFor(profile);
   const language = LANGS[profile.lang].english;
@@ -13137,14 +13242,16 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
 
       <div className="chat-scroll">
         {messages.length === 0 && (
-          <div className="chat-empty"> <p className="chat-empty-title">G'day {profile.name}! I'm Leo, your English teacher. What would you like to know?</p>
+          <div className="chat-empty">
+            <p className="chat-hello"><span className="mk">G'day {profile.name}!</span></p>
+            <p className="chat-empty-title">I'm Leo, your English teacher. What would you like to know?</p>
           </div>
         )}
         {messages.map((m, i) => (
           <React.Fragment key={i}>
             <div className={"bubble-row " + (m.role === "user" ? "row-user" : "row-bot")}>
-              {m.role === "assistant" && <span className="bot-avatar-leo">L</span>}
-              <div className={"bubble " + (m.role === "user" ? "bubble-user" : "bubble-bot")}>{m.role === "user" ? m.content : <span dangerouslySetInnerHTML={{ __html: renderMarkdown(markMistakes(m.content, messages.slice(0, i).filter((x) => x.role === "user").map((x) => x.content))) }} />}
+              <span className="sr-only">{m.role === "user" ? "You:" : "Leo:"}</span>
+              <div className={"bubble " + (m.role === "user" ? "bubble-user" : "bubble-bot")}>{m.role === "user" ? m.content : <LeoReply onWord={checkWord} html={renderMarkdown(markMistakes(m.content, messages.slice(0, i).filter((x) => x.role === "user").map((x) => x.content)))} />}
                 {m.l1 && (
                   <ChatTranslation text={m.l1} lang={profile.lang === "zh" ? "zh-Hans" : profile.lang} language={LANGS[profile.lang].native} startOpen={hasHelpNumber(m.content || "")} />
                 )}
@@ -13163,6 +13270,8 @@ LENGTH: Everyday talk: at most two short sentences and one question. An English 
         {thinking && <ChatTypingRow />}
         <div ref={endRef} />
       </div>
+
+      {entry && <WordSheet entry={entry} onClose={closeWord} />}
 
       <div className="chat-input-bar">
         <textarea
@@ -13203,7 +13312,7 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
     try {
       if (tab === "dictionary") {
         const raw = await askClaude(
-          `Dictionary entry for an adult ESL student (first language: ${LANGS[profile.lang].english}). Word or phrase: "${q}". Respond ONLY with JSON, no fences:\n{"word":"the word","ipa":"IPA pronunciation","pos":"part of speech","cefr":"CEFR level A1-C2 if known, else empty string","definition":"clear definition in simple English","examples":["two different natural example sentences"],"collocations":["up to 4 common collocations or word partners"]}`,
+          dictionaryPrompt(profile.lang, q),
           { intent: "dictionary" }
         );
         const r = parseJSON(raw);
@@ -13528,7 +13637,7 @@ function AustraliaPage({ profile, memory, initialQuery }) {
    at random. All seven are used before one comes round again. */
 function startRandomCircles() {
   if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
-  const chosen = ".chip-pick.chip-on, .skill-chip.skill-on, .int-card-on, .level-card.level-on, .word-pick.picked, .dict-tab.tab-on";
+  const chosen = ".chip-pick.chip-on, .skill-chip.skill-on, .int-card-on, .level-card.level-on, .word-pick.picked, .dict-tab.tab-on, .tw.picked";
   let bag = [];
   let last = 0;
   const next = () => {
@@ -15085,7 +15194,7 @@ export default function App() {
           )}
           <main className="main">
             {isSection && currentTab.sections.length > 1 && page !== "progress" && (
-              <SectionSwitch sections={currentTab.sections} page={page} onSelect={goTo} plain={currentTab.id === "words"} />
+              <SectionSwitch sections={currentTab.sections} page={page} onSelect={goTo} plain={currentTab.id === "words" || currentTab.id === "ask"} />
             )}
             {page === "progress" && (
               <ProgressPage
@@ -15115,7 +15224,7 @@ export default function App() {
               }} />}
             {page === "diary" && <DiaryPage profile={profile} memory={memory} leoMemory={leoMemory} pages={diaryPages} setPages={setDiaryPages} markActivity={markActivity} addErrors={addErrors} />}
             {page === "task" && <LessonPage profile={profile} levelFrom={levelFrom} memory={memory} leoMemory={leoMemory} words={words} heard={heard} diaryPages={diaryPages} activity={activity} errorLog={errorLog} stats={stats} markActivity={markActivity} bumpTasks={bumpTasks} onExit={() => goTo(null)} />}
-            {page === "questions" && <QuestionsPage profile={profile} memory={memory} leoMemory={leoMemory} pendingAsk={pendingAsk} onPendingHandled={() => setPendingAsk(null)} markActivity={markActivity} onOpenAustralia={(term) => { setAusQuery(term); goTo("australia"); }} />}
+            {page === "questions" && <QuestionsPage words={words} setWords={setWords} profile={profile} memory={memory} leoMemory={leoMemory} pendingAsk={pendingAsk} onPendingHandled={() => setPendingAsk(null)} markActivity={markActivity} onOpenAustralia={(term) => { setAusQuery(term); goTo("australia"); }} />}
             {page === "dictionary" && <DictionaryPage profile={profile} words={words} setWords={setWords} markActivity={markActivity} onAskLeo={askLeo} leoMemory={leoMemory} />}
             {page === "vocab" && <ReviewPage profile={profile} memory={memory} leoMemory={leoMemory} words={words} heard={heard} diaryPages={diaryPages} markActivity={markActivity} />}
             {page === "heard" && <HeardPage profile={profile} heard={heard} setHeard={setHeard} markActivity={markActivity} onAskLeo={askLeo} leoMemory={leoMemory} />}
@@ -16434,6 +16543,30 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chat-send{width:46px; height:46px; border-radius:50%; background:var(--accent); color:#fff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;}
 .chat-send:disabled{opacity:.4; cursor:default;}
 .chat-send:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px;}
+/* Ask Leo: no bubbles, a line to write on, and every word of Leo's can be checked. */
+.chat-wrap .chat-banner{background:transparent; padding:0 0 4px; color:var(--text-secondary);}
+.chat-wrap .chat-scroll{min-height:0; gap:16px;}
+.chat-wrap .chat-empty{text-align:left; padding:10px 0 0;}
+.chat-hello{font-size:30px; font-weight:700; line-height:1.55; letter-spacing:-.02em; margin:0;}
+.chat-wrap .chat-empty-title{font-size:19px; font-weight:400; line-height:1.55; margin:12px 0 0;}
+.chat-wrap .bubble{max-width:100%; padding:0; border-radius:0; box-shadow:none; font-size:18px; line-height:1.75;}
+.chat-wrap .bubble-bot{background:transparent !important;}
+.chat-wrap .bubble-user{background:transparent; color:var(--text-secondary); max-width:85%; text-align:right;}
+.chat-wrap .bubble-bot strong{color:var(--accent);}
+.chat-wrap .chat-input-bar{align-items:center; border-top:0;}
+.chat-wrap .chat-input{border:0; border-bottom:2px solid var(--accent); border-radius:0; background:transparent; padding-left:0; font-size:19px;}
+.chat-wrap .chat-input:focus{outline:0; border-bottom-width:3px;}
+.chat-wrap .chat-send{background:transparent; color:var(--accent);}
+.tw{position:relative; cursor:pointer;}
+.tw.picked{white-space:nowrap;}
+.tw.picked.tw::after{inset:-4px -8px;}
+.tw:focus-visible{outline:2px solid var(--leo-deep); outline-offset:2px; border-radius:3px;}
+.word-sheet{position:fixed; left:0; right:0; bottom:calc(58px + env(safe-area-inset-bottom)); max-width:760px; max-height:55vh; overflow-y:auto; margin:0 auto; padding:20px 24px; background:var(--bg-card); border-radius:24px 24px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.14); z-index:45;}
+.word-sheet p{margin:6px 0 0; line-height:1.5;}
+.word-sheet .word-sheet-word{font-size:28px; font-weight:700; color:var(--accent); margin:0; padding-right:48px;}
+.word-sheet-x{position:absolute; top:10px; right:12px; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:0; background:none; color:var(--text-secondary); cursor:pointer;}
+.word-sheet-x:focus-visible{outline:3px solid var(--leo-deep); border-radius:8px;}
+.word-sheet .word-sheet-saved{font-size:14px; font-weight:600; color:var(--accent); margin-top:12px;}
 /* ---- Help in Australia accordions ---- */
 .accordion{background:#fff; border-radius:14px; margin-bottom:10px; overflow:hidden;}
 .accordion-open{border-color:var(--accent);}
@@ -16565,7 +16698,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .level-on{border-color:var(--accent); background:var(--accent-light);}
 .level-on .level-code{background:var(--accent); color:#fff;}
 /* ---- The drawn circle: what the learner has chosen (owner ruling, 31 Dec 2026) ---- */
-.chip-pick,.skill-chip,.int-card,.level-card,.word-pick,.dict-tab{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
+.chip-pick,.skill-chip,.int-card,.level-card,.word-pick,.dict-tab,.tw{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
 [data-ring="2"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-3 40 30)' d='M60 8C40 3 10 9 5 30S24 56 44 55 76 46 76 29 62 6 30 6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
 [data-ring="3"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(2.5 40 30)' d='M65 12C50 3 14 4 6 24S18 53 40 55 74 48 76 30 64 7 42 5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
 [data-ring="4"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-2 40 30)' d='M58 7C36 4 9 11 5 29S20 52 42 53 75 47 75 28 55 8 28 11' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
@@ -16576,13 +16709,13 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chip.chip-on,.skill-chip.skill-on{position:relative; background:transparent; border-color:transparent; color:var(--text-primary); font-weight:700;}
 .chip.chip-pick,.skill-chip{border-color:transparent; background:transparent;}
 .level-on .level-code{position:relative; background:var(--accent-light); color:var(--accent);}
-.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after,.word-pick.picked::after,.dict-tab.tab-on::after{content:""; position:absolute; inset:-3px -4px; pointer-events:none; background:var(--marker-orange);
+.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after,.word-pick.picked::after,.dict-tab.tab-on::after,.tw.picked::after{content:""; position:absolute; inset:-3px -4px; pointer-events:none; background:var(--marker-orange);
   -webkit-mask:var(--ring) center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); -webkit-mask-composite:source-in; mask:var(--ring) center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); mask-composite:intersect;
   animation:circleDraw .6s ease-out both;}
 .int-card-on::after{inset:6px;}
 .level-on .level-code::after{inset:-8px -9px;}
 @keyframes circleDraw{from{--sweep:0deg;} to{--sweep:360deg;}}
-@media (prefers-reduced-motion: reduce){.word-pick.picked::after,.dict-tab.tab-on::after,.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{animation:none;}}
+@media (prefers-reduced-motion: reduce){.tw.picked::after,.word-pick.picked::after,.dict-tab.tab-on::after,.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{animation:none;}}
 .level-code{font-family:'Inter',sans-serif; font-size:19px; font-weight:700; color:var(--accent); background:var(--accent-light); width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
 .level-label{font-size:18px; font-weight:500; color:var(--text-primary); line-height:1.3;}
 .level-heading{font-size:28px; font-weight:700; line-height:1.2; letter-spacing:-.02em; margin-top:0;}
