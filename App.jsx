@@ -16179,6 +16179,15 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 }
 .main{max-width:760px; margin:0 auto; padding:10px 18px 60px;}
 .section-title{margin:8px 0 14px;}
+/* ---- The marker line: drawn once under page headings (owner ruling, 31 Dec 2026) ---- */
+.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.app-header-title:not(:empty)::after,.greet-name::after,p.greet-time:last-child::after{content:""; display:block; flex-basis:100%; width:72px; height:10px; margin-top:4px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 10'%3E%3Cpath d='M3 7 C 18 3, 40 3, 69 4' fill='none' stroke='%23A8600D' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left center;
+  animation:markerDraw .7s ease-out .2s both;}
+.app-header-title:not(:empty),.aus-detail-title{flex-wrap:wrap;}
+.app-header-title:not(:empty){display:inline-block;}
+.greet-name::after,p.greet-time:last-child::after{margin-left:auto; margin-right:auto;}
+@keyframes markerDraw{from{clip-path:inset(0 100% 0 0);} to{clip-path:inset(0 0 0 0);}}
+@media (prefers-reduced-motion: reduce){.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.app-header-title:not(:empty)::after,.greet-name::after,p.greet-time:last-child::after{animation:none;}}
 .card{background:var(--bg-card); padding:20px; border-radius:18px; border:none; margin-bottom:12px;}
 /* P2 Leo's Visual Presence */
 .leo-accent{position:relative; padding-left:var(--space-3);}
@@ -16541,7 +16550,6 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .shelf-level{font-size:14px; color:var(--text-secondary); margin:16px 0 0;}
 .shelf-lesson{background:var(--accent-light);}
 .intro-left .intro-heading{font-size:30px; line-height:1.14; letter-spacing:-.02em; margin:0 0 16px;}
-.intro-left .intro-heading::before{content:""; display:block; width:44px; height:5px; border-radius:3px; background:var(--marker-orange); margin-bottom:28px;}
 .intro-left .intro-body{font-size:19px; line-height:1.55; max-width:none;}
 .intro-left .primary-btn.wide,.intro-left .ghost-btn.wide{min-height:56px; border-radius:16px; justify-content:center; font-size:16px;}
 .intro-left .ghost-btn.wide{border:1.5px solid var(--accent);}
