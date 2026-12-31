@@ -16524,9 +16524,11 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .intro-left{align-items:flex-start; text-align:left;}
 .prog-tl-btn{width:100%; background:none; border:0; font:inherit; text-align:left; cursor:pointer; min-height:44px; align-items:center;}
 .prog-tl-btn .prog-tl-title{flex:1;}
+.progress-page{position:relative; isolation:isolate;}
+.progress-page::before{content:""; position:absolute; z-index:-1; left:-18px; right:-18px; top:-90px; height:190px; background:linear-gradient(180deg,var(--accent-light),transparent); pointer-events:none;}
 .prog-heading{font-size:28px; font-weight:700; letter-spacing:-.02em; margin:0 0 18px;}
 .prog-try{background:var(--accent); color:#FFFFFF; border-radius:20px; padding:18px 20px;}
-.prog-try h3{font-size:13px; font-weight:600; margin:0 0 6px;}
+.prog-try h3{font-size:13px; font-weight:600; color:#FFFFFF; margin:0 0 6px;}
 .prog-try p{font-size:20px; font-weight:700; line-height:1.3; margin:0;}
 .prog-section{font-size:15px; font-weight:700; margin:22px 0 10px; display:flex; align-items:center; gap:8px;}
 .prog-section::before{content:""; width:5px; height:16px; border-radius:3px; background:var(--marker-orange);}
