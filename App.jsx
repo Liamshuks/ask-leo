@@ -1397,7 +1397,7 @@ function WelcomeLanding({ slide, setSlide, onSignUp, onSignIn }) {
   if (slide === 1) return (
     <div className="onboard">
       <div className="intro-page intro-left">
-<h2 className="intro-heading pop-in pop-d2">Learn English for your life in Australia.</h2>
+<h2 className="intro-heading pop-in pop-d2"><span className="mk">Learn English for your life in Australia.</span></h2>
         <p className="intro-body pop-in pop-d3">Leo is an English teacher who adapts to you: your level, your goals, and what you find difficult.</p>
         <button className="primary-btn wide pop-in pop-d7" onClick={() => setSlide(2)}>Next</button>
       </div>
@@ -1406,7 +1406,7 @@ function WelcomeLanding({ slide, setSlide, onSignUp, onSignIn }) {
   if (slide === 2) return (
     <div className="onboard" key="page3">
       <div className="intro-page intro-left">
-<h2 className="intro-heading pop-in pop-d2">I'll remember what you learn.</h2>
+<h2 className="intro-heading pop-in pop-d2"><span className="mk">I'll remember what you learn.</span></h2>
         {/* G-10(5). The previous line promised a shared history to a student who
             has none yet — false at the exact moment it rendered, on the first
             screen they ever see. The replacement says what is true now, and
@@ -1421,7 +1421,7 @@ function WelcomeLanding({ slide, setSlide, onSignUp, onSignIn }) {
   return (
     <div className="onboard" key="slide-3">
       <div className="intro-page intro-left">
-<h2 className="intro-heading pop-in pop-d2">Ready to begin?</h2>
+<h2 className="intro-heading pop-in pop-d2"><span className="mk">Ready to begin?</span></h2>
         <button className="primary-btn wide auth-btn pop-in pop-d7" onClick={onSignUp}>Create Account</button>
         <button className="ghost-btn wide auth-btn pop-in pop-d8" onClick={onSignIn}>I already have an account</button>
       </div>
@@ -1503,7 +1503,7 @@ function SignUpPage({ onBack, onLinkSent }) {
     <div className="onboard">
       <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
-        <h2 className="ob-question">Create your account</h2>
+        <h2 className="ob-question"><span className="mk">Create your account</span></h2>
         <p className="muted small" style={{ marginBottom: 14 }}>Enter your email and we'll send you a link to get started — no password to remember.</p>
         <div style={{ textAlign: "left" }}>
           <label className="input-label">Email</label>
@@ -1550,7 +1550,7 @@ function SignInPage({ onBack, onLinkSent }) {
     <div className="onboard">
       <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
-        <h2 className="ob-question">Welcome back!</h2>
+        <h2 className="ob-question"><span className="mk">Welcome back!</span></h2>
         <p className="muted small" style={{ marginBottom: 14 }}>Enter your email and we'll send you a link to sign in — no password needed.</p>
         <div style={{ textAlign: "left" }}>
           <label className="input-label">Email</label>
@@ -1579,7 +1579,7 @@ function CheckEmailPage({ email, onBack }) {
     <div className="onboard">
       <div className="ob-card auth-card fade-in">
         <div className="brand-mark-sm"><WhiteboardLogo width={132} /></div>
-        <h2 className="ob-question">Check your email</h2>
+        <h2 className="ob-question"><span className="mk">Check your email</span></h2>
         <p className="muted small" style={{ marginBottom: 14 }}>
           We've sent a link to <strong>{email}</strong>. Tap it to continue — you can close this tab.
         </p>
@@ -3602,7 +3602,7 @@ function Card({ children, className }) {
 function SectionTitle({ children, sub }) {
   return (
     <div className="section-title">
-      <h2>{children}</h2>
+      <h2><span className="mk">{children}</span></h2>
       {sub && <p className="sub">{sub}</p>}
     </div>
   );
@@ -3686,8 +3686,10 @@ function HomeGreeting({ name }) {
   return (
     <>
       <p className="greet-date"><Calendar size={16} aria-hidden="true" className="greet-date-icon" />{longDate(now)} <span className="greet-clock">{clockTime(now)}</span></p>
-      <p className="greet-time">{timeGreeting(now)}{name ? "," : "."}</p>
-      {name && <p className="greet-name">{name}.</p>}
+      <div className="greet-title"><span className="mk">
+        <span className="greet-time">{timeGreeting(now)}{name ? "," : "."}</span>
+        {name && <>{" "}<span className="greet-name">{name}.</span></>}
+      </span></div>
     </>
   );
 }
@@ -3938,7 +3940,7 @@ function ProgressPage({ stats, noticed, lessonLog, words, onOpenWords, onGoToPla
 
   return (
     <div className="progress-page">
-      <h2 className="prog-heading">Progress</h2>
+      <h2 className="prog-heading"><span className="mk">Progress</span></h2>
 
       {toTry && (
         <section className="prog-try">
@@ -4437,7 +4439,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
         </button>
         <div className="date-wrap">
           <span className="date-hand">{formatDate(current)}</span>
-          {current === today && <span className="today-badge">Today</span>}
+          {current === today && <span className="today-badge mk">Today</span>}
         </div>
         <button className="page-arrow" onClick={() => goto(1)} disabled={i === dates.length - 1} aria-label="Next day">
           <ChevronRight size={22} />
@@ -13465,7 +13467,7 @@ function AustraliaPage({ profile, memory, initialQuery }) {
       <div className="aus-wrap">
         <button className="back-btn" onClick={() => setOpen(null)}><ChevronLeft size={20} /> All topics</button>
         <div className="aus-detail">
-          <h2 className="aus-detail-title"><Icon size={24} className="aus-detail-icon" /> {topic.title}</h2>
+          <h2 className="aus-detail-title"><Icon size={24} className="aus-detail-icon" /> <span className="mk">{topic.title}</span></h2>
           <p className="aus-intro">{topic.intro}</p>
           <ul className="aus-points">
             {(topic.points || []).map((pt, i) => <li key={i}>{pt}</li>)}
@@ -14303,7 +14305,7 @@ function Onboarding({ onDone, initialStep, initialProfile }) {
     <div className="onboard">
       <div className="ob-card ob-wizard fade-in" style={{ textAlign: "left" }}>
         {obDots}
-        <h1 className="text-leo level-heading" style={{ marginBottom: "var(--space-3)" }}>Select your English level</h1>
+        <h1 className="text-leo level-heading" style={{ marginBottom: "var(--space-3)" }}><span className="mk">Select your English level</span></h1>
         <div className="level-grid">
           {LEVELS.map(([code, label]) => (
             <button key={code} className={"level-card " + (level === code ? "level-on" : "")} onClick={() => setLevel(code)}>
@@ -15541,7 +15543,7 @@ h2{font-size:22px;} h3{font-size:17px; margin-bottom:6px;}
 .home-screen .home-wash-top{margin-bottom:4px;}
 .home-screen .home-wash .greet-date{display:flex; width:fit-content; margin:0 0 8px; padding:3px 10px; font-size:13px;}
 .home-screen .greet-time,.home-screen .greet-name{display:inline; font-size:28px; font-weight:600; line-height:1.27; color:var(--text-primary);}
-.home-screen .greet-time{margin-right:.28em;}
+.home-screen .greet-title{font-size:28px; line-height:1.55;}
 .home-screen .home-prep-line{color:var(--home-wash-text); line-height:1.45; margin:8px 0 0;}
 .home-screen .greet-cont{margin:8px 0 0; line-height:1.45; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
 .home-screen .continue-banner{margin-top:0; margin-bottom:10px;}
@@ -16222,14 +16224,16 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .main{max-width:760px; margin:0 auto; padding:10px 18px 60px;}
 .section-title{margin:8px 0 14px;}
 /* ---- The marker line: drawn once under page headings (owner ruling, 31 Dec 2026) ---- */
-.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.greet-name::after,p.greet-time:last-child::after,.today-badge::after{content:""; display:block; flex-basis:100%; width:72px; height:8px; margin-top:4px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 101 14' preserveAspectRatio='none'%3E%3Cpath transform='translate(0 1) rotate(-1.5 50 6)' d='M3 5C25 2.4 60 3.6 96 1.8C99 1.7 100 4.5 99 7C98.2 9.5 96 10.6 92 10.7C62 11.3 30 10 6 11C2 11.2 .5 8 1.5 5.8C2 5 2.5 5.2 3 5Z' fill='%23A8600D'/%3E%3C/svg%3E") no-repeat left center; background-size:100% 100%;
-  animation:markerDraw .7s ease-out .2s both;}
-.aus-detail-title{flex-wrap:wrap;}
-.today-badge::after{margin-left:auto; margin-right:auto;}
-.today-badge::after{width:48px; height:5.5px; margin-top:2px;}
-@keyframes markerDraw{from{clip-path:inset(0 100% 0 0);} to{clip-path:inset(0 0 0 0);}}
-@media (prefers-reduced-motion: reduce){.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.greet-name::after,p.greet-time:last-child::after,.today-badge::after{animation:none;}}
+.mk{--mk-h:8px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 101 14' preserveAspectRatio='none'%3E%3Cpath transform='translate(0 1) rotate(-1.5 50 6)' d='M3 5C25 2.4 60 3.6 96 1.8C99 1.7 100 4.5 99 7C98.2 9.5 96 10.6 92 10.7C62 11.3 30 10 6 11C2 11.2 .5 8 1.5 5.8C2 5 2.5 5.2 3 5Z' fill='%23A8600D'/%3E%3C/svg%3E") no-repeat left bottom; background-size:100% var(--mk-h); padding-bottom:10px;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone; animation:markerDraw .7s ease-out .2s both;}
+.today-badge.mk{--mk-h:5.5px; padding-bottom:8px;}
+@keyframes markerDraw{from{background-size:0% var(--mk-h);} to{background-size:100% var(--mk-h);}}
+@media (prefers-reduced-motion: reduce){.mk{animation:none;}}
+/* the line sits midway between the title and what follows */
+.section-title h2:has(+ .sub){margin-bottom:8px;}
+.section-title:not(:has(.sub)){margin-bottom:6px;}
+.prog-heading.prog-heading{margin-bottom:15px;}
+.intro-heading.intro-heading.intro-heading{line-height:1.45; margin-bottom:12px;}
 .card{background:var(--bg-card); padding:20px; border-radius:18px; border:none; margin-bottom:12px;}
 /* P2 Leo's Visual Presence */
 .leo-accent{position:relative; padding-left:var(--space-3);}
