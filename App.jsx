@@ -16181,15 +16181,15 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .main{max-width:760px; margin:0 auto; padding:10px 18px 60px;}
 .section-title{margin:8px 0 14px;}
 /* ---- The marker line: drawn once under page headings (owner ruling, 31 Dec 2026) ---- */
-.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.app-header-title:not(:empty)::after,.greet-name::after,p.greet-time:last-child::after,.date-hand::after{content:""; display:block; flex-basis:100%; width:72px; height:10px; margin-top:4px;
+.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.app-header-title:not(:empty)::after,.greet-name::after,p.greet-time:last-child::after,.today-badge::after{content:""; display:block; flex-basis:100%; width:72px; height:10px; margin-top:4px;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 10'%3E%3Cpath d='M3 7 C 18 3, 40 3, 69 4' fill='none' stroke='%23A8600D' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left center;
   animation:markerDraw .7s ease-out .2s both;}
 .app-header-title:not(:empty),.aus-detail-title{flex-wrap:wrap;}
 .app-header-title:not(:empty){display:inline-block;}
-.date-hand{display:inline-block;}
-.date-hand::after{margin-left:auto; margin-right:auto;}
+.today-badge::after{margin-left:auto; margin-right:auto;}
+.today-badge::after{width:48px; margin-top:0; background-size:contain;}
 @keyframes markerDraw{from{clip-path:inset(0 100% 0 0);} to{clip-path:inset(0 0 0 0);}}
-@media (prefers-reduced-motion: reduce){.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.app-header-title:not(:empty)::after,.greet-name::after,p.greet-time:last-child::after,.date-hand::after{animation:none;}}
+@media (prefers-reduced-motion: reduce){.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.app-header-title:not(:empty)::after,.greet-name::after,p.greet-time:last-child::after,.today-badge::after{animation:none;}}
 .card{background:var(--bg-card); padding:20px; border-radius:18px; border:none; margin-bottom:12px;}
 /* P2 Leo's Visual Presence */
 .leo-accent{position:relative; padding-left:var(--space-3);}
@@ -16235,7 +16235,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .diary-nav{display:flex; justify-content:space-between; align-items:center; margin:2px 0 12px; gap:8px;}
 .date-wrap{text-align:center;}
 .date-hand{font-family:'Inter',sans-serif; font-size:14px; font-weight:400; color:var(--text-secondary); line-height:1.1; display:block;}
-.today-badge{display:inline-block; background:var(--color-warning); font-size:11.5px; font-weight:700; border-radius:6px; padding:2px 9px; color:#3D2E00; margin-top:3px;}
+.today-badge{display:inline-block; font-size:13px; font-weight:700; color:var(--text-primary); margin-top:3px;}
 .page-arrow{background:#fff; border:1.5px solid var(--edge); border-radius:14px; box-shadow:var(--lift); width:46px; height:46px; display:flex; align-items:center; justify-content:center; color:var(--accent); cursor:pointer; flex-shrink:0;}
 .page-arrow:disabled{opacity:.3; cursor:default;}
 .page-arrow:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px;}
