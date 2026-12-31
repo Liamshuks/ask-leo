@@ -3788,9 +3788,9 @@ function TabBar({ tab, onSelect }) {
   );
 }
 
-function SectionSwitch({ sections, page, onSelect }) {
+function SectionSwitch({ sections, page, onSelect, plain }) {
   return (
-    <div className="seg-control" role="tablist">
+    <div className={"seg-control" + (plain ? " seg-plain" : "")} role="tablist">
       {sections.map((sec) => (
         <button key={String(sec.page)} role="tab" aria-selected={page === sec.page}
           className={"seg-item" + (page === sec.page ? " seg-item-on" : "")}
@@ -13189,13 +13189,15 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
   const [thes, setThes] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [picked, setPicked] = useState("");
 
   const search = async (term) => {
     const q = (term !== undefined ? term : query).trim();
     if (!q) return;
     if (term !== undefined) setQuery(term);
+    setPicked(q.toLowerCase());
     setLoading(true); setError(null);
-    if (tab === "dictionary") setDict(null); else setThes(null);
+    if (tab === "dictionary") setDict(null); else if (term === undefined) setThes(null);
     try {
       if (tab === "dictionary") {
         const raw = await askClaude(
@@ -13222,18 +13224,24 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
     setLoading(false);
   };
 
+  const examples = dict ? (dict.examples && dict.examples.length ? dict.examples : [dict.example]).filter(Boolean).slice(0, 2) : [];
+  const wordButton = (w, onClick) => {
+    const on = picked === w.toLowerCase();
+    return <button key={w} type="button" className={"word-pick" + (on ? " picked" : "")} aria-pressed={on} onClick={onClick}>{w}</button>;
+  };
+
   return (
-    <div>
+    <div className="dict-page">
       <SectionTitle sub="Look up words, or explore similar and opposite words.">Dictionary &amp; thesaurus</SectionTitle>
 
       <div className="tabs">
-        <button className={"tab " + (tab === "dictionary" ? "tab-on" : "")} onClick={() => { setTab("dictionary"); setError(null); }}>Dictionary</button>
-        <button className={"tab " + (tab === "thesaurus" ? "tab-on" : "")} onClick={() => { setTab("thesaurus"); setError(null); }}>Thesaurus</button>
+        <button className={"tab dict-tab " + (tab === "dictionary" ? "tab-on" : "")} onClick={() => { setTab("dictionary"); setError(null); }}>Dictionary</button>
+        <button className={"tab dict-tab " + (tab === "thesaurus" ? "tab-on" : "")} onClick={() => { setTab("thesaurus"); setError(null); }}>Thesaurus</button>
       </div>
 
       <div className="search-row">
         <input className="text-input" placeholder={tab === "dictionary" ? "e.g. achievement" : "e.g. happy"} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} />
-        <button className="primary-btn" onClick={() => search()} disabled={loading}><Search size={16} /></button>
+        <button className="dict-go" aria-label="Search" onClick={() => search()} disabled={loading}><Search size={22} /></button>
       </div>
       {loading && <Spinner label="Looking it up…" />}
       {error && <p className="bad">{error}</p>}
@@ -13243,35 +13251,34 @@ function DictionaryPage({ profile, words, setWords, markActivity, onAskLeo, leoM
         </Card>
       )}
 
+      {tab === "dictionary" && words.length > 0 && (
+        <section>
+          <h3 className="thes-label">My word bank ({words.length})</h3>
+          <div className="pick-row">
+            {words.slice(0, 30).map((w) => wordButton(w.word, () => { setTab("dictionary"); search(w.word); }))}
+          </div>
+        </section>
+      )}
+
       {tab === "dictionary" && dict && (
-        <Card>
-          <h3 className="dict-word">{dict.word} {dict.ipa && <span className="ipa">{dict.ipa}</span>} <span className="pos">{dict.pos}</span> {dict.cefr && <span className="cefr-badge">{dict.cefr}</span>}</h3>
+        <div className="dict-entry">
+          <h3 className="dict-word">{dict.word} <span className="pos">{dict.pos}</span> {dict.cefr && <span className="cefr-badge">{dict.cefr}</span>}</h3>
+          {dict.ipa && <p className="dict-ipa">{dict.ipa}</p>}
           <p>{dict.definition}</p>
-          <p className="muted small">“{dict.example}”</p>
-          {dict.collocations?.length > 0 && <p className="small"><strong>Common word partners:</strong> {dict.collocations.join(" · ")}</p>}
+          {examples.length > 0 && <><span className="thes-label">{examples.length > 1 ? "Examples" : "Example"}</span>{examples.map((e, i) => <p key={i} className="dict-ex">{e}</p>)}</>}
+          {dict.collocations?.length > 0 && <><span className="thes-label">Common word partners</span><p>{dict.collocations.join(" · ")}</p></>}
           <button className="ghost-btn" style={{ marginTop: 10 }} onClick={() => onAskLeo(`Can you explain the word "${dict.word}" with more examples?`)}><Sparkles size={14} /> Ask Leo about this word</button>
-        </Card>
+        </div>
       )}
 
       {tab === "thesaurus" && thes && (
-        <Card>
+        <div className="dict-entry">
           <h3 className="dict-word">{thes.word}</h3>
-          {thes.synonyms?.length > 0 && <div className="thes-block"><span className="thes-label">Similar words</span><div className="tag-row">{thes.synonyms.map((s) => <button key={s} className="chip" onClick={() => search(s)}>{s}</button>)}</div></div>}
-          {thes.antonyms?.length > 0 && <div className="thes-block"><span className="thes-label">Opposite words</span><div className="tag-row">{thes.antonyms.map((s) => <button key={s} className="chip" onClick={() => search(s)}>{s}</button>)}</div></div>}
-          {thes.phrases?.length > 0 && <div className="thes-block"><span className="thes-label">Common phrases</span><ul className="help-list">{thes.phrases.map((p, i) => <li key={i}>{p}</li>)}</ul></div>}
-          {thes.examples?.length > 0 && <div className="thes-block"><span className="thes-label">Examples</span>{thes.examples.map((e, i) => <p key={i} className="muted small">“{e}”</p>)}</div>}
-        </Card>
-      )}
-
-      {tab === "dictionary" && words.length > 0 && (
-        <Card>
-          <h3>My word bank ({words.length})</h3>
-          <div className="tag-row">
-            {words.slice(0, 30).map((w) => (
-              <button key={w.word} className="chip" onClick={() => { setTab("dictionary"); search(w.word); }}>{w.word}</button>
-            ))}
-          </div>
-        </Card>
+          {thes.synonyms?.length > 0 && <><span className="thes-label">Similar words</span><div className="pick-row">{thes.synonyms.map((w) => wordButton(w, () => search(w)))}</div></>}
+          {thes.antonyms?.length > 0 && <><span className="thes-label">Opposite words</span><div className="pick-row">{thes.antonyms.map((w) => wordButton(w, () => search(w)))}</div></>}
+          {thes.phrases?.length > 0 && <><span className="thes-label">Common phrases</span><p>{thes.phrases.join(" · ")}</p></>}
+          {thes.examples?.length > 0 && <><span className="thes-label">Examples</span>{thes.examples.map((e, i) => <p key={i} className="dict-ex">{e}</p>)}</>}
+        </div>
       )}
     </div>
   );
@@ -13519,7 +13526,7 @@ function AustraliaPage({ profile, memory, initialQuery }) {
    at random. All seven are used before one comes round again. */
 function startRandomCircles() {
   if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
-  const chosen = ".chip-pick.chip-on, .skill-chip.skill-on, .int-card-on, .level-card.level-on";
+  const chosen = ".chip-pick.chip-on, .skill-chip.skill-on, .int-card-on, .level-card.level-on, .word-pick.picked, .dict-tab.tab-on";
   let bag = [];
   let last = 0;
   const next = () => {
@@ -15064,7 +15071,7 @@ export default function App() {
           )}
           <main className="main">
             {isSection && currentTab.sections.length > 1 && page !== "progress" && (
-              <SectionSwitch sections={currentTab.sections} page={page} onSelect={goTo} />
+              <SectionSwitch sections={currentTab.sections} page={page} onSelect={goTo} plain={currentTab.id === "words"} />
             )}
             {page === "progress" && (
               <ProgressPage
@@ -16442,6 +16449,25 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .tab:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px;}
 .cefr-badge{font-size:12px; font-weight:700; background:var(--color-warning); color:#3D2E00; border-radius:6px; padding:2px 7px; margin-left:4px; vertical-align:middle;}
 .thes-block{margin-top:12px;}
+/* Dictionary and thesaurus: words without boxes; Leo circles the one chosen. */
+.seg-plain .seg-item{border-radius:8px;}
+.seg-plain .seg-item-on{background:transparent; color:var(--text-primary); font-weight:700; text-decoration:underline; text-decoration-color:var(--accent); text-decoration-thickness:3px; text-underline-offset:10px;}
+.dict-page .section-title h2{font-size:28px; letter-spacing:-.02em;}
+.dict-page .tabs{background:transparent; padding:0; gap:18px; margin:0 -8px 14px;}
+.dict-page .tab{flex:none; position:relative; min-height:44px; padding:10px 14px; color:var(--text-primary); background:transparent;}
+.dict-page .search-row{align-items:center; border-bottom:2px solid var(--accent); margin-bottom:22px;}
+.dict-page .search-row:focus-within{border-bottom-width:3px;}
+.dict-page .search-row .text-input{border:0; background:transparent; border-radius:0; box-shadow:none; padding-left:0; font-size:20px;}
+.dict-go{display:flex; align-items:center; justify-content:center; width:44px; height:44px; flex:none; border:0; background:none; color:var(--accent); cursor:pointer;}
+.pick-row{display:flex; flex-wrap:wrap; gap:8px 6px; margin:6px -12px 20px;}
+.word-pick{position:relative; min-height:48px; padding:10px 14px; border:0; background:none; font:600 20px 'Inter',sans-serif; color:var(--text-primary); cursor:pointer;}
+.word-pick.picked{font-weight:700;}
+.word-pick:focus-visible,.dict-go:focus-visible,.dict-page .tab:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px; border-radius:8px;}
+.dict-entry{border-top:1px solid var(--divider); padding-top:18px; margin-bottom:22px;}
+.dict-entry .dict-word{font-size:30px; color:var(--accent); margin:0;}
+.dict-ipa{color:var(--accent); font-size:19px; margin:4px 0 8px;}
+.dict-ex{color:var(--accent); margin:4px 0;}
+.dict-entry .thes-label,.dict-page section .thes-label{display:block; font-size:13px; font-weight:600; color:var(--text-secondary); margin:18px 0 4px; text-transform:none; letter-spacing:0;}
 .chip-plain{cursor:default; border:none; min-height:0;}
 .onboard{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--bg-warm);}
 .welcome-splash{text-align:center; display:flex; flex-direction:column; align-items:center;}
@@ -16521,7 +16547,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .level-on{border-color:var(--accent); background:var(--accent-light);}
 .level-on .level-code{background:var(--accent); color:#fff;}
 /* ---- The drawn circle: what the learner has chosen (owner ruling, 31 Dec 2026) ---- */
-.chip-pick,.skill-chip,.int-card,.level-card{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
+.chip-pick,.skill-chip,.int-card,.level-card,.word-pick,.dict-tab{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
 [data-ring="2"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-3 40 30)' d='M60 8C40 3 10 9 5 30S24 56 44 55 76 46 76 29 62 6 30 6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
 [data-ring="3"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(2.5 40 30)' d='M65 12C50 3 14 4 6 24S18 53 40 55 74 48 76 30 64 7 42 5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
 [data-ring="4"]{--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -3 84 66' preserveAspectRatio='none'%3E%3Cpath transform='rotate(-2 40 30)' d='M58 7C36 4 9 11 5 29S20 52 42 53 75 47 75 28 55 8 28 11' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");}
@@ -16532,13 +16558,13 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chip.chip-on,.skill-chip.skill-on{position:relative; background:transparent; border-color:transparent; color:var(--text-primary); font-weight:700;}
 .chip.chip-pick,.skill-chip{border-color:transparent; background:transparent;}
 .level-on .level-code{position:relative; background:var(--accent-light); color:var(--accent);}
-.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{content:""; position:absolute; inset:-3px -4px; pointer-events:none; background:var(--marker-orange);
+.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after,.word-pick.picked::after,.dict-tab.tab-on::after{content:""; position:absolute; inset:-3px -4px; pointer-events:none; background:var(--marker-orange);
   -webkit-mask:var(--ring) center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); -webkit-mask-composite:source-in; mask:var(--ring) center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); mask-composite:intersect;
   animation:circleDraw .6s ease-out both;}
 .int-card-on::after{inset:6px;}
 .level-on .level-code::after{inset:-8px -9px;}
 @keyframes circleDraw{from{--sweep:0deg;} to{--sweep:360deg;}}
-@media (prefers-reduced-motion: reduce){.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{animation:none;}}
+@media (prefers-reduced-motion: reduce){.word-pick.picked::after,.dict-tab.tab-on::after,.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{animation:none;}}
 .level-code{font-family:'Inter',sans-serif; font-size:19px; font-weight:700; color:var(--accent); background:var(--accent-light); width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
 .level-label{font-size:18px; font-weight:500; color:var(--text-primary); line-height:1.3;}
 .level-heading{font-size:28px; font-weight:700; line-height:1.2; letter-spacing:-.02em; margin-top:0;}
