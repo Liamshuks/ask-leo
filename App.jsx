@@ -16164,7 +16164,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 @media (prefers-reduced-motion: reduce){.oz-fill{opacity:.92 !important; animation:none !important;}}
 
 /* ---- App header (inside a feature) ---- */
-.app-header{display:flex; justify-content:space-between; align-items:center; padding:14px 18px 8px; max-width:760px; margin:0 auto;}
+.app-header{display:flex; justify-content:space-between; align-items:center; padding:14px 18px 8px; max-width:760px; margin:0 auto; position:relative; z-index:2;}
 .back-btn{display:inline-flex; align-items:center; gap:2px; background:none; border:none; color:var(--accent); font-family:'Inter'; font-weight:500; font-size:14px; cursor:pointer; padding:4px 6px 4px 0;}
 .back-btn:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px; border-radius:6px;}
 .app-header-title{font-family:'Inter',-apple-system,sans-serif; font-size:17px; font-weight:600; letter-spacing:-0.01em; color:var(--accent);}
