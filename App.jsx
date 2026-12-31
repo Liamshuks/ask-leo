@@ -16486,6 +16486,17 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .level-card:focus-visible{outline:3px solid var(--leo-deep); outline-offset:2px;}
 .level-on{border-color:var(--accent); background:var(--accent-light);}
 .level-on .level-code{background:var(--accent); color:#fff;}
+/* ---- The drawn circle: what the learner has chosen (owner ruling, 31 Dec 2026) ---- */
+@property --sweep{syntax:'<angle>'; inherits:false; initial-value:360deg;}
+.chip.chip-on,.skill-chip.skill-on{position:relative; background:transparent; border-color:transparent; color:var(--text-primary); font-weight:700;}
+.level-on .level-code{position:relative; background:var(--accent-light); color:var(--accent);}
+.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{content:""; position:absolute; inset:-3px -4px; pointer-events:none; background:var(--accent);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); -webkit-mask-composite:source-in; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 60' preserveAspectRatio='none'%3E%3Cpath d='M62 9C44 2 12 6 6 26S22 55 45 54 77 44 75 27 58 5 34 9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); mask-composite:intersect;
+  animation:circleDraw .6s ease-out both;}
+.int-card-on::after{inset:6px;}
+.level-on .level-code::after{inset:-8px -9px;}
+@keyframes circleDraw{from{--sweep:0deg;} to{--sweep:360deg;}}
+@media (prefers-reduced-motion: reduce){.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{animation:none;}}
 .level-code{font-family:'Inter',sans-serif; font-size:19px; font-weight:700; color:var(--accent); background:var(--accent-light); width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
 .level-label{font-size:18px; font-weight:500; color:var(--text-primary); line-height:1.3;}
 .level-heading{font-size:28px; font-weight:700; line-height:1.2; letter-spacing:-.02em; margin-top:0;}
