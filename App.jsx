@@ -16496,7 +16496,7 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .chip.chip-on,.skill-chip.skill-on{position:relative; background:transparent; border-color:transparent; color:var(--text-primary); font-weight:700;}
 .chip.chip-pick,.skill-chip{border-color:transparent; background:transparent;}
 .level-on .level-code{position:relative; background:var(--accent-light); color:var(--accent);}
-.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{content:""; position:absolute; inset:-3px -4px; pointer-events:none; background:var(--accent);
+.skill-on::after,.chip-on::after,.int-card-on::after,.level-on .level-code::after{content:""; position:absolute; inset:-3px -4px; pointer-events:none; background:var(--marker-orange);
   -webkit-mask:var(--ring) center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); -webkit-mask-composite:source-in; mask:var(--ring) center/100% 100% no-repeat, conic-gradient(from calc(50deg - var(--sweep)), #000 var(--sweep), transparent 0); mask-composite:intersect;
   animation:circleDraw .6s ease-out both;}
 .int-card-on::after{inset:6px;}
