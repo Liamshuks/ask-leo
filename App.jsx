@@ -4448,7 +4448,7 @@ function DiaryPage({ profile, memory, leoMemory, pages, setPages, markActivity, 
         {/* -------- Skills practised -------- */}
         <section className="diary-section" aria-labelledby="lbl-skills">
           <h4 id="lbl-skills" className="diary-label">✅ Skills I practised today</h4>
-          <p className="diary-help">Tick everything you worked on today.</p>
+          <p className="diary-help">Tap everything you worked on today.</p>
           <div className="skills-grid" role="group" aria-labelledby="lbl-skills">
             {SKILLS.map(([s, icon]) => {
               const on = (page.skills || []).includes(s);
