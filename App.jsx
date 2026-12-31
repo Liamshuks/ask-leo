@@ -3925,16 +3925,27 @@ function formatShortDate(dateStr) {
   return `${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}`;
 }
 
-function ProgressPage({ stats, noticed, lessonLog, onGoToPlacement }) {
+function ProgressPage({ stats, noticed, lessonLog, words, onOpenWords, onGoToPlacement }) {
   const hasData = stats.entries > 0 || stats.words > 0 || stats.tasks > 0;
   // §13 item 5 — exact definition, no other form.
   const isNewStudent = !noticed && (!lessonLog || lessonLog.length === 0);
   const recentLessons = (lessonLog || []).slice(0, 10);
   const olderCount = Math.max(0, (lessonLog || []).length - 10);
   const [openRow, setOpenRow] = useState(null);
+  const toTry = recentLessons.length ? recentLessons[0].mission : "";
+  const saved = words || [];
+  const facts = buildFactSentences({ ...stats, words: 0 });
 
   return (
     <div className="progress-page">
+      <h2 className="prog-heading">Progress</h2>
+
+      {toTry && (
+        <section className="prog-try">
+          <h3>To try</h3>
+          <p>{toTry}</p>
+        </section>
+      )}
 
       {/* 1. Leo's observation — or opening card for new students */}
       {(noticed || isNewStudent) && (
@@ -3947,42 +3958,50 @@ function ProgressPage({ stats, noticed, lessonLog, onGoToPlacement }) {
         </div>
       )}
 
-      {/* 2. Supporting facts — only when there is real data */}
-      {hasData && (
-        <div className="prog-facts">
-          {buildFactSentences(stats).map((s, i) => (
-            <p key={i} className="prog-fact">{s}</p>
-          ))}
-        </div>
-      )}
-
-      {/* 3. Journey timeline */}
+      {/* 2. Lessons */}
       {recentLessons.length > 0 && (
-        <div className="prog-timeline">
-          {recentLessons.map((lesson, i) => (
-            <div key={i}>
-              <button type="button" className="prog-tl-row prog-tl-btn" aria-expanded={openRow === i} onClick={() => setOpenRow(openRow === i ? null : i)}>
-                <span className="prog-tl-date">{formatShortDate(lesson.date)}</span>
-                <span className="prog-tl-sep" aria-hidden="true">·</span>
-                <span className="prog-tl-title">{lesson.scenario || "Lesson"}</span>
-                <span aria-hidden="true">{openRow === i ? "–" : "+"}</span>
-              </button>
-              {openRow === i && (
-                <div className="prog-tl-detail">
-                  {lesson.skill && <p><strong>Practised:</strong> {lesson.skill}</p>}
-                  {lesson.word && <p><strong>A word from it:</strong> {lesson.word}</p>}
-                  {lesson.mission && <p><strong>To try:</strong> {lesson.mission}</p>}
-                </div>
-              )}
-            </div>
-          ))}
+        <section aria-label="Your lessons">
+          <h3 className="prog-section">Your lessons</h3>
+          {recentLessons.map((lesson, i) => {
+            const [day, month] = formatShortDate(lesson.date).split(" ");
+            const open = openRow === i;
+            return (
+              <div key={i} className="prog-lesson">
+                <button type="button" className="prog-lesson-btn" aria-expanded={open} onClick={() => setOpenRow(open ? null : i)}>
+                  <span className="prog-date"><b>{day}</b><span>{month}</span></span>
+                  <span className="prog-lesson-title">{lesson.scenario || "Lesson"}</span>
+                  <ChevronRight size={18} aria-hidden="true" className={"prog-chev" + (open ? " prog-chev-open" : "")} />
+                </button>
+                {open && (
+                  <div className="prog-lesson-detail">
+                    {lesson.skill && <p><span>Practised</span>{lesson.skill}</p>}
+                    {lesson.word && <p><span>A word from it</span><em>{lesson.word}</em></p>}
+                    {lesson.mission && <p><span>To try</span>{lesson.mission}</p>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
           {olderCount > 0 && (
             <div className="prog-tl-more">
               And {olderCount} more {olderCount === 1 ? "lesson" : "lessons"} before that.
             </div>
           )}
-        </div>
+        </section>
       )}
+
+      {/* 3. Saved words */}
+      {saved.length > 0 && (
+        <section aria-label="Words you saved">
+          <h3 className="prog-section">Words you saved · {saved.length}</h3>
+          <div className="prog-words">
+            <div className="prog-chips">{saved.slice(0, 8).map((w) => <span key={w.word}>{w.word}</span>)}</div>
+            <button type="button" className="prog-all" onClick={onOpenWords}>See all your words <ChevronRight size={18} aria-hidden="true" /></button>
+          </div>
+        </section>
+      )}
+
+      {facts.length > 0 && <div className="prog-facts">{facts.map((f, i) => <p key={i} className="prog-fact">{f}</p>)}</div>}
 
       {/* 4. Level Check action */}
       <button
@@ -15010,7 +15029,7 @@ export default function App() {
             </header>
           )}
           <main className="main">
-            {isSection && currentTab.sections.length > 1 && (
+            {isSection && currentTab.sections.length > 1 && page !== "progress" && (
               <SectionSwitch sections={currentTab.sections} page={page} onSelect={goTo} />
             )}
             {page === "progress" && (
@@ -15018,6 +15037,8 @@ export default function App() {
                 stats={stats}
                 noticed={noticedLine(stats)}
                 lessonLog={memoryStore.lessonLog || []}
+                words={words}
+                onOpenWords={() => { selectTab("words"); goTo("dictionary"); }}
                 onGoToPlacement={() => { selectTab("progress"); goTo("placement"); }}
               />
             )}
@@ -16495,7 +16516,28 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
 .intro-left{align-items:flex-start; text-align:left;}
 .prog-tl-btn{width:100%; background:none; border:0; font:inherit; text-align:left; cursor:pointer; min-height:44px; align-items:center;}
 .prog-tl-btn .prog-tl-title{flex:1;}
-.prog-tl-detail{padding:0 0 10px 12px; font-size:14px;}
+.prog-heading{font-size:28px; font-weight:700; letter-spacing:-.02em; margin:0 0 18px;}
+.prog-try{background:var(--accent); color:#FFFFFF; border-radius:20px; padding:18px 20px;}
+.prog-try h3{font-size:13px; font-weight:600; margin:0 0 6px;}
+.prog-try p{font-size:20px; font-weight:700; line-height:1.3; margin:0;}
+.prog-section{font-size:15px; font-weight:700; margin:22px 0 10px; display:flex; align-items:center; gap:8px;}
+.prog-section::before{content:""; width:5px; height:16px; border-radius:3px; background:var(--marker-orange);}
+.prog-lesson,.prog-words{background:var(--bg-card); border:1px solid var(--divider); border-radius:18px; margin-bottom:10px;}
+.prog-lesson-btn{display:flex; align-items:center; gap:14px; width:100%; padding:12px 14px; background:none; border:0; font:inherit; color:inherit; text-align:left; cursor:pointer; border-radius:18px;}
+.prog-date{display:flex; flex-direction:column; align-items:center; justify-content:center; width:50px; height:54px; flex:none; border-radius:14px; background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:600;}
+.prog-date b{font-size:20px; line-height:1;}
+.prog-lesson-title{flex:1; font-size:16px; font-weight:600; line-height:1.3;}
+.prog-chev{flex:none; color:var(--text-secondary);}
+.prog-chev-open{transform:rotate(90deg);}
+.prog-lesson-detail{border-top:1px solid var(--divider); margin:0 14px; padding:12px 0 6px; display:flex; flex-wrap:wrap; gap:8px 28px;}
+.prog-lesson-detail p{margin:0 0 6px; font-size:16px; font-weight:600;}
+.prog-lesson-detail p span{display:block; font-size:12px; font-weight:500; color:var(--text-secondary);}
+.prog-lesson-detail em{font-style:normal; text-decoration:underline; text-decoration-color:var(--marker-orange); text-decoration-thickness:3px; text-underline-offset:4px;}
+.prog-words{padding:14px;}
+.prog-chips{display:flex; flex-wrap:wrap; gap:8px;}
+.prog-chips span{background:var(--accent-light); border-radius:18px; padding:8px 14px; font-size:15px; font-weight:600;}
+.prog-all{display:flex; justify-content:space-between; align-items:center; width:100%; min-height:44px; margin-top:12px; border:0; border-top:1px solid var(--divider); background:none; font:inherit; font-size:14px; font-weight:600; color:var(--accent); cursor:pointer;}
+.prog-lesson-btn:focus-visible,.prog-all:focus-visible{outline:2px solid var(--accent); outline-offset:-2px;}
 .shelf-level{font-size:14px; color:var(--text-secondary); margin:16px 0 0;}
 .shelf-lesson{background:var(--accent-light);}
 .intro-left .intro-heading{font-size:30px; line-height:1.14; letter-spacing:-.02em; margin:0 0 16px;}
