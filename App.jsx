@@ -16185,7 +16185,6 @@ button:active{transform:scale(.97); transition:transform 100ms ease-out;}
   animation:markerDraw .7s ease-out .2s both;}
 .app-header-title:not(:empty),.aus-detail-title{flex-wrap:wrap;}
 .app-header-title:not(:empty){display:inline-block;}
-.greet-name::after,p.greet-time:last-child::after{margin-left:auto; margin-right:auto;}
 @keyframes markerDraw{from{clip-path:inset(0 100% 0 0);} to{clip-path:inset(0 0 0 0);}}
 @media (prefers-reduced-motion: reduce){.intro-heading::after,.ob-question::after,.level-heading::after,.section-title h2::after,.prog-heading::after,.aus-detail-title::after,.app-header-title:not(:empty)::after,.greet-name::after,p.greet-time:last-child::after{animation:none;}}
 .card{background:var(--bg-card); padding:20px; border-radius:18px; border:none; margin-bottom:12px;}
