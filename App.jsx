@@ -12638,7 +12638,9 @@ function LessonPage({ profile, levelFrom, memory, leoMemory, words, heard, diary
                   <button className="ghost-btn wide lesson-pick shelf-lesson" style={{ marginTop: 8, textAlign: "left" }}
                     onClick={() => startAuthored(al)}>
                     {al.metadata.title}
-                    <span className="muted small" style={{ display: "block", marginTop: 2 }}>{al.metadata.topic}</span>
+                    {!al.metadata.title.toLowerCase().includes(al.metadata.topic.toLowerCase()) && (
+                      <span className="muted small" style={{ display: "block", marginTop: 2 }}>{al.metadata.topic}</span>
+                    )}
                   </button>
                 </React.Fragment>
               ))}
